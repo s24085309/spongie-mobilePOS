@@ -91,8 +91,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.4';
+const MOB_APP_VERSION = '6.12.5';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.5', date:'2026-12-24', emoji:'🔢', desc:'The version number is now shown in the top heading next to the shop name, so it is easy to check which version a phone is running.' },
   { version:'6.12.4', date:'2026-12-24', emoji:'⟳', desc:'Easier manual refresh. 1) With a data file loaded, the header button now reads "Pick file again" and is a real visible file chooser (works on iPhone). 2) When the figures are older than 15 minutes the line under the title also says "tap Pick file again". OneDrive mode keeps its round refresh button.' },
   { version:'6.12.3', date:'2026-12-24', emoji:'📂', desc:'Open data file works on iPhone. The welcome screen button is now a real, visible file chooser (a native file input under the button) instead of a hidden one clicked by script, which iOS Safari and Home Screen apps can ignore. The header refresh button still works as before.' },
   { version:'6.12.2', date:'2026-12-21', emoji:'⏱️', desc:'Faster live updates in OneDrive mode. 1) Auto refresh first reads the tiny mobile-hint.json (updatedAt + key id) and only downloads the big summary when it changed, so checking every 10 seconds costs almost nothing. 2) Checks every 10 seconds while the app is on screen (paused while hidden; refreshes at once when you come back). 3) New Settings choice Auto refresh: 10 s (default) / 30 s / 60 s / Off. 4) The top line now shows the check time with seconds (Updated 14:32:07). 5) Open data file mode stays manual — the hint says so. The ⟳ button and pull-down-to-refresh still always download the full file.' },
@@ -485,7 +486,7 @@ const TABS = [['dash','📊','Dashboard'],['sales','🧾','Sales'],['stock','�
 function render(keepScroll){
   const sc = $('scroll').scrollTop;
   $('tabs').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
-  $('ttl').textContent = S.snap ? '🧽 ' + (S.snap.shop.name || 'Spongie') : '📱 Spongie Mobile';
+  $('ttl').innerHTML = esc(S.snap ? '🧽 ' + (S.snap.shop.name || 'Spongie') : '📱 Spongie Mobile') + ' <small style="font-size:11px;opacity:.75;font-weight:700;white-space:nowrap">v' + MOB_APP_VERSION + '</small>';
   $('syncbtn').title = mode() === 'onedrive' && isSecure ? 'Refresh from OneDrive' : 'Pick the file again';
   let h;
   if(S.locked) h = '';
