@@ -91,8 +91,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.2';
+const MOB_APP_VERSION = '6.12.3';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.3', date:'2026-12-24', emoji:'📂', desc:'Open data file works on iPhone. The welcome screen button is now a real, visible file chooser (a native file input under the button) instead of a hidden one clicked by script, which iOS Safari and Home Screen apps can ignore. The header refresh button still works as before.' },
   { version:'6.12.2', date:'2026-12-21', emoji:'⏱️', desc:'Faster live updates in OneDrive mode. 1) Auto refresh first reads the tiny mobile-hint.json (updatedAt + key id) and only downloads the big summary when it changed, so checking every 10 seconds costs almost nothing. 2) Checks every 10 seconds while the app is on screen (paused while hidden; refreshes at once when you come back). 3) New Settings choice Auto refresh: 10 s (default) / 30 s / 60 s / Off. 4) The top line now shows the check time with seconds (Updated 14:32:07). 5) Open data file mode stays manual — the hint says so. The ⟳ button and pull-down-to-refresh still always download the full file.' },
   { version:'6.12.1', date:'2026-12-21', emoji:'📱', desc:'First version. Read-only phone view of the shop: Dashboard (period chips with stepping, totals, cash/card/other, VAT, voided, refunds, daily + busiest-hours charts, top items, cashiers), Sales by day, Stock search + low stock, Quotes and Status (tills, backups, data freshness). Opens the POS Main till\'s encrypted mobile-summary.json with the 12-character phone link code (Open data file, works everywhere) or live from OneDrive (optional, needs your own Microsoft app ID). Keeps the last copy on the phone so it opens offline. Sync button + pull-down-to-refresh, optional app-lock PIN. Loads nothing from the internet.' }
 ];
@@ -247,7 +248,7 @@ async function saveSnap(inner, env){
 
 /* ---------- getting the file ---------- */
 function pickFile(){ const f = $('file'); f.value = ''; f.click(); }
-$('file').addEventListener('change', async e => {
+async function onFilePicked(e){
   const f = e.target.files && e.target.files[0]; if(!f) return;
   setBusy(true);
   try{
@@ -256,7 +257,9 @@ $('file').addEventListener('change', async e => {
     toast('✅ Data updated'); afterData();
   }catch(err){ failMsg(err); }
   setBusy(false);
-});
+}
+$('file').addEventListener('change', onFilePicked);
+function wireFile2(){ const f2 = document.getElementById('file2'); if(f2 && !f2.__w){ f2.__w = 1; f2.addEventListener('change', onFilePicked); } }
 function failMsg(err){
   const m = err && err.message;
   if(m === 'cancelled') return;
@@ -472,7 +475,7 @@ function vOnboard(){
   <ol class="steps"><li><b>On the POS</b> (Main till): Settings → Access → <b>Phone app</b>. Switch it on and note the 12-character code.</li>
   <li><b>Here</b>: tap <b>Open data file</b> and pick <b>mobile-summary.json</b> from the <b>SPONGIE POS Live Sync → mobile</b> folder in your OneDrive app.</li>
   <li><b>Type the code</b> once. Your numbers appear and stay on this phone so they open instantly, even without internet.</li></ol>
-  <button class="btn p" data-act="sync">📂 Open data file</button>
+  <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer">📂 Open data file<input type="file" id="file2" accept="*/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
   ${isSecure ? `<button class="btn" data-act="settings">☁️ Live from OneDrive (optional)…</button>` : ''}
   <button class="btn" data-act="install">📲 How to install on my phone</button></div>
   <div class="muted small" style="text-align:center">Your data stays on your phone. Nothing is sent anywhere except, if you turn it on, to read your own file from your own OneDrive.</div>`;
@@ -487,7 +490,7 @@ function render(keepScroll){
   if(S.locked) h = '';
   else if(!S.snap) h = vOnboard();
   else h = ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
-  $('view').innerHTML = h;
+  $('view').innerHTML = h; try{ wireFile2(); }catch(e){}
   $('scroll').scrollTop = keepScroll ? sc : 0;
   if(S.snap && !S.locked) updateFresh();
 }
