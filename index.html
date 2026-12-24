@@ -91,8 +91,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.5';
+const MOB_APP_VERSION = '6.12.6';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.6', date:'2026-12-24', emoji:'📂', desc:'Settings now has a real "Pick data file now" button at the top of the Data mode card (a visible native file chooser, works on iPhone). The "Open data file" chip there only chooses the mode and never opened a picker, which looked like a broken button.' },
   { version:'6.12.5', date:'2026-12-24', emoji:'🔢', desc:'The version number is now shown in the top heading next to the shop name, so it is easy to check which version a phone is running.' },
   { version:'6.12.4', date:'2026-12-24', emoji:'⟳', desc:'Easier manual refresh. 1) With a data file loaded, the header button now reads "Pick file again" and is a real visible file chooser (works on iPhone). 2) When the figures are older than 15 minutes the line under the title also says "tap Pick file again". OneDrive mode keeps its round refresh button.' },
   { version:'6.12.3', date:'2026-12-24', emoji:'📂', desc:'Open data file works on iPhone. The welcome screen button is now a real, visible file chooser (a native file input under the button) instead of a hidden one clicked by script, which iOS Safari and Home Screen apps can ignore. The header refresh button still works as before.' },
@@ -261,6 +262,7 @@ async function onFilePicked(e){
   setBusy(false);
 }
 $('file').addEventListener('change', onFilePicked);
+document.addEventListener('change', e => { const t = e.target; if(t && t.classList && t.classList.contains('pickf')){ try{ closeSheet(); }catch(err){} onFilePicked(e); } });
 function wireFile2(){ ['file2','file3'].forEach(id => { const f2 = document.getElementById(id); if(f2 && !f2.__w){ f2.__w = 1; f2.addEventListener('change', onFilePicked); } }); const fm = !(mode() === 'onedrive' && isSecure); const sf = document.getElementById('syncfile'), sb = document.getElementById('syncbtn'); if(sf && sb){ sf.style.display = fm && S.snap ? 'inline-block' : 'none'; sb.style.display = (fm && S.snap) ? 'none' : ''; } }
 function failMsg(err){
   const m = err && err.message;
@@ -533,6 +535,7 @@ async function settingsSheet(){
    <div class="card"><h3>🔑 Link code</h3><div class="muted small">${rem ? 'A locked key is remembered on this phone.' : 'Not remembered — asked when you open the file.'} The code itself is never saved.</div>
      <button class="btn" data-act="forgetkey">Change link code / forget key</button></div>
    <div class="card"><h3>📡 Data mode</h3>
+     <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-bottom:10px">📂 Pick data file now<input type="file" class="pickf" accept="*/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
      <div class="seg"><button class="chip ${m === 'file' ? 'on' : ''}" data-act="setmode" data-m="file">📂 Open data file</button><button class="chip ${m === 'onedrive' ? 'on' : ''}" data-act="setmode" data-m="onedrive" ${isSecure ? '' : 'disabled style="opacity:.4"'}>☁️ OneDrive live</button></div>
      <div class="muted small">${isSecure ? 'OneDrive live asks Microsoft to sign in and only READS your mobile-summary.json (permission Files.Read). It needs your own Microsoft app (client) ID, registered once in Azure (Single-page application, redirect address = this page\'s address). Not yet tested against real Microsoft.' : 'OneDrive live only works when this app is opened from a secure https address. From a plain file, use Open data file.'}</div>
      ${isSecure ? `<label class="lab">Microsoft app (client) ID</label><input id="cid" type="text" autocomplete="off" value="${esc(lsGet('mob_cid', ''))}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
