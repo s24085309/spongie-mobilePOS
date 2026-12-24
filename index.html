@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; manifest-src blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0F1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spongie">
+<title>📱 Spongie Mobile</title>
+<style>
+:root{--bg:#0F1115;--panel:#181C23;--panel2:#20252E;--line:#2A3038;--text:#EDEFF2;--muted:#9AA2B0;--brand:#2BAF7E;--red:#E5484D;--amber:#E9C93B;--blue:#4DA3FF;--orange:#FF9F43;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+#app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto;position:relative}
+header{padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 8px calc(14px + var(--sal));background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.hrow{display:flex;align-items:center;gap:8px}
+.hrow h1{flex:1;font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:20px;cursor:pointer}
+.ib:active{transform:scale(.95)}
+.ib.spin span{display:inline-block;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#fresh{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+#fresh.warn{color:var(--orange)}#fresh.bad{color:var(--red)}
+#ptr{height:0;overflow:hidden;text-align:center;color:var(--muted);font-size:13px;display:flex;align-items:flex-end;justify-content:center;flex:none;background:var(--bg)}
+#ptr div{padding:8px}
+#scroll{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:12px calc(14px + var(--sar)) 24px calc(14px + var(--sal))}
+nav{flex:none;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:var(--sab)}
+nav button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:11px;color:var(--muted);cursor:pointer;min-height:56px}
+nav button b{display:block;font-size:21px;font-weight:400;line-height:1.2}
+nav button.on{color:var(--amber)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px;color:var(--amber)}
+.muted{color:var(--muted)}.small{font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.chip{flex:none;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--amber);color:#241d00;border-color:var(--amber);font-weight:700}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 10px}
+.step .lbl{flex:1;text-align:center;font-weight:600}
+.step button{width:54px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:18px;cursor:pointer}
+.step button:disabled{opacity:.3}
+.big{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:2px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted)}.tile .v{font-size:17px;font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer;min-height:54px}
+.row:last-child{border-bottom:0}
+.row .l{flex:1;min-width:0}.row .t{font-weight:600;overflow-wrap:anywhere}.row .s{font-size:12px;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.row .r{text-align:right;font-weight:700;white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.pill.g{color:#7de3b8;border-color:#1f6b50}.pill.r{color:#ff8a8e;border-color:#7b2a2d}.pill.o{color:var(--orange);border-color:#7a4d1c}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:var(--muted)}
+.dot.g{background:#3ddc97}.dot.r{background:var(--red)}
+input[type=text],input[type=search],input[type=password],input[type=tel],input:not([type]){width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:17px}
+.btn{display:block;width:100%;padding:15px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:16px;font-weight:700;text-align:center;cursor:pointer;margin:8px 0}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#06130d}.btn.d{background:var(--red);border-color:var(--red);color:#fff}
+.btn:active{transform:scale(.98)}
+.seg{display:flex;gap:8px;margin:8px 0}.seg .chip{flex:1;text-align:center}
+#sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:50;align-items:flex-end;justify-content:center}
+#sheetbg.show{display:flex}
+#sheet{background:var(--panel);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));border:1px solid var(--line)}
+#sheet h2{margin:0 0 10px;font-size:18px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:10px}
+#lock.show{display:flex}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + var(--sab));background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:200;display:none;max-width:90%;text-align:center;font-size:14px}
+svg text{fill:var(--muted);font-size:9px}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 4px;display:block}
+.err{color:#ff8a8e;font-size:14px;min-height:18px;margin:6px 0}
+.steps li{margin:8px 0;line-height:1.45}
+.ver{font-size:12px;color:var(--muted);text-align:center;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div id="fresh"></div>
+  </header>
+  <div id="ptr"><div id="ptrt"></div></div>
+  <div id="scroll"><div id="view"></div></div>
+  <nav id="tabs"></nav>
+</div>
+<div id="sheetbg"><div id="sheet"></div></div>
+<div id="lock"></div>
+<div id="toast"></div>
+<input type="file" id="file" accept=".json,application/json,text/plain,*/*" style="position:fixed;left:-9999px;opacity:0" tabindex="-1">
+<script>
+// Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
+// independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
+const MOB_APP_VERSION = '6.12.2';
+const MOB_VERSION_HISTORY = [
+  { version:'6.12.2', date:'2026-12-21', emoji:'⏱️', desc:'Faster live updates in OneDrive mode. 1) Auto refresh first reads the tiny mobile-hint.json (updatedAt + key id) and only downloads the big summary when it changed, so checking every 10 seconds costs almost nothing. 2) Checks every 10 seconds while the app is on screen (paused while hidden; refreshes at once when you come back). 3) New Settings choice Auto refresh: 10 s (default) / 30 s / 60 s / Off. 4) The top line now shows the check time with seconds (Updated 14:32:07). 5) Open data file mode stays manual — the hint says so. The ⟳ button and pull-down-to-refresh still always download the full file.' },
+  { version:'6.12.1', date:'2026-12-21', emoji:'📱', desc:'First version. Read-only phone view of the shop: Dashboard (period chips with stepping, totals, cash/card/other, VAT, voided, refunds, daily + busiest-hours charts, top items, cashiers), Sales by day, Stock search + low stock, Quotes and Status (tills, backups, data freshness). Opens the POS Main till\'s encrypted mobile-summary.json with the 12-character phone link code (Open data file, works everywhere) or live from OneDrive (optional, needs your own Microsoft app ID). Keeps the last copy on the phone so it opens offline. Sync button + pull-down-to-refresh, optional app-lock PIN. Loads nothing from the internet.' }
+];
+
+const CURRENCY = 'R';
+const DAY = 86400000;
+const isSecure = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- storage: IndexedDB with in-memory fallback ---------- */
+const mem = {};
+const KV = {
+  db: null,
+  open(){
+    if(this.p) return this.p;
+    this.p = new Promise(res => {
+      try{
+        const r = indexedDB.open('spongie-mobile', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { this.db = r.result; res(true); };
+        r.onerror = r.onblocked = () => res(false);
+      }catch(e){ res(false); }
+    });
+    return this.p;
+  },
+  async get(k){
+    await this.open();
+    if(!this.db) return mem[k];
+    return new Promise(res => { try{ const q = this.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }catch(e){ res(mem[k]); } });
+  },
+  async set(k, v){
+    await this.open();
+    if(!this.db){ mem[k] = v; return; }
+    return new Promise(res => { try{ const t = this.db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = t.onabort = () => { mem[k] = v; res(); }; }catch(e){ mem[k] = v; res(); } });
+  },
+  async del(k){
+    await this.open(); delete mem[k];
+    if(!this.db) return;
+    return new Promise(res => { try{ const t = this.db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = t.onerror = t.onabort = () => res(); }catch(e){ res(); } });
+  },
+  async clear(){
+    await this.open(); for(const k in mem) delete mem[k];
+    if(!this.db) return;
+    return new Promise(res => { try{ const t = this.db.transaction('kv', 'readwrite'); t.objectStore('kv').clear(); t.oncomplete = t.onerror = t.onabort = () => res(); }catch(e){ res(); } });
+  }
+};
+function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
+/* ---------- formatting ---------- */
+function commas(intStr){ return intStr.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function money(n){
+  n = Number(n) || 0;
+  const neg = n < 0 || Object.is(n, -0) && false;
+  const s = Math.abs(n).toFixed(2).split('.');
+  return (neg && Math.abs(n) >= 0.005 ? '-' : '') + CURRENCY + commas(s[0]) + '.' + s[1];
+}
+function int(n){ return commas(String(Math.round(Number(n) || 0))); }
+function p2(n){ return String(n).padStart(2, '0'); }
+function ymd(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function parseYmd(s){ const a = String(s).split('-'); return new Date(+a[0], +a[1] - 1, +a[2], 12); }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONFULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dnice(d){ return d.getDate() + ' ' + MON[d.getMonth()]; }
+function dlong(s){ const d = parseYmd(s); return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
+function hhmm(ms){ const d = new Date(ms); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function hhmmss(ms){ return hhmm(ms) + ':' + p2(new Date(ms).getSeconds()); }
+function autoSec(){ const v = lsGet('mob_auto', '10'); return v === '0' ? 0 : v === '30' ? 30 : v === '60' ? 60 : 10; }
+function whenTxt(ms){ const d = new Date(ms), n = new Date(); return (ymd(d) === ymd(n) ? '' : dnice(d) + ' ') + hhmm(ms); }
+function norm(s){ return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function compact(s){ return norm(s).replace(/[^a-z0-9]+/g, ''); }
+
+/* ---------- state ---------- */
+const S = {
+  snap: null, fetchedAt: 0, tab: 'dash', period: { kind: 'day', off: 0 }, offline: false, busy: false, locked: false,
+  sessKey: null, salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
+};
+function mode(){ return lsGet('mob_mode', 'file'); }
+
+/* ---------- toast / sheet ---------- */
+let toastT;
+function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 3200); }
+function openSheet(html){ $('sheet').innerHTML = html; $('sheetbg').classList.add('show'); $('sheet').scrollTop = 0; }
+function closeSheet(){ $('sheetbg').classList.remove('show'); $('sheet').innerHTML = ''; }
+
+/* ---------- crypto ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u => { let s = ''; u = new Uint8Array(u); for(let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+async function deriveKey(env, code){
+  const n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(n), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(env.salt), iterations: env.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+async function decryptWith(env, key){
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(env.iv) }, key, b64(env.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function checkEnv(env){
+  if(!env || env.kind !== 'mobile-summary' || !env.ct || !env.iv || !env.salt || !(env.iter > 0)) throw new Error('notsummary');
+  if(env.iter > 2000000) throw new Error('notsummary');
+}
+function normInner(j){
+  if(!j || typeof j !== 'object' || !Array.isArray(j.days)) throw new Error('badinner');
+  j.shop = j.shop || {}; j.status = j.status || {}; j.status.tills = j.status.tills || []; j.status.backups = j.status.backups || [];
+  j.hours = j.hours || []; j.top = j.top || []; j.cashiers = j.cashiers || []; j.lowStock = j.lowStock || []; j.quotes = j.quotes || [];
+  j.inventory = j.inventory || { count: 0, items: [] }; j.inventory.items = j.inventory.items || [];
+  return j;
+}
+function askCode(msg){
+  return new Promise(res => {
+    openSheet(`<h2>🔑 Phone link code</h2>
+      <div class="muted small">Type the 12-character code shown on the POS (Settings → Access → Phone app). It is asked once and never saved as text.</div>
+      <input id="codein" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="ABCD-EFGH-JKLM" style="margin-top:10px;text-transform:uppercase;letter-spacing:2px">
+      <label class="lab" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="codere" checked style="width:22px;height:22px"> Remember on this phone (keeps a locked key, not the code)</label>
+      <div class="err" id="codeerr">${esc(msg || '')}</div>
+      <button class="btn p" id="codeok">Unlock data</button><button class="btn" id="codeno">Cancel</button>`);
+    const done = v => { closeSheet(); res(v); };
+    $('codeok').onclick = () => { const c = $('codein').value; if(c.replace(/[^A-Za-z0-9]/g, '').length !== 12){ $('codeerr').textContent = 'The code has 12 letters and numbers.'; return; } done({ code: c, remember: $('codere').checked }); };
+    $('codeno').onclick = () => done(null);
+    setTimeout(() => { try{ $('codein').focus(); }catch(e){} }, 50);
+  });
+}
+async function ingestText(text){
+  let env;
+  try{ env = JSON.parse(text); checkEnv(env); }catch(e){ throw new Error('notsummary'); }
+  let inner = null, msg = '';
+  // 1) key kept in memory this session, 2) remembered locked key (same salt), 3) ask for the code
+  const keys = [];
+  if(S.sessKey && S.sessKey.salt === env.salt && S.sessKey.iter === env.iter) keys.push(S.sessKey);
+  const rem = await KV.get('key');
+  if(rem && rem.salt === env.salt && rem.iter === env.iter) keys.push(rem);
+  for(const k of keys){ try{ inner = normInner(await decryptWith(env, k.key)); S.sessKey = k; break; }catch(e){} }
+  while(!inner){
+    const a = await askCode(msg);
+    if(!a) throw new Error('cancelled');
+    try{
+      const key = await deriveKey(env, a.code);
+      inner = normInner(await decryptWith(env, key));
+      S.sessKey = { key, salt: env.salt, iter: env.iter, kid: env.kid };
+      if(a.remember) await KV.set('key', S.sessKey); else await KV.del('key');
+    }catch(e){ msg = 'That code did not open the file. Check it and try again.'; }
+  }
+  await saveSnap(inner, env);
+  return inner;
+}
+async function saveSnap(inner, env){
+  S.snap = inner; S.kid = (env && env.kid) || ''; S.fetchedAt = Date.now(); S.inv = null; S.offline = false;
+  await KV.set('snap', { inner, fetchedAt: S.fetchedAt, kid: env && env.kid });
+}
+
+/* ---------- getting the file ---------- */
+function pickFile(){ const f = $('file'); f.value = ''; f.click(); }
+$('file').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  setBusy(true);
+  try{
+    if(f.size > 40 * 1024 * 1024) throw new Error('notsummary');
+    await ingestText(await f.text());
+    toast('✅ Data updated'); afterData();
+  }catch(err){ failMsg(err); }
+  setBusy(false);
+});
+function failMsg(err){
+  const m = err && err.message;
+  if(m === 'cancelled') return;
+  if(m === 'notsummary') toast('That is not the Spongie phone file. Pick mobile-summary.json.');
+  else if(m === 'signin') toast('Please sign in to Microsoft again (⚙️ Settings).');
+  else if(m === 'nofile') toast('File not found in OneDrive — check the folder in ⚙️ Settings.');
+  else toast('Could not read that file.');
+}
+function setBusy(b){ S.busy = b; $('syncbtn').classList.toggle('spin', b); }
+function afterData(){ S.ready = true; render(); updateFresh(); }
+
+// Microsoft Graph (optional live mode)
+const SCOPES = 'Files.Read offline_access';
+const AUTH = 'https://login.microsoftonline.com/common/oauth2/v2.0/';
+function redirectUri(){ return location.origin + location.pathname; }
+function rndStr(n){ const a = new Uint8Array(n); crypto.getRandomValues(a); return b64e(a).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function startSignIn(){
+  const cid = lsGet('mob_cid', '').trim();
+  if(!cid){ toast('Paste your Microsoft app (client) ID first.'); return; }
+  const verifier = rndStr(48), state = rndStr(16);
+  const ch = b64e(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  try{ sessionStorage.setItem('mob_pkce', JSON.stringify({ verifier, state })); }catch(e){ toast('This browser blocks the sign-in memory.'); return; }
+  location.href = AUTH + 'authorize?' + new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: redirectUri(), response_mode: 'query', scope: SCOPES, code_challenge: ch, code_challenge_method: 'S256', state });
+}
+async function tokenCall(params){
+  const r = await fetch(AUTH + 'token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok || !j.access_token) throw new Error('signin');
+  const t = { access: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000, refresh: j.refresh_token || (params.refresh_token || '') };
+  await KV.set('tok', t); return t;
+}
+async function handleRedirect(){
+  const q = new URLSearchParams(location.search);
+  if(!q.has('code') && !q.has('error')) return;
+  let p = null; try{ p = JSON.parse(sessionStorage.getItem('mob_pkce') || 'null'); sessionStorage.removeItem('mob_pkce'); }catch(e){}
+  history.replaceState(null, '', location.pathname);
+  if(q.has('error')){ toast('Microsoft sign-in was not completed.'); return; }
+  if(!p || p.state !== q.get('state')){ toast('Sign-in could not be verified. Try again.'); return; }
+  try{
+    await tokenCall({ client_id: lsGet('mob_cid', '').trim(), grant_type: 'authorization_code', code: q.get('code'), redirect_uri: redirectUri(), code_verifier: p.verifier, scope: SCOPES });
+    lsSet('mob_mode', 'onedrive'); toast('✅ Signed in to Microsoft');
+  }catch(e){ toast('Microsoft sign-in failed.'); }
+}
+async function accessToken(){
+  let t = await KV.get('tok');
+  if(!t) throw new Error('signin');
+  if(t.exp > Date.now() + 60000) return t.access;
+  if(!t.refresh){ await KV.del('tok'); throw new Error('signin'); }
+  try{ t = await tokenCall({ client_id: lsGet('mob_cid', '').trim(), grant_type: 'refresh_token', refresh_token: t.refresh, scope: SCOPES }); }
+  catch(e){ if(navigator.onLine === false) throw new TypeError('offline'); await KV.del('tok'); throw e; }
+  return t.access;
+}
+async function graphFetchText(name){
+  const folder = lsGet('mob_path', 'SPONGIE POS Live Sync/mobile').split('/').map(s => s.trim()).filter(Boolean);
+  const path = folder.concat([name || 'mobile-summary.json']).map(encodeURIComponent).join('/');
+  const tok = await accessToken();
+  const r = await fetch('https://graph.microsoft.com/v1.0/me/drive/root:/' + path + ':/content', { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
+  if(r.status === 404) throw new Error('nofile');
+  if(r.status === 401){ await KV.del('tok'); throw new Error('signin'); }
+  if(!r.ok) throw new Error('http' + r.status);
+  return r.text();
+}
+
+async function readHint(){ try{ const h = JSON.parse(await graphFetchText('mobile-hint.json')); return h && typeof h.updatedAt === 'string' ? h : null; }catch(e){ if(e instanceof TypeError) throw e; return null; } }
+async function syncNow(auto){
+  if(S.busy) return;
+  if(mode() === 'onedrive' && isSecure){
+    setBusy(true);
+    try{
+      const hint = await readHint();
+      if(auto && hint && S.snap && hint.updatedAt === S.snap.updatedAt && (hint.kid || '') === (S.kid || '')){ S.fetchedAt = Date.now(); S.offline = false; updateFresh(); setBusy(false); return; }
+      await ingestText(await graphFetchText()); if(!auto) toast('✅ Updated'); afterData(); }
+    catch(err){
+      if(err instanceof TypeError || (err && err.message && /^http5/.test(err.message))){ S.offline = true; updateFresh(); if(!auto) toast('Offline — showing last copy'); }
+      else if(!auto || (err && err.message === 'signin')) failMsg(err);
+    }
+    setBusy(false);
+  }else if(!auto){
+    pickFile();
+  }
+}
+
+/* ---------- periods ---------- */
+const CHIPS = [['Today','day',0],['Yesterday','day',-1],['7 days','w7',0],['30 days','d30',0],['This month','month',0],['Last month','month',-1]];
+function addDays(d, n){ const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function periodRange(p){
+  const t = new Date(); t.setHours(12, 0, 0, 0);
+  if(p.kind === 'day'){ const d = addDays(t, p.off); return [d, d]; }
+  if(p.kind === 'w7'){ const e = addDays(t, p.off * 7); return [addDays(e, -6), e]; }
+  if(p.kind === 'd30'){ const e = addDays(t, p.off * 30); return [addDays(e, -29), e]; }
+  const f = new Date(t.getFullYear(), t.getMonth() + p.off, 1, 12), l = new Date(f.getFullYear(), f.getMonth() + 1, 0, 12);
+  return [f, l];
+}
+function rangeLabel(r){
+  if(ymd(r[0]) === ymd(r[1])) return dlong(ymd(r[0]));
+  return dnice(r[0]) + (r[0].getFullYear() !== r[1].getFullYear() ? ' ' + r[0].getFullYear() : '') + ' – ' + dnice(r[1]) + ' ' + r[1].getFullYear();
+}
+function dayMap(){ if(S.snap._dm) return S.snap._dm; const m = {}; for(const d of S.snap.days) m[d.d] = d; Object.defineProperty(S.snap, '_dm', { value: m, enumerable: false }); return m; }
+function sumRange(r){
+  const m = dayMap(), o = { n: 0, total: 0, voidedN: 0, voided: 0, cash: 0, card: 0, other: 0, vat: 0, refunds: 0 };
+  for(let d = new Date(r[0].getTime()); d <= r[1]; d = addDays(d, 1)){ const x = m[ymd(d)]; if(x) for(const k in o) o[k] += Number(x[k]) || 0; }
+  return o;
+}
+function firstDay(){ return S.snap.days.length ? S.snap.days.reduce((a, d) => d.d < a ? d.d : a, S.snap.days[0].d) : ymd(new Date()); }
+
+/* ---------- charts ---------- */
+function barChart(vals, labels, hi, fmt){
+  const W = 340, H = 120, pad = 14, n = vals.length, max = Math.max.apply(null, vals.concat([1]));
+  const bw = (W - pad * 2) / n;
+  let s = `<svg viewBox="0 0 ${W} ${H + 14}" width="100%" role="img" aria-label="Bar chart">`;
+  s += `<text x="${pad}" y="9">${esc(fmt(max))}</text>`;
+  vals.forEach((v, i) => {
+    const h = Math.max(v > 0 ? 2 : 0, (v / max) * (H - 24));
+    s += `<rect x="${(pad + i * bw + bw * .12).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw * .76).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${i === hi ? '#E9C93B' : '#2BAF7E'}"><title>${esc(labels[i])}: ${esc(fmt(v))}</title></rect>`;
+  });
+  const step = n > 14 ? Math.ceil(n / 6) : 1;
+  labels.forEach((l, i) => { if(i % step === 0 || i === n - 1) s += `<text x="${(pad + i * bw + bw / 2).toFixed(1)}" y="${H + 11}" text-anchor="middle">${esc(l)}</text>`; });
+  return s + '</svg>';
+}
+
+/* ---------- views ---------- */
+function vDash(){
+  const p = S.period, r = periodRange(p), a = sumRange(r), avg = a.n ? a.total / a.n : 0;
+  const first = firstDay(), canL = ymd(addDays(r[0], -1)) >= first, canR = p.off < 0;
+  let h = `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
+  h += `<div class="step"><button data-act="pstep" data-d="-1" ${canL ? '' : 'disabled'} aria-label="Earlier">⬅️</button><div class="lbl">${esc(rangeLabel(r))}</div><button data-act="pstep" data-d="1" ${canR ? '' : 'disabled'} aria-label="Later">➡️</button></div>`;
+  h += `<div class="card"><div class="muted small">Total sales</div><div class="big" id="d-total">${money(a.total)}</div>
+    <div class="muted">${int(a.n)} sale${a.n === 1 ? '' : 's'} · average ${money(avg)}</div></div>`;
+  h += `<div class="grid" style="margin-bottom:12px">
+    <div class="tile"><div class="k">💵 Cash</div><div class="v">${money(a.cash)}</div></div>
+    <div class="tile"><div class="k">💳 Card</div><div class="v">${money(a.card)}</div></div>
+    <div class="tile"><div class="k">🔁 Other</div><div class="v">${money(a.other)}</div></div>
+    <div class="tile"><div class="k">🧾 VAT</div><div class="v">${money(a.vat)}</div></div>
+    <div class="tile"><div class="k">🚫 Voided (${int(a.voidedN)})</div><div class="v">${money(a.voided)}</div></div>
+    <div class="tile"><div class="k">↩️ Refunds</div><div class="v">${money(a.refunds)}</div></div></div>`;
+  // daily chart: whole range (<=31 days); a single day shows the 14 days up to it
+  let s0 = r[0], e0 = r[1], hiI = -1;
+  if(ymd(s0) === ymd(e0)){ s0 = addDays(e0, -13); }
+  const vals = [], labs = [], m = dayMap();
+  for(let d = new Date(s0.getTime()), i = 0; d <= e0; d = addDays(d, 1), i++){ const x = m[ymd(d)]; vals.push(x ? Number(x.total) || 0 : 0); labs.push(String(d.getDate())); if(ymd(d) === ymd(r[1]) && ymd(r[0]) === ymd(r[1])) hiI = i; }
+  h += `<div class="card"><h3>📈 Daily sales</h3>${barChart(vals, labs, hiI, v => money(v))}</div>`;
+  const hv = new Array(24).fill(0); for(const x of S.snap.hours) if(x[0] >= 0 && x[0] < 24) hv[x[0]] = Number(x[2]) || 0;
+  h += `<div class="card"><h3>🕐 Busiest hours <span class="muted small">(last 30 days)</span></h3>${barChart(hv, hv.map((_, i) => String(i)), hv.indexOf(Math.max.apply(null, hv)), v => money(v))}</div>`;
+  h += `<div class="card"><h3>🏆 Top 10 items <span class="muted small">(last 30 days)</span></h3>` + (S.snap.top.slice(0, 10).map((t, i) => `<div class="row" style="cursor:default"><div class="l"><div class="t">${i + 1}. ${esc(t.name)}</div><div class="s">${int(t.qty)} sold</div></div><div class="r">${money(t.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
+  h += `<div class="card"><h3>👤 Cashiers <span class="muted small">(last 30 days)</span></h3>` + (S.snap.cashiers.map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(c.name)}</div><div class="s">${int(c.n)} sales</div></div><div class="r">${money(c.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
+  return h;
+}
+function vSales(){
+  const days = S.snap.days.filter(d => d.n > 0 || d.voidedN > 0).sort((a, b) => a.d < b.d ? 1 : -1);
+  if(!days.length) return '<div class="card muted">No sales in this copy yet.</div>';
+  const shown = days.slice(0, S.salesShown), mt = {};
+  for(const d of days){ const k = d.d.slice(0, 7); mt[k] = (mt[k] || 0) + (Number(d.total) || 0); }
+  let h = '', cur = '';
+  for(const d of shown){
+    const k = d.d.slice(0, 7);
+    if(k !== cur){ cur = k; h += `<div class="card" style="margin:14px 0 0;padding:10px 14px;border-radius:12px 12px 0 0"><b>${MONFULL[+k.slice(5) - 1]} ${k.slice(0, 4)}</b> <span class="muted">· ${money(mt[k])}</span></div>`; }
+    const dd = parseYmd(d.d);
+    h += `<div class="row" data-act="day" data-d="${d.d}" style="background:var(--panel);padding-left:14px;padding-right:14px"><div class="l"><div class="t">${WD[dd.getDay()]} ${dd.getDate()} ${MON[dd.getMonth()]}</div><div class="s">${int(d.n)} sale${d.n === 1 ? '' : 's'}</div></div><div class="r">${money(d.total)}</div></div>`;
+  }
+  if(days.length > shown.length) h += `<button class="btn" data-act="moresales">Show more (${days.length - shown.length} days)</button>`;
+  return h;
+}
+function buildInv(){
+  if(S.inv) return S.inv;
+  S.inv = S.snap.inventory.items.map(a => { const t = [a[0], a[1], a[4]].join(' '); return { n: a[0], b: a[1], p: a[2], s: a[3], c: a[4], v: a[5], h: norm(t), hc: compact(t) }; });
+  return S.inv;
+}
+function matchWords(q){ return norm(q).split(/\s+/).filter(Boolean).map(w => ({ w, c: compact(w) })); }
+function hit(words, h, hc){ for(const x of words){ if(h.indexOf(x.w) < 0 && !(x.c && hc.indexOf(x.c) >= 0)) return false; } return true; }
+function vStock(){
+  const inv = buildInv(), words = matchWords(S.invQ);
+  let list;
+  if(S.invSeg === 'low'){
+    list = S.snap.lowStock.map(l => ({ n: l.name, b: l.barcode, p: null, s: l.stock, c: '', v: null, min: l.min, h: norm(l.name + ' ' + l.barcode), hc: compact(l.name + ' ' + l.barcode) }));
+    // enrich price from inventory
+    const byB = {}; for(const x of inv) byB[x.b] = x;
+    for(const x of list){ const f = byB[x.b]; if(f){ x.p = f.p; x.c = f.c; x.v = f.v; } }
+  }else list = inv;
+  const res = words.length ? list.filter(x => hit(words, x.h, x.hc)) : list;
+  let h = `<input type="search" id="invq" placeholder="🔍 Search name, barcode, category" value="${esc(S.invQ)}" autocomplete="off" autocorrect="off" spellcheck="false">`;
+  h += `<div class="seg"><button class="chip ${S.invSeg === 'all' ? 'on' : ''}" data-act="invseg" data-s="all">All items (${int(S.snap.inventory.count || inv.length)})</button><button class="chip ${S.invSeg === 'low' ? 'on' : ''}" data-act="invseg" data-s="low">⚠️ Low stock (${int(S.snap.lowStock.length)})</button></div>`;
+  h += `<div class="muted small" style="margin:4px 2px 8px" id="invcount">${int(res.length)} item${res.length === 1 ? '' : 's'}${S.snap.inventory.truncated ? ' · list was cut short on the POS (too big)' : ''}</div><div id="invlist">${invRows(res)}</div>`;
+  S._res = res;
+  return h;
+}
+function invRows(res){
+  const part = res.slice(0, S.invShown);
+  return `<div class="card" style="padding:4px 14px">` + (part.map((x, i) => {
+    const low = x.min != null ? x.s <= x.min : false;
+    return `<div class="row" data-act="prod" data-i="${i}"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.b)}${x.c ? ' · ' + esc(x.c) : ''}</div></div><div class="r">${x.p == null ? '' : money(x.p)}<div><span class="pill ${x.s <= 0 ? 'r' : low ? 'o' : ''}">${int(x.s)} in stock</span></div></div></div>`;
+  }).join('') || '<div class="muted" style="padding:14px 0">Nothing found.</div>') + `</div>` + (res.length > part.length ? `<button class="btn" data-act="moreinv">Show more (${int(res.length - part.length)})</button>` : '');
+}
+function vQuotes(){
+  const q = S.snap.quotes, words = matchWords(S.quoQ), sts = Array.from(new Set(q.map(x => x.status || '—')));
+  const res = q.filter(x => (!S.quoSt || (x.status || '—') === S.quoSt) && (!words.length || hit(words, norm([x.no, x.customer, x.status].join(' ')), compact([x.no, x.customer, x.status].join(' ')))));
+  let h = `<input type="search" id="quoq" placeholder="🔍 Search quote number or customer" value="${esc(S.quoQ)}" autocomplete="off">`;
+  h += `<div class="chips" style="margin-top:8px"><button class="chip ${S.quoSt ? '' : 'on'}" data-act="quost" data-s="">All (${q.length})</button>` + sts.map(s => `<button class="chip ${S.quoSt === s ? 'on' : ''}" data-act="quost" data-s="${esc(s)}">${esc(s)}</button>`).join('') + `</div>`;
+  h += `<div class="card" style="padding:4px 14px">` + (res.map((x, i) => `<div class="row" data-act="quote" data-i="${q.indexOf(x)}"><div class="l"><div class="t">${esc(x.no)} · ${esc(x.customer || 'No name')}</div><div class="s">${esc(x.date || '')}</div></div><div class="r">${money(x.total)}<div><span class="pill ${/accept|won|paid|conv/i.test(x.status) ? 'g' : /expire|declin|lost|cancel/i.test(x.status) ? 'r' : 'o'}">${esc(x.status || '—')}</span></div></div></div>`).join('') || '<div class="muted" style="padding:14px 0">No quotes' + (q.length ? ' match.' : ' in this copy.') + '</div>') + `</div>`;
+  return h;
+}
+function vStatus(){
+  const st = S.snap.status, now = Date.now();
+  let h = `<div class="card"><h3>🖥️ Tills</h3>` + (st.tills.map(t => { const ok = now - t.seenAt < 600000; return `<div class="row" style="cursor:default"><div class="l"><div class="t"><span class="dot ${ok ? 'g' : 'r'}"></span>${esc(t.name)}</div><div class="s">${t.seenAt ? 'Last seen ' + whenTxt(t.seenAt) : 'Never seen'}</div></div><div class="r"><span class="pill ${ok ? 'g' : 'r'}">${ok ? 'Online' : 'Not seen'}</span></div></div>`; }).join('') || '<div class="muted">No tills reported</div>') + `</div>`;
+  h += `<div class="card"><h3>💾 Backups</h3>`;
+  h += st.lastBackup ? `<div class="kv"><span>Last backup</span><b>${whenTxt(st.lastBackup.at)} · ${esc(st.lastBackup.type)}</b></div>` : `<div class="muted">No backup reported yet.</div>`;
+  h += st.backups.map(b => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(b.name)}</div><div class="s">${whenTxt(b.at)} · ${esc(b.type)} · ${Number(b.sizeMB || 0).toFixed(1)} MB</div></div><div class="r"><span class="pill ${b.ok ? 'g' : 'r'}">${b.ok ? 'OK' : 'Failed'}</span></div></div>`).join('') + `</div>`;
+  const ua = Date.parse(S.snap.updatedAt) || 0;
+  h += `<div class="card"><h3>🕒 Data</h3><div class="kv"><span>Shop data from</span><b>${ua ? whenTxt(ua) : '—'}</b></div><div class="kv"><span>Opened on this phone</span><b>${S.fetchedAt ? whenTxt(S.fetchedAt) : '—'}</b></div><div class="kv"><span>Shop</span><b>${esc(S.snap.shop.name || '—')}${S.snap.shop.till ? ' (' + esc(S.snap.shop.till) + ')' : ''}</b></div><div class="kv"><span>POS version</span><b>${esc(S.snap.app || '—')}</b></div><div class="kv"><span>Spongie Mobile</span><b>${MOB_APP_VERSION}</b></div></div>`;
+  return h;
+}
+function vOnboard(){
+  return `<div class="card"><h3>👋 Welcome</h3><div class="muted" style="margin-bottom:8px">See your shop on your phone in 3 steps. It only shows — it can never change anything in the shop.</div>
+  <ol class="steps"><li><b>On the POS</b> (Main till): Settings → Access → <b>Phone app</b>. Switch it on and note the 12-character code.</li>
+  <li><b>Here</b>: tap <b>Open data file</b> and pick <b>mobile-summary.json</b> from the <b>SPONGIE POS Live Sync → mobile</b> folder in your OneDrive app.</li>
+  <li><b>Type the code</b> once. Your numbers appear and stay on this phone so they open instantly, even without internet.</li></ol>
+  <button class="btn p" data-act="sync">📂 Open data file</button>
+  ${isSecure ? `<button class="btn" data-act="settings">☁️ Live from OneDrive (optional)…</button>` : ''}
+  <button class="btn" data-act="install">📲 How to install on my phone</button></div>
+  <div class="muted small" style="text-align:center">Your data stays on your phone. Nothing is sent anywhere except, if you turn it on, to read your own file from your own OneDrive.</div>`;
+}
+const TABS = [['dash','📊','Dashboard'],['sales','🧾','Sales'],['stock','📦','Stock'],['quotes','📋','Quotes'],['status','🩺','Status']];
+function render(keepScroll){
+  const sc = $('scroll').scrollTop;
+  $('tabs').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
+  $('ttl').textContent = S.snap ? '🧽 ' + (S.snap.shop.name || 'Spongie') : '📱 Spongie Mobile';
+  $('syncbtn').title = mode() === 'onedrive' && isSecure ? 'Refresh from OneDrive' : 'Pick the file again';
+  let h;
+  if(S.locked) h = '';
+  else if(!S.snap) h = vOnboard();
+  else h = ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
+  $('view').innerHTML = h;
+  $('scroll').scrollTop = keepScroll ? sc : 0;
+  if(S.snap && !S.locked) updateFresh();
+}
+function updateFresh(){
+  const el = $('fresh');
+  if(!S.snap){ el.textContent = mode() === 'onedrive' && isSecure ? 'Tap ⟳ to load from OneDrive' : 'No data yet'; el.className = ''; return; }
+  const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua;
+  el.textContent = `Updated ${hhmmss(S.fetchedAt)} · shop data from ${ua ? whenTxt(ua) : '—'}` + (S.offline ? ' · offline — showing last copy' : '') + (mode() === 'onedrive' && isSecure ? (autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off') : ' · manual: tap ⟳ to pick the file again');
+  el.className = age > 7200000 ? 'bad' : age > 900000 ? 'warn' : '';
+}
+
+/* ---------- sheets ---------- */
+function daySheet(d){
+  const x = dayMap()[d]; if(!x) return;
+  const row = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  openSheet(`<h2>${esc(dlong(d))}</h2>${row('Total sales', money(x.total))}${row('Number of sales', int(x.n))}${row('Average sale', money(x.n ? x.total / x.n : 0))}${row('💵 Cash', money(x.cash))}${row('💳 Card', money(x.card))}${row('🔁 Other', money(x.other))}${row('🧾 VAT', money(x.vat))}${row('🚫 Voided (' + int(x.voidedN) + ')', money(x.voided))}${row('↩️ Refunds', money(x.refunds))}<button class="btn" data-act="closesheet">Close</button>`);
+}
+function prodSheet(x){
+  openSheet(`<h2>${esc(x.n)}</h2><div class="kv"><span>Barcode</span><b>${esc(x.b)}</b></div>${x.c ? `<div class="kv"><span>Category</span><b>${esc(x.c)}</b></div>` : ''}${x.p == null ? '' : `<div class="kv"><span>Price</span><b>${money(x.p)}</b></div>`}<div class="kv"><span>In stock</span><b>${int(x.s)}</b></div>${x.min != null ? `<div class="kv"><span>Low-stock level</span><b>${int(x.min)}</b></div>` : ''}${x.v == null ? '' : `<div class="kv"><span>VAT</span><b>${x.v ? 'VAT item' : 'Zero-rated'}</b></div>`}<button class="btn" data-act="closesheet">Close</button>`);
+}
+function quoteSheet(x){
+  openSheet(`<h2>${esc(x.no)}</h2><div class="kv"><span>Customer</span><b>${esc(x.customer || '—')}</b></div><div class="kv"><span>Date</span><b>${esc(x.date || '—')}</b></div><div class="kv"><span>Total</span><b>${money(x.total)}</b></div><div class="kv"><span>Status</span><b>${esc(x.status || '—')}</b></div><button class="btn" data-act="closesheet">Close</button>`);
+}
+function installSheet(){
+  openSheet(`<h2>📲 Install on your phone</h2>
+   <div class="muted small" style="margin-bottom:8px">The app is one file. To put it on your home screen it must be opened from a secure web address (https) — for example from your own web space. Installing is optional: <b>Open data file</b> also works if you just keep this page open or saved in your Files app.</div>
+   <div class="card"><h3>🤖 Android (Chrome)</h3><ol class="steps"><li>Open the app's https address in Chrome.</li><li>Tap the ⋮ menu → <b>Add to Home screen</b> (or <b>Install app</b>).</li><li>Open it from the new icon.</li></ol></div>
+   <div class="card"><h3>🍎 iPhone (Safari)</h3><ol class="steps"><li>Open the app's https address in Safari.</li><li>Tap the Share button → <b>Add to Home Screen</b>.</li><li>Open it from the new icon.</li></ol></div>
+   <div class="muted small">After the first load it opens without internet and shows the last copy of your data. Pick the data file again (⟳) whenever you want fresh numbers.</div>
+   <button class="btn" data-act="closesheet">Close</button>`);
+}
+function histSheet(){
+  openSheet(`<h2>📜 Version History</h2><div class="muted small" style="margin-bottom:8px">📱 Spongie Mobile — currently v${MOB_APP_VERSION}</div>` + MOB_VERSION_HISTORY.slice().reverse().map(h => `<div class="card"><b style="color:var(--amber)">${esc(h.version)}</b> <span class="muted small">${esc(h.date || '')}</span><div style="margin-top:4px">${h.emoji} ${esc(h.desc)}</div></div>`).join('') + `<button class="btn" data-act="settings">Back</button><button class="btn" data-act="closesheet">Close</button>`);
+}
+async function settingsSheet(){
+  const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), rem = !!(await KV.get('key')), tok = !!(await KV.get('tok')), m = mode();
+  openSheet(`<h2>⚙️ Settings</h2>
+   <div class="card"><h3>🔑 Link code</h3><div class="muted small">${rem ? 'A locked key is remembered on this phone.' : 'Not remembered — asked when you open the file.'} The code itself is never saved.</div>
+     <button class="btn" data-act="forgetkey">Change link code / forget key</button></div>
+   <div class="card"><h3>📡 Data mode</h3>
+     <div class="seg"><button class="chip ${m === 'file' ? 'on' : ''}" data-act="setmode" data-m="file">📂 Open data file</button><button class="chip ${m === 'onedrive' ? 'on' : ''}" data-act="setmode" data-m="onedrive" ${isSecure ? '' : 'disabled style="opacity:.4"'}>☁️ OneDrive live</button></div>
+     <div class="muted small">${isSecure ? 'OneDrive live asks Microsoft to sign in and only READS your mobile-summary.json (permission Files.Read). It needs your own Microsoft app (client) ID, registered once in Azure (Single-page application, redirect address = this page\'s address). Not yet tested against real Microsoft.' : 'OneDrive live only works when this app is opened from a secure https address. From a plain file, use Open data file.'}</div>
+     ${isSecure ? `<label class="lab">Microsoft app (client) ID</label><input id="cid" type="text" autocomplete="off" value="${esc(lsGet('mob_cid', ''))}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+     <label class="lab">Folder in OneDrive that holds mobile-summary.json</label><input id="mpath" type="text" autocomplete="off" value="${esc(lsGet('mob_path', 'SPONGIE POS Live Sync/mobile'))}">
+     <div class="muted small" style="margin-top:6px">Redirect address to register: <b style="overflow-wrap:anywhere">${esc(redirectUri())}</b></div>
+     <button class="btn p" data-act="msignin">${tok ? 'Sign in again' : 'Sign in with Microsoft'}</button>${tok ? '<button class="btn" data-act="msignout">Sign out</button>' : ''}` : ''}</div>
+   <div class="card"><h3>⏱️ Auto refresh</h3><div class="seg">${[['10', '10 s'], ['30', '30 s'], ['60', '60 s'], ['0', 'Off']].map(o => `<button class="chip ${String(autoSec()) === o[0] ? 'on' : ''}" data-act="setauto" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
+     <div class="muted small">OneDrive live only: checks the small hint file while the app is open and downloads the summary only when the shop has published something new. Open data file mode is always manual (⟳ = pick the file again).</div></div>
+   <div class="card"><h3>🔒 App lock</h3><div class="muted small">A PIN asked when the app opens. It is stored only as a salted hash and keeps casual eyes out; it does not encrypt the copy of your data on this phone.</div>
+     ${hasPin ? '<button class="btn" data-act="pinclear">Remove PIN</button>' : '<input id="pinnew" type="password" inputmode="numeric" maxlength="8" placeholder="Choose a 4–8 digit PIN"><button class="btn p" data-act="pinset">Set PIN</button>'}</div>
+   <button class="btn" data-act="install">📲 How to install on your phone</button>
+   <button class="btn" data-act="hist">📜 Version history (v${MOB_APP_VERSION})</button>
+   <button class="btn d" data-act="wipe">🗑️ Clear all local data</button>
+   <button class="btn" data-act="closesheet">Close</button>`);
+}
+async function pinHash(pin, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  return b64e(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 150000 }, base, 256));
+}
+async function showLock(){
+  const rec = await KV.get('pin'); if(!rec) return;
+  S.locked = true; render();
+  $('lock').innerHTML = `<div style="font-size:42px">🔒</div><div style="font-weight:700;font-size:18px">Spongie Mobile</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="max-width:240px;text-align:center"><div class="err" id="pinerr"></div><button class="btn p" id="pinok" style="max-width:240px">Unlock</button>`;
+  $('lock').classList.add('show');
+  $('pinok').onclick = async () => {
+    const v = $('pinin').value, h = await pinHash(v, b64(rec.salt));
+    if(h === rec.hash){ S.locked = false; $('lock').classList.remove('show'); render(); }
+    else { $('pinerr').textContent = 'Wrong PIN.'; $('pinin').value = ''; }
+  };
+  $('pinin').addEventListener('keydown', e => { if(e.key === 'Enter') $('pinok').click(); });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if(!t) return;
+  const a = t.dataset.act;
+  if(a === 'sync') { closeSheet(); syncNow(false); }
+  else if(a === 'settings') settingsSheet();
+  else if(a === 'tab'){ S.tab = t.dataset.t; S.salesShown = 45; S.invShown = 60; render(); }
+  else if(a === 'chip'){ const c = CHIPS[+t.dataset.i]; S.period = { kind: c[1], off: c[2] }; render(true); }
+  else if(a === 'pstep'){ const d = +t.dataset.d, p = S.period; S.period = { kind: p.kind, off: p.off + d }; render(true); }
+  else if(a === 'day') daySheet(t.dataset.d);
+  else if(a === 'moresales'){ S.salesShown += 45; render(true); }
+  else if(a === 'moreinv'){ S.invShown += 100; $('invlist').innerHTML = invRows(S._res); }
+  else if(a === 'invseg'){ S.invSeg = t.dataset.s; S.invShown = 60; render(); }
+  else if(a === 'prod') prodSheet(S._res[+t.dataset.i]);
+  else if(a === 'quost'){ S.quoSt = t.dataset.s; render(true); }
+  else if(a === 'quote') quoteSheet(S.snap.quotes[+t.dataset.i]);
+  else if(a === 'closesheet') closeSheet();
+  else if(a === 'install') installSheet();
+  else if(a === 'hist') histSheet();
+  else if(a === 'forgetkey'){ await KV.del('key'); S.sessKey = null; toast('Link code forgotten — you will be asked next time'); settingsSheet(); }
+  else if(a === 'setauto'){ lsSet('mob_auto', t.dataset.v); S.lastPoll = Date.now(); updateFresh(); settingsSheet(); }
+  else if(a === 'setmode'){ lsSet('mob_mode', t.dataset.m); render(true); settingsSheet(); }
+  else if(a === 'msignin'){ lsSet('mob_cid', $('cid').value.trim()); lsSet('mob_path', $('mpath').value.trim() || 'SPONGIE POS Live Sync/mobile'); startSignIn(); }
+  else if(a === 'msignout'){ await KV.del('tok'); toast('Signed out'); settingsSheet(); }
+  else if(a === 'pinset'){ const v = $('pinnew').value; if(!/^\d{4,8}$/.test(v)){ toast('PIN: 4 to 8 digits'); return; } const salt = crypto.getRandomValues(new Uint8Array(16)); await KV.set('pin', { salt: b64e(salt), hash: await pinHash(v, salt) }); toast('PIN set'); settingsSheet(); }
+  else if(a === 'pinclear'){ await KV.del('pin'); toast('PIN removed'); settingsSheet(); }
+  else if(a === 'wipe'){
+    if(!confirm('Delete the saved shop data, link key, PIN and sign-in from this phone?')) return;
+    await KV.clear(); try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
+    S.snap = null; S.sessKey = null; S.inv = null; closeSheet(); render(); toast('All local data cleared');
+  }
+});
+$('sheetbg').addEventListener('click', e => { if(e.target === $('sheetbg') && !$('codein')) closeSheet(); });
+let qt;
+document.addEventListener('input', e => {
+  if(e.target.id === 'invq'){ S.invQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { S.invShown = 60; const pos = e.target.selectionStart; render(true); const i = $('invq'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(x){} }, 180); }
+  else if(e.target.id === 'quoq'){ S.quoQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('quoq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
+});
+
+// pull down to refresh
+(function(){
+  const sc = $('scroll'), ptr = $('ptr'), pt = $('ptrt'); let y0 = null, d = 0;
+  sc.addEventListener('touchstart', e => { y0 = (sc.scrollTop <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+  sc.addEventListener('touchmove', e => {
+    if(y0 == null) return;
+    d = Math.max(0, (e.touches[0].clientY - y0) * 0.5);
+    if(d > 0 && sc.scrollTop <= 0){ ptr.style.transition = 'none'; ptr.style.height = Math.min(d, 80) + 'px'; pt.textContent = d >= 60 ? '⟳ Release to refresh' + (mode() === 'onedrive' && isSecure ? '' : ' (pick the file again)') : '⬇ Pull down to refresh'; }
+  }, { passive: true });
+  const end = () => {
+    if(y0 == null) return;
+    const go = d >= 60; y0 = null; ptr.style.transition = 'height .2s'; ptr.style.height = '0px';
+    if(go) syncNow(false);
+  };
+  sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', () => { y0 = null; ptr.style.height = '0px'; });
+})();
+
+// freshness colour + auto refresh (OneDrive mode, only while visible)
+setInterval(() => { if(S.snap && !document.hidden) updateFresh(); }, 30000);
+S.lastPoll = Date.now();
+setInterval(() => { const a = autoSec(); if(!a || document.hidden || S.locked || S.busy || mode() !== 'onedrive' || !isSecure || !S.snap) return; if(Date.now() - S.lastPoll >= a * 1000 - 200){ S.lastPoll = Date.now(); syncNow(true); } }, 1000);
+document.addEventListener('visibilitychange', async () => {
+  if(document.hidden){ S.hiddenAt = Date.now(); return; }
+  if(S.hiddenAt && Date.now() - S.hiddenAt > 60000 && await KV.get('pin') && !S.locked) showLock();
+  if(S.snap && mode() === 'onedrive' && isSecure){ S.lastPoll = Date.now(); syncNow(true); }
+});
+
+/* ---------- PWA (https / localhost only) ---------- */
+function setupPwa(){
+  if(!isSecure) return;
+  try{
+    const c = document.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d');
+    x.fillStyle = '#E9C93B'; x.fillRect(0, 0, 192, 192); x.fillStyle = '#241d00'; x.font = 'bold 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('S', 96, 104);
+    const icon = c.toDataURL('image/png');
+    const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = icon; document.head.appendChild(l);
+    const man = { name: 'Spongie Mobile', short_name: 'Spongie', start_url: location.origin + location.pathname, scope: location.origin + location.pathname.replace(/[^\/]*$/, ''), display: 'standalone', background_color: '#0F1115', theme_color: '#0F1115', icons: [{ src: icon, sizes: '192x192', type: 'image/png' }] };
+    const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' })); document.head.appendChild(ml);
+  }catch(e){}
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sponge-mobile-sw.js').then(() => navigator.serviceWorker.ready).then(() => fetch(location.pathname, { cache: 'reload' })).catch(() => {});
+}
+
+/* ---------- start ---------- */
+(async function(){
+  try{ await handleRedirect(); }catch(e){}
+  const sn = await KV.get('snap');
+  if(sn && sn.inner){ try{ S.snap = normInner(sn.inner); S.fetchedAt = sn.fetchedAt || 0; S.kid = sn.kid || ''; }catch(e){} }
+  render();
+  if(await KV.get('pin')) await showLock();
+  setupPwa();
+  if(S.snap && mode() === 'onedrive' && isSecure) syncNow(true);
+  window.__mobReady = true;
+})();
+</script>
+</body>
+</html>
