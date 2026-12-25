@@ -91,8 +91,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.6';
+const MOB_APP_VERSION = '6.12.7';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.7', date:'2026-12-25', emoji:'🧾', desc:'Day and sale cards, closing summary and more read-only views (needs POS 6.12.387 or newer for the new data; older data still opens). 1) Sales: tap a day to see every sale of that day (last 14 days), tap a sale for its items, payment, cashier, receipt number; a search box finds a sale by receipt number, item, cashier, customer, payment or amount. 2) Closing summary for any day: totals, cash / card / other, VAT, voids, refunds, sales per cashier, busiest hour, the day\'s cash-up and staff shifts, with Share / Copy. 3) Dashboard: weekly and monthly trend charts with change versus the previous period. 4) Stock: new Specials and ads list, low-stock rows show Ordered. 5) Quotes tab: Who owes (customers with a balance, credit limit used). 6) Status: staff shifts and recent cash-ups. Cost prices are never shown.' },
   { version:'6.12.6', date:'2026-12-24', emoji:'📂', desc:'Settings now has a real "Pick data file now" button at the top of the Data mode card (a visible native file chooser, works on iPhone). The "Open data file" chip there only chooses the mode and never opened a picker, which looked like a broken button.' },
   { version:'6.12.5', date:'2026-12-24', emoji:'🔢', desc:'The version number is now shown in the top heading next to the shop name, so it is easy to check which version a phone is running.' },
   { version:'6.12.4', date:'2026-12-24', emoji:'⟳', desc:'Easier manual refresh. 1) With a data file loaded, the header button now reads "Pick file again" and is a real visible file chooser (works on iPhone). 2) When the figures are older than 15 minutes the line under the title also says "tap Pick file again". OneDrive mode keeps its round refresh button.' },
@@ -174,7 +175,7 @@ function compact(s){ return norm(s).replace(/[^a-z0-9]+/g, ''); }
 /* ---------- state ---------- */
 const S = {
   snap: null, fetchedAt: 0, tab: 'dash', period: { kind: 'day', off: 0 }, offline: false, busy: false, locked: false,
-  sessKey: null, salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
+  sessKey: null, saleQ: '', quoSeg: 'q', trend: 'w', salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
 };
 function mode(){ return lsGet('mob_mode', 'file'); }
 
@@ -205,6 +206,7 @@ function normInner(j){
   j.shop = j.shop || {}; j.status = j.status || {}; j.status.tills = j.status.tills || []; j.status.backups = j.status.backups || [];
   j.hours = j.hours || []; j.top = j.top || []; j.cashiers = j.cashiers || []; j.lowStock = j.lowStock || []; j.quotes = j.quotes || [];
   j.inventory = j.inventory || { count: 0, items: [] }; j.inventory.items = j.inventory.items || [];
+  ['sales','specials','ads','owing','shifts','cashups','inbox'].forEach(k => { if(!Array.isArray(j[k])) j[k] = []; });
   return j;
 }
 function askCode(msg){
@@ -384,6 +386,26 @@ function barChart(vals, labels, hi, fmt){
   return s + '</svg>';
 }
 
+/* ---------- trends (weekly / monthly) ---------- */
+function weekStart(d){ const x = new Date(d.getTime()); x.setHours(12, 0, 0, 0); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x; }
+function trendBuckets(kind){
+  const m = dayMap(), out = [], today = new Date(); today.setHours(12, 0, 0, 0);
+  if(kind === 'w'){
+    const w0 = weekStart(today);
+    for(let i = 11; i >= 0; i--){ const a = addDays(w0, -7 * i), b = addDays(a, 6); let t = 0, n = 0; for(let d = new Date(a.getTime()); d <= b; d = addDays(d, 1)){ const x = m[ymd(d)]; if(x){ t += Number(x.total) || 0; n += Number(x.n) || 0; } } out.push({ lbl: String(a.getDate()) + '/' + (a.getMonth() + 1), t, n, full: dnice(a) + ' – ' + dnice(b) }); }
+  }else{
+    for(let i = 11; i >= 0; i--){ const f = new Date(today.getFullYear(), today.getMonth() - i, 1, 12); const k = f.getFullYear() + '-' + p2(f.getMonth() + 1); let t = 0, n = 0; for(const d in m){ if(d.slice(0, 7) === k){ t += Number(m[d].total) || 0; n += Number(m[d].n) || 0; } } out.push({ lbl: MON[f.getMonth()], t, n, full: MONFULL[f.getMonth()] + ' ' + f.getFullYear() }); }
+  }
+  return out;
+}
+function trendCard(){
+  const k = S.trend, b = trendBuckets(k), last = b[b.length - 1], prev = b[b.length - 2];
+  const chg = prev && prev.t > 0 ? ((last.t - prev.t) / prev.t * 100) : null;
+  return `<div class="card"><h3>📊 Trends</h3><div class="seg"><button class="chip ${k === 'w' ? 'on' : ''}" data-act="trend" data-k="w">Weeks</button><button class="chip ${k === 'm' ? 'on' : ''}" data-act="trend" data-k="m">Months</button></div>`
+    + barChart(b.map(x => x.t), b.map(x => x.lbl), b.length - 1, v => money(v))
+    + `<div class="muted small" style="margin-top:6px">${esc(last.full)}: <b>${money(last.t)}</b> · ${int(last.n)} sales` + (chg == null ? '' : ` · <span style="color:${chg >= 0 ? '#7de3b8' : '#ff8a8e'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(0)}% vs ${esc(prev.full)}</span>`) + `</div></div>`;
+}
+
 /* ---------- views ---------- */
 function vDash(){
   const p = S.period, r = periodRange(p), a = sumRange(r), avg = a.n ? a.total / a.n : 0;
@@ -405,18 +427,34 @@ function vDash(){
   const vals = [], labs = [], m = dayMap();
   for(let d = new Date(s0.getTime()), i = 0; d <= e0; d = addDays(d, 1), i++){ const x = m[ymd(d)]; vals.push(x ? Number(x.total) || 0 : 0); labs.push(String(d.getDate())); if(ymd(d) === ymd(r[1]) && ymd(r[0]) === ymd(r[1])) hiI = i; }
   h += `<div class="card"><h3>📈 Daily sales</h3>${barChart(vals, labs, hiI, v => money(v))}</div>`;
+  h += `<button class="btn" data-act="closing" data-d="${ymd(r[1])}">🔒 Closing summary for ${esc(dnice(r[1]))}</button>`;
+  h += trendCard();
   const hv = new Array(24).fill(0); for(const x of S.snap.hours) if(x[0] >= 0 && x[0] < 24) hv[x[0]] = Number(x[2]) || 0;
   h += `<div class="card"><h3>🕐 Busiest hours <span class="muted small">(last 30 days)</span></h3>${barChart(hv, hv.map((_, i) => String(i)), hv.indexOf(Math.max.apply(null, hv)), v => money(v))}</div>`;
   h += `<div class="card"><h3>🏆 Top 10 items <span class="muted small">(last 30 days)</span></h3>` + (S.snap.top.slice(0, 10).map((t, i) => `<div class="row" style="cursor:default"><div class="l"><div class="t">${i + 1}. ${esc(t.name)}</div><div class="s">${int(t.qty)} sold</div></div><div class="r">${money(t.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
   h += `<div class="card"><h3>👤 Cashiers <span class="muted small">(last 30 days)</span></h3>` + (S.snap.cashiers.map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(c.name)}</div><div class="s">${int(c.n)} sales</div></div><div class="r">${money(c.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
   return h;
 }
+function saleDay(x){ return ymd(new Date(x.t)); }
+function saleRow(x, i){
+  const flag = x.x === 1 ? '<span class="pill r">voided</span> ' : x.x === 2 ? '<span class="pill o">refunded</span> ' : '';
+  return `<div class="row" data-act="sale" data-id="${esc(String(x.id))}"><div class="l"><div class="t">${hhmm(x.t)} · ${esc(x.rn || ('#' + x.id))}</div><div class="s">${flag}${esc(x.m)}${x.c ? ' · ' + esc(x.c) : ''}${x.cu ? ' · ' + esc(x.cu) : ''}</div></div><div class="r" ${x.x === 1 ? 'style="text-decoration:line-through;opacity:.6"' : ''}>${money(x.total)}</div></div>`;
+}
+function saleSearch(q){
+  const words = matchWords(q), amt = parseFloat(String(q).replace(',', '.').replace(/[^0-9.]/g, ''));
+  return S.snap.sales.filter(x => { const t = [x.rn, x.id, x.m, x.c, x.cu, x.tl].concat((x.it || []).map(i => i[0])).join(' '); return hit(words, norm(t), compact(t)) || (isFinite(amt) && /^[0-9R.,\s]+$/i.test(q.trim()) && Math.abs(x.total - amt) < 0.005); }).sort((a, b) => b.t - a.t);
+}
 function vSales(){
   const days = S.snap.days.filter(d => d.n > 0 || d.voidedN > 0).sort((a, b) => a.d < b.d ? 1 : -1);
   if(!days.length) return '<div class="card muted">No sales in this copy yet.</div>';
+  let h = S.snap.sales.length ? `<input type="search" id="saleq" placeholder="🔍 Find a sale: receipt no., item, cashier, amount" value="${esc(S.saleQ)}" autocomplete="off" style="margin-bottom:10px">` : '';
+  if(S.saleQ.trim() && S.snap.sales.length){
+    const res = saleSearch(S.saleQ);
+    return h + `<div class="muted small" style="margin:0 2px 8px">${int(res.length)} sale${res.length === 1 ? '' : 's'} found (last 14 days)</div><div class="card" style="padding:4px 14px">` + (res.slice(0, 80).map((x, i) => `<div class="s muted small" style="padding-top:6px">${esc(dlong(saleDay(x)))}</div>` + saleRow(x, i)).join('') || '<div class="muted" style="padding:14px 0">Nothing found.</div>') + `</div>`;
+  }
   const shown = days.slice(0, S.salesShown), mt = {};
   for(const d of days){ const k = d.d.slice(0, 7); mt[k] = (mt[k] || 0) + (Number(d.total) || 0); }
-  let h = '', cur = '';
+  let cur = '';
   for(const d of shown){
     const k = d.d.slice(0, 7);
     if(k !== cur){ cur = k; h += `<div class="card" style="margin:14px 0 0;padding:10px 14px;border-radius:12px 12px 0 0"><b>${MONFULL[+k.slice(5) - 1]} ${k.slice(0, 4)}</b> <span class="muted">· ${money(mt[k])}</span></div>`; }
@@ -433,18 +471,37 @@ function buildInv(){
 }
 function matchWords(q){ return norm(q).split(/\s+/).filter(Boolean).map(w => ({ w, c: compact(w) })); }
 function hit(words, h, hc){ for(const x of words){ if(h.indexOf(x.w) < 0 && !(x.c && hc.indexOf(x.c) >= 0)) return false; } return true; }
+function invSegs(){
+  return `<div class="seg"><button class="chip ${S.invSeg === 'all' ? 'on' : ''}" data-act="invseg" data-s="all">All (${int(S.snap.inventory.count || S.snap.inventory.items.length)})</button><button class="chip ${S.invSeg === 'low' ? 'on' : ''}" data-act="invseg" data-s="low">⚠️ Low (${int(S.snap.lowStock.length)})</button><button class="chip ${S.invSeg === 'spec' ? 'on' : ''}" data-act="invseg" data-s="spec">🏷️ Specials</button></div>`;
+}
+const SPTYPE = { percent_off_items: '% off items', percent_off_category: '% off a category', buy_x_get_y_free: 'Buy X get Y free', bundle_price: 'Bundle price', message_only: 'Message' };
+function spDesc(x){
+  if(x.type === 'percent_off_items') return x.value + '% off ' + int(x.n || 0) + ' item' + ((x.n || 0) === 1 ? '' : 's');
+  if(x.type === 'percent_off_category') return x.value + '% off ' + (x.cat || 'a category');
+  if(x.type === 'buy_x_get_y_free') return 'Buy ' + x.bq + ' get ' + x.fq + ' free (' + int(x.n || 0) + ' item' + ((x.n || 0) === 1 ? '' : 's') + ')';
+  if(x.type === 'bundle_price') return x.bn + ' for ' + money(x.bp);
+  if(x.type === 'message_only') return x.detail || 'Message only';
+  return SPTYPE[x.type] || x.type;
+}
+function vSpecials(){
+  const sp = S.snap.specials, ads = S.snap.ads;
+  let h = `<div class="card"><h3>🏷️ Specials <span class="muted small">(${sp.filter(x => x.active).length} active of ${sp.length})</span></h3>` + (sp.map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.name)}</div><div class="s">${esc(spDesc(x))}</div></div><div class="r"><span class="pill ${x.active ? 'g' : ''}">${x.active ? 'Active' : 'Paused'}</span></div></div>`).join('') || '<div class="muted">No specials.</div>') + `</div>`;
+  h += `<div class="card"><h3>📺 Customer-screen adverts <span class="muted small">(${ads.filter(x => x.active).length} active of ${ads.length})</span></h3>` + (ads.map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.name)}</div><div class="s">${x.qty > 1 ? int(x.qty) + ' for ' : ''}${money(x.special)} <span style="text-decoration:line-through">${money(x.normal)}</span></div></div><div class="r"><span class="pill ${x.active ? 'g' : ''}">${x.active ? 'Showing' : 'Off'}</span></div></div>`).join('') || '<div class="muted">No adverts.</div>') + `</div>`;
+  return h;
+}
 function vStock(){
   const inv = buildInv(), words = matchWords(S.invQ);
+  if(S.invSeg === 'spec') return invSegs() + vSpecials();
   let list;
   if(S.invSeg === 'low'){
-    list = S.snap.lowStock.map(l => ({ n: l.name, b: l.barcode, p: null, s: l.stock, c: '', v: null, min: l.min, h: norm(l.name + ' ' + l.barcode), hc: compact(l.name + ' ' + l.barcode) }));
+    list = S.snap.lowStock.map(l => ({ n: l.name, b: l.barcode, p: null, s: l.stock, c: '', v: null, min: l.min, ord: l.ord, h: norm(l.name + ' ' + l.barcode), hc: compact(l.name + ' ' + l.barcode) }));
     // enrich price from inventory
     const byB = {}; for(const x of inv) byB[x.b] = x;
     for(const x of list){ const f = byB[x.b]; if(f){ x.p = f.p; x.c = f.c; x.v = f.v; } }
   }else list = inv;
   const res = words.length ? list.filter(x => hit(words, x.h, x.hc)) : list;
   let h = `<input type="search" id="invq" placeholder="🔍 Search name, barcode, category" value="${esc(S.invQ)}" autocomplete="off" autocorrect="off" spellcheck="false">`;
-  h += `<div class="seg"><button class="chip ${S.invSeg === 'all' ? 'on' : ''}" data-act="invseg" data-s="all">All items (${int(S.snap.inventory.count || inv.length)})</button><button class="chip ${S.invSeg === 'low' ? 'on' : ''}" data-act="invseg" data-s="low">⚠️ Low stock (${int(S.snap.lowStock.length)})</button></div>`;
+  h += invSegs();
   h += `<div class="muted small" style="margin:4px 2px 8px" id="invcount">${int(res.length)} item${res.length === 1 ? '' : 's'}${S.snap.inventory.truncated ? ' · list was cut short on the POS (too big)' : ''}</div><div id="invlist">${invRows(res)}</div>`;
   S._res = res;
   return h;
@@ -453,10 +510,19 @@ function invRows(res){
   const part = res.slice(0, S.invShown);
   return `<div class="card" style="padding:4px 14px">` + (part.map((x, i) => {
     const low = x.min != null ? x.s <= x.min : false;
-    return `<div class="row" data-act="prod" data-i="${i}"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.b)}${x.c ? ' · ' + esc(x.c) : ''}</div></div><div class="r">${x.p == null ? '' : money(x.p)}<div><span class="pill ${x.s <= 0 ? 'r' : low ? 'o' : ''}">${int(x.s)} in stock</span></div></div></div>`;
+    return `<div class="row" data-act="prod" data-i="${i}"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.b)}${x.c ? ' · ' + esc(x.c) : ''}</div></div><div class="r">${x.p == null ? '' : money(x.p)}<div><span class="pill ${x.s <= 0 ? 'r' : low ? 'o' : ''}">${int(x.s)} in stock</span>${x.ord ? ' <span class="pill g">ordered ' + esc(dnice(new Date(x.ord))) + '</span>' : ''}</div></div></div>`;
   }).join('') || '<div class="muted" style="padding:14px 0">Nothing found.</div>') + `</div>` + (res.length > part.length ? `<button class="btn" data-act="moreinv">Show more (${int(res.length - part.length)})</button>` : '');
 }
+function vOwing(){
+  const o = S.snap.owing, tot = o.reduce((a, c) => a + (Number(c.bal) || 0), 0);
+  return `<div class="card"><div class="muted small">Owed to the shop</div><div class="big">${money(tot)}</div><div class="muted">${int(o.length)} customer${o.length === 1 ? '' : 's'} with a balance</div></div><div class="card" style="padding:4px 14px">` + (o.map(c => { const pc = c.lim > 0 ? Math.round(c.bal / c.lim * 100) : 0; return `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(c.name)}</div><div class="s">${c.lim > 0 ? 'Limit ' + money(c.lim) + ' · ' + pc + '% used' : 'No credit limit'}</div></div><div class="r">${money(c.bal)}${c.lim > 0 && c.bal > c.lim ? '<div><span class="pill r">over limit</span></div>' : ''}</div></div>`; }).join('') || '<div class="muted" style="padding:14px 0">Nobody owes anything.</div>') + `</div>`;
+}
 function vQuotes(){
+  const segs = `<div class="seg"><button class="chip ${S.quoSeg === 'q' ? 'on' : ''}" data-act="quoseg" data-s="q">📋 Quotes</button><button class="chip ${S.quoSeg === 'o' ? 'on' : ''}" data-act="quoseg" data-s="o">💰 Who owes (${int(S.snap.owing.length)})</button></div>`;
+  if(S.quoSeg === 'o') return segs + vOwing();
+  return segs + vQuotes0();
+}
+function vQuotes0(){
   const q = S.snap.quotes, words = matchWords(S.quoQ), sts = Array.from(new Set(q.map(x => x.status || '—')));
   const res = q.filter(x => (!S.quoSt || (x.status || '—') === S.quoSt) && (!words.length || hit(words, norm([x.no, x.customer, x.status].join(' ')), compact([x.no, x.customer, x.status].join(' ')))));
   let h = `<input type="search" id="quoq" placeholder="🔍 Search quote number or customer" value="${esc(S.quoQ)}" autocomplete="off">`;
@@ -470,6 +536,8 @@ function vStatus(){
   h += `<div class="card"><h3>💾 Backups</h3>`;
   h += st.lastBackup ? `<div class="kv"><span>Last backup</span><b>${whenTxt(st.lastBackup.at)} · ${esc(st.lastBackup.type)}</b></div>` : `<div class="muted">No backup reported yet.</div>`;
   h += st.backups.map(b => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(b.name)}</div><div class="s">${whenTxt(b.at)} · ${esc(b.type)} · ${Number(b.sizeMB || 0).toFixed(1)} MB</div></div><div class="r"><span class="pill ${b.ok ? 'g' : 'r'}">${b.ok ? 'OK' : 'Failed'}</span></div></div>`).join('') + `</div>`;
+  h += `<div class="card"><h3>👥 Staff shifts <span class="muted small">(last 14 days)</span></h3>` + (S.snap.shifts.slice(0, 40).map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(dnice(new Date(x.i)))} · ${hhmm(x.i)} – ${x.o ? hhmm(x.o) : 'still in'}</div></div><div class="r">${x.o ? ((x.o - x.i) / 3600000).toFixed(1) + ' h' : '<span class="pill g">working</span>'}</div></div>`).join('') || '<div class="muted">No clock-in records.</div>') + `</div>`;
+  h += `<div class="card"><h3>🧮 Cash-ups</h3>` + (S.snap.cashups.slice(0, 10).map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(whenTxt(Date.parse(c.at)))} · ${esc(c.by)}</div><div class="s">Counted ${money(c.counted)} · expected ${money(c.expected)}</div></div><div class="r"><span class="pill ${Math.abs(c.variance) < 0.005 ? 'g' : 'o'}">${c.variance >= 0 ? '+' : ''}${money(c.variance)}</span></div></div>`).join('') || '<div class="muted">No cash-ups reported.</div>') + `</div>`;
   const ua = Date.parse(S.snap.updatedAt) || 0;
   h += `<div class="card"><h3>🕒 Data</h3><div class="kv"><span>Shop data from</span><b>${ua ? whenTxt(ua) : '—'}</b></div><div class="kv"><span>Opened on this phone</span><b>${S.fetchedAt ? whenTxt(S.fetchedAt) : '—'}</b></div><div class="kv"><span>Shop</span><b>${esc(S.snap.shop.name || '—')}${S.snap.shop.till ? ' (' + esc(S.snap.shop.till) + ')' : ''}</b></div><div class="kv"><span>POS version</span><b>${esc(S.snap.app || '—')}</b></div><div class="kv"><span>Spongie Mobile</span><b>${MOB_APP_VERSION}</b></div></div>`;
   return h;
@@ -510,7 +578,41 @@ function updateFresh(){
 function daySheet(d){
   const x = dayMap()[d]; if(!x) return;
   const row = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
-  openSheet(`<h2>${esc(dlong(d))}</h2>${row('Total sales', money(x.total))}${row('Number of sales', int(x.n))}${row('Average sale', money(x.n ? x.total / x.n : 0))}${row('💵 Cash', money(x.cash))}${row('💳 Card', money(x.card))}${row('🔁 Other', money(x.other))}${row('🧾 VAT', money(x.vat))}${row('🚫 Voided (' + int(x.voidedN) + ')', money(x.voided))}${row('↩️ Refunds', money(x.refunds))}<button class="btn" data-act="closesheet">Close</button>`);
+  const sl = S.snap.sales.filter(z => saleDay(z) === d).sort((a, b) => b.t - a.t);
+  openSheet(`<h2>${esc(dlong(d))}</h2>${row('Total sales', money(x.total))}${row('Number of sales', int(x.n))}${row('Average sale', money(x.n ? x.total / x.n : 0))}${row('💵 Cash', money(x.cash))}${row('💳 Card', money(x.card))}${row('🔁 Other', money(x.other))}${row('🧾 VAT', money(x.vat))}${row('🚫 Voided (' + int(x.voidedN) + ')', money(x.voided))}${row('↩️ Refunds', money(x.refunds))}<button class="btn" data-act="closing" data-d="${d}">🔒 Closing summary</button>`
+    + (sl.length ? `<h3 style="color:var(--amber);font-size:14px;margin:12px 0 4px">🧾 Sales of this day (${int(sl.length)})</h3><div class="card" style="padding:4px 14px">${sl.map(saleRow).join('')}</div>` : (S.snap.sales.length ? '<div class="muted small">Individual sales are only kept for the last 14 days.</div>' : ''))
+    + `<button class="btn" data-act="closesheet">Close</button>`);
+}
+function saleSheet(id){
+  const x = S.snap.sales.find(z => String(z.id) === String(id)); if(!x) return;
+  const row = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  const items = (x.it || []).map(i => `<div class="row" style="cursor:default;min-height:0;padding:8px 2px"><div class="l"><div class="t">${esc(i[0])}</div><div class="s">${int(i[1])} × ${money(i[2])}</div></div><div class="r">${money(i[1] * i[2])}</div></div>`).join('');
+  openSheet(`<h2>🧾 ${esc(x.rn || ('Sale ' + x.id))}</h2>${x.x === 1 ? '<div class="pill r" style="margin-bottom:6px">VOIDED</div>' : x.x === 2 ? '<div class="pill o" style="margin-bottom:6px">REFUNDED</div>' : ''}${row('Date', esc(dlong(saleDay(x))) + ' ' + hhmm(x.t))}${row('Total', money(x.total))}${row('Payment', esc(x.m) + (x.m === 'Split' ? ' (cash ' + money(x.sc) + ' + card ' + money(x.sd) + ')' : ''))}${x.c ? row('Cashier', esc(x.c)) : ''}${x.tl ? row('Till', esc(x.tl)) : ''}${x.cu ? row('Customer', esc(x.cu)) : ''}${x.vat ? row('VAT', money(x.vat)) : ''}<h3 style="color:var(--amber);font-size:14px;margin:12px 0 2px">Items</h3><div class="card" style="padding:4px 14px">${items || '<div class="muted">No lines.</div>'}${x.ni && x.ni > (x.it || []).length ? `<div class="muted small">…and ${x.ni - x.it.length} more lines</div>` : ''}</div><button class="btn" data-act="day" data-d="${saleDay(x)}">⬅ Back to the day</button><button class="btn" data-act="closesheet">Close</button>`);
+}
+function closingText(d){
+  const x = dayMap()[d]; if(!x) return '';
+  const L = [S.snap.shop.name + ' - closing summary', dlong(d), '', 'Total sales: ' + money(x.total) + ' (' + int(x.n) + ' sales)', 'Cash: ' + money(x.cash), 'Card: ' + money(x.card), 'Other: ' + money(x.other), 'VAT: ' + money(x.vat), 'Voided: ' + int(x.voidedN) + ' / ' + money(x.voided), 'Refunds: ' + money(x.refunds)];
+  const sl = S.snap.sales.filter(z => saleDay(z) === d && z.x !== 1);
+  if(sl.length){ const c = {}; sl.forEach(z => { c[z.c || '—'] = (c[z.c || '—'] || 0) + z.total; }); L.push('', 'By cashier:'); Object.keys(c).forEach(k => L.push('  ' + k + ': ' + money(c[k]))); }
+  const cu = S.snap.cashups.filter(z => ymd(new Date(Date.parse(z.at))) === d);
+  cu.forEach(z => L.push('', 'Cash-up ' + hhmm(Date.parse(z.at)) + ' (' + z.by + '): counted ' + money(z.counted) + ', expected ' + money(z.expected) + ', difference ' + money(z.variance)));
+  return L.join('\n');
+}
+function closingSheet(d){
+  const x = dayMap()[d]; if(!x){ toast('No sales on that day'); return; }
+  const row = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  const sl = S.snap.sales.filter(z => saleDay(z) === d && z.x !== 1);
+  let by = '', busy = '';
+  if(sl.length){
+    const c = {}, hrs = new Array(24).fill(0); sl.forEach(z => { const k = z.c || '—'; c[k] = c[k] || [0, 0]; c[k][0]++; c[k][1] += z.total; hrs[new Date(z.t).getHours()] += z.total; });
+    by = `<h3 style="color:var(--amber);font-size:14px;margin:12px 0 2px">👤 By cashier</h3>` + Object.keys(c).sort((a, b) => c[b][1] - c[a][1]).map(k => row(esc(k) + ' <span class="muted small">(' + c[k][0] + ')</span>', money(c[k][1]))).join('');
+    const bh = hrs.indexOf(Math.max.apply(null, hrs)); busy = row('🕐 Busiest hour', p2(bh) + ':00 – ' + p2(bh) + ':59 (' + money(hrs[bh]) + ')');
+  }
+  const cu = S.snap.cashups.filter(z => ymd(new Date(Date.parse(z.at))) === d);
+  const cuh = cu.length ? `<h3 style="color:var(--amber);font-size:14px;margin:12px 0 2px">🧮 Cash-up</h3>` + cu.map(z => row(hhmm(Date.parse(z.at)) + ' · ' + esc(z.by), 'counted ' + money(z.counted)) + row('Expected / difference', money(z.expected) + ' / ' + (z.variance >= 0 ? '+' : '') + money(z.variance))).join('') : '<div class="muted small" style="margin-top:8px">No cash-up recorded that day.</div>';
+  const sh = S.snap.shifts.filter(z => ymd(new Date(z.i)) === d);
+  const shh = sh.length ? `<h3 style="color:var(--amber);font-size:14px;margin:12px 0 2px">👥 Shifts</h3>` + sh.map(z => row(esc(z.n), hhmm(z.i) + ' – ' + (z.o ? hhmm(z.o) : 'still in'))).join('') : '';
+  openSheet(`<h2>🔒 Closing summary</h2><div class="muted small" style="margin-bottom:6px">${esc(dlong(d))}</div>${row('Total sales', '<span style="font-size:18px">' + money(x.total) + '</span>')}${row('Sales', int(x.n) + ' · avg ' + money(x.n ? x.total / x.n : 0))}${row('💵 Cash', money(x.cash))}${row('💳 Card', money(x.card))}${row('🔁 Other', money(x.other))}${row('🧾 VAT', money(x.vat))}${row('🚫 Voided (' + int(x.voidedN) + ')', money(x.voided))}${row('↩️ Refunds', money(x.refunds))}${busy}${by}${cuh}${shh}<button class="btn p" data-act="shareclosing" data-d="${d}">📤 Share / copy</button><button class="btn" data-act="closesheet">Close</button>`);
 }
 function prodSheet(x){
   openSheet(`<h2>${esc(x.n)}</h2><div class="kv"><span>Barcode</span><b>${esc(x.b)}</b></div>${x.c ? `<div class="kv"><span>Category</span><b>${esc(x.c)}</b></div>` : ''}${x.p == null ? '' : `<div class="kv"><span>Price</span><b>${money(x.p)}</b></div>`}<div class="kv"><span>In stock</span><b>${int(x.s)}</b></div>${x.min != null ? `<div class="kv"><span>Low-stock level</span><b>${int(x.min)}</b></div>` : ''}${x.v == null ? '' : `<div class="kv"><span>VAT</span><b>${x.v ? 'VAT item' : 'Zero-rated'}</b></div>`}<button class="btn" data-act="closesheet">Close</button>`);
@@ -578,6 +680,11 @@ document.addEventListener('click', async e => {
   else if(a === 'chip'){ const c = CHIPS[+t.dataset.i]; S.period = { kind: c[1], off: c[2] }; render(true); }
   else if(a === 'pstep'){ const d = +t.dataset.d, p = S.period; S.period = { kind: p.kind, off: p.off + d }; render(true); }
   else if(a === 'day') daySheet(t.dataset.d);
+  else if(a === 'sale') saleSheet(t.dataset.id);
+  else if(a === 'closing') closingSheet(t.dataset.d);
+  else if(a === 'trend'){ S.trend = t.dataset.k; render(true); }
+  else if(a === 'quoseg'){ S.quoSeg = t.dataset.s; render(true); }
+  else if(a === 'shareclosing'){ const tx = closingText(t.dataset.d); try{ if(navigator.share){ await navigator.share({ text: tx }); return; } }catch(err){ if(err && err.name === 'AbortError') return; } try{ await navigator.clipboard.writeText(tx); toast('Copied to the clipboard'); }catch(err){ toast('Could not copy'); } }
   else if(a === 'moresales'){ S.salesShown += 45; render(true); }
   else if(a === 'moreinv'){ S.invShown += 100; $('invlist').innerHTML = invRows(S._res); }
   else if(a === 'invseg'){ S.invSeg = t.dataset.s; S.invShown = 60; render(); }
@@ -604,6 +711,7 @@ $('sheetbg').addEventListener('click', e => { if(e.target === $('sheetbg') && !$
 let qt;
 document.addEventListener('input', e => {
   if(e.target.id === 'invq'){ S.invQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { S.invShown = 60; const pos = e.target.selectionStart; render(true); const i = $('invq'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(x){} }, 180); }
+  else if(e.target.id === 'saleq'){ S.saleQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('saleq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
   else if(e.target.id === 'quoq'){ S.quoQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('quoq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
 });
 
