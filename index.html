@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; manifest-src blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; manifest-src blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@ svg text{fill:var(--muted);font-size:9px}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><label class="ib" id="syncfile" style="display:none;position:relative;overflow:hidden;min-width:auto;padding:0 12px;font-size:14px;font-weight:700;line-height:46px;white-space:nowrap;cursor:pointer">⟳ Pick file again<input type="file" id="file3" accept="*/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><label class="ib" id="syncfile" style="display:none;position:relative;overflow:hidden;min-width:auto;padding:0 12px;font-size:14px;font-weight:700;line-height:46px;white-space:nowrap;cursor:pointer">⟳ Pick file again<input type="file" id="file3" accept="*/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
     <div id="fresh"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -91,8 +91,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.7';
+const MOB_APP_VERSION = '6.12.8';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.8', date:'2026-12-25', emoji:'📲', desc:'Requests to the shop, alerts and an inbox (needs POS 6.12.388 for requests). 1) REQUESTS: when "Allow changes from the phone" is ON at the POS, an item opens with buttons Change price / Add photo / Mark ordered / Count stock, the Specials list gets Pause / Activate, and a Message the shop button. The phone never writes to OneDrive: it makes a small signed request file (SPONGIE-PRICEREQ1, HMAC with a key that only travels inside the encrypted summary) and hands it over with Share or Download; you save it into OneDrive > SPONGIE POS Live Sync > mobile > requests and the POS checks and applies it once. The answer (done / refused and why) comes back in the Inbox. 2) STOCK COUNT helper: type, or scan with the camera where the phone allows, a barcode, enter what you counted, build a list and send it as one request. 3) ALERTS while the app is open: new low-stock items, voided / refunded sales, big sales (optional limit), failed backup, a till not seen for 10 minutes, old data, shop messages and request answers; checked on every refresh and every 60 seconds; optional phone notifications (only while the app is open - no push service, nothing leaves the phone). 4) INBOX (bell in the header): alerts, shop announcement, answers to my requests, my pending requests. 5) Settings: your name on requests, alert switches. Cost prices are never shown.' },
   { version:'6.12.7', date:'2026-12-25', emoji:'🧾', desc:'Day and sale cards, closing summary and more read-only views (needs POS 6.12.387 or newer for the new data; older data still opens). 1) Sales: tap a day to see every sale of that day (last 14 days), tap a sale for its items, payment, cashier, receipt number; a search box finds a sale by receipt number, item, cashier, customer, payment or amount. 2) Closing summary for any day: totals, cash / card / other, VAT, voids, refunds, sales per cashier, busiest hour, the day\'s cash-up and staff shifts, with Share / Copy. 3) Dashboard: weekly and monthly trend charts with change versus the previous period. 4) Stock: new Specials and ads list, low-stock rows show Ordered. 5) Quotes tab: Who owes (customers with a balance, credit limit used). 6) Status: staff shifts and recent cash-ups. Cost prices are never shown.' },
   { version:'6.12.6', date:'2026-12-24', emoji:'📂', desc:'Settings now has a real "Pick data file now" button at the top of the Data mode card (a visible native file chooser, works on iPhone). The "Open data file" chip there only chooses the mode and never opened a picker, which looked like a broken button.' },
   { version:'6.12.5', date:'2026-12-24', emoji:'🔢', desc:'The version number is now shown in the top heading next to the shop name, so it is easy to check which version a phone is running.' },
@@ -175,7 +176,7 @@ function compact(s){ return norm(s).replace(/[^a-z0-9]+/g, ''); }
 /* ---------- state ---------- */
 const S = {
   snap: null, fetchedAt: 0, tab: 'dash', period: { kind: 'day', off: 0 }, offline: false, busy: false, locked: false,
-  sessKey: null, saleQ: '', quoSeg: 'q', trend: 'w', salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
+  sessKey: null, alerts: [], reqs: [], cnt: [], cntSel: null, saleQ: '', quoSeg: 'q', trend: 'w', salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
 };
 function mode(){ return lsGet('mob_mode', 'file'); }
 
@@ -247,8 +248,10 @@ async function ingestText(text){
   return inner;
 }
 async function saveSnap(inner, env){
+  const prevSnap = S.snap;
   S.snap = inner; S.kid = (env && env.kid) || ''; S.fetchedAt = Date.now(); S.inv = null; S.offline = false;
   await KV.set('snap', { inner, fetchedAt: S.fetchedAt, kid: env && env.kid });
+  try{ snapAlerts(prevSnap, inner); timeAlerts(); }catch(e){}
 }
 
 /* ---------- getting the file ---------- */
@@ -485,13 +488,13 @@ function spDesc(x){
 }
 function vSpecials(){
   const sp = S.snap.specials, ads = S.snap.ads;
-  let h = `<div class="card"><h3>🏷️ Specials <span class="muted small">(${sp.filter(x => x.active).length} active of ${sp.length})</span></h3>` + (sp.map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.name)}</div><div class="s">${esc(spDesc(x))}</div></div><div class="r"><span class="pill ${x.active ? 'g' : ''}">${x.active ? 'Active' : 'Paused'}</span></div></div>`).join('') || '<div class="muted">No specials.</div>') + `</div>`;
+  let h = `<div class="card"><h3>🏷️ Specials <span class="muted small">(${sp.filter(x => x.active).length} active of ${sp.length})</span></h3>` + (sp.map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.name)}</div><div class="s">${esc(spDesc(x))}</div></div><div class="r"><span class="pill ${x.active ? 'g' : ''}">${x.active ? 'Active' : 'Paused'}</span>${reqOn() ? `<div><button class="chip" style="padding:6px 10px;margin-top:4px" data-act="sptoggle" data-id="${esc(String(x.id))}">${x.active ? 'Pause' : 'Activate'}</button></div>` : ''}</div></div>`).join('') || '<div class="muted">No specials.</div>') + `</div>`;
   h += `<div class="card"><h3>📺 Customer-screen adverts <span class="muted small">(${ads.filter(x => x.active).length} active of ${ads.length})</span></h3>` + (ads.map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.name)}</div><div class="s">${x.qty > 1 ? int(x.qty) + ' for ' : ''}${money(x.special)} <span style="text-decoration:line-through">${money(x.normal)}</span></div></div><div class="r"><span class="pill ${x.active ? 'g' : ''}">${x.active ? 'Showing' : 'Off'}</span></div></div>`).join('') || '<div class="muted">No adverts.</div>') + `</div>`;
   return h;
 }
 function vStock(){
   const inv = buildInv(), words = matchWords(S.invQ);
-  if(S.invSeg === 'spec') return invSegs() + vSpecials();
+  if(S.invSeg === 'spec') return invSegs() + vSpecials() + (reqOn() ? '<div class="muted small">Pause / Activate makes a request file for the POS (see Inbox).</div>' : '');
   let list;
   if(S.invSeg === 'low'){
     list = S.snap.lowStock.map(l => ({ n: l.name, b: l.barcode, p: null, s: l.stock, c: '', v: null, min: l.min, ord: l.ord, h: norm(l.name + ' ' + l.barcode), hc: compact(l.name + ' ' + l.barcode) }));
@@ -501,7 +504,7 @@ function vStock(){
   }else list = inv;
   const res = words.length ? list.filter(x => hit(words, x.h, x.hc)) : list;
   let h = `<input type="search" id="invq" placeholder="🔍 Search name, barcode, category" value="${esc(S.invQ)}" autocomplete="off" autocorrect="off" spellcheck="false">`;
-  h += invSegs();
+  h += invSegs() + `<button class="btn" data-act="cntopen">🔢 Count stock</button>`;
   h += `<div class="muted small" style="margin:4px 2px 8px" id="invcount">${int(res.length)} item${res.length === 1 ? '' : 's'}${S.snap.inventory.truncated ? ' · list was cut short on the POS (too big)' : ''}</div><div id="invlist">${invRows(res)}</div>`;
   S._res = res;
   return h;
@@ -543,7 +546,7 @@ function vStatus(){
   return h;
 }
 function vOnboard(){
-  return `<div class="card"><h3>👋 Welcome</h3><div class="muted" style="margin-bottom:8px">See your shop on your phone in 3 steps. It only shows — it can never change anything in the shop.</div>
+  return `<div class="card"><h3>👋 Welcome</h3><div class="muted" style="margin-bottom:8px">See your shop on your phone in 3 steps. It shows your shop — and can only change something if you switch on <b>Allow changes from the phone</b> on the POS.</div>
   <ol class="steps"><li><b>On the POS</b> (Main till): Settings → Access → <b>Phone app</b>. Switch it on and note the 12-character code.</li>
   <li><b>Here</b>: tap <b>Open data file</b> and pick <b>mobile-summary.json</b> from the <b>SPONGIE POS Live Sync → mobile</b> folder in your OneDrive app.</li>
   <li><b>Type the code</b> once. Your numbers appear and stay on this phone so they open instantly, even without internet.</li></ol>
@@ -565,6 +568,7 @@ function render(keepScroll){
   $('view').innerHTML = h; try{ wireFile2(); }catch(e){}
   $('scroll').scrollTop = keepScroll ? sc : 0;
   if(S.snap && !S.locked) updateFresh();
+  try{ bell(); }catch(e){}
 }
 function updateFresh(){
   const el = $('fresh');
@@ -572,6 +576,176 @@ function updateFresh(){
   const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua;
   el.textContent = `Updated ${hhmmss(S.fetchedAt)} · shop data from ${ua ? whenTxt(ua) : '—'}` + (S.offline ? ' · offline — showing last copy' : '') + (mode() === 'onedrive' && isSecure ? (autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off') : ' · manual: tap “Pick file again”');
   el.className = age > 7200000 ? 'bad' : age > 900000 ? 'warn' : '';
+}
+
+/* ---------- requests to the shop (6.12.8): signed request files, never a OneDrive write ---------- */
+function stable(v){ if(Array.isArray(v)) return '[' + v.map(stable).join(',') + ']'; if(v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'; return JSON.stringify(v); }
+function reqOn(){ return !!(S.snap && S.snap.req && S.snap.req.on && S.snap.req.k); }
+function myName(){ return lsGet('mob_name', '').trim().slice(0, 24) || 'Phone'; }
+async function signReq(type, fields){
+  const id = 'p' + Date.now().toString(36) + rndStr(5), t = Date.now();
+  const f = JSON.parse(JSON.stringify(Object.assign({ v: 1, kind: 'SPONGIE-PRICEREQ1', id, t, by: myName(), type }, fields)));
+  const key = await crypto.subtle.importKey('raw', b64(S.snap.req.k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  f.mac = b64e(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('SPONGIE-PRICEREQ1|' + id + '|' + t + '|' + stable(f))));
+  return f;
+}
+async function deliverReq(type, fields, desc){
+  if(!reqOn()){ toast('Changes from the phone are switched off at the POS.'); return false; }
+  const f = await signReq(type, fields), name = 'req-' + f.id + '.json';
+  let how = '';
+  try{ const file = new File([JSON.stringify(f)], name, { type: 'application/json' }); if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: 'Spongie request' }); how = 'shared'; } }
+  catch(e){ if(e && e.name === 'AbortError') return false; }
+  if(!how){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); how = 'downloaded'; }
+  S.reqs.unshift({ id: f.id, t: f.t, type, desc, how }); S.reqs = S.reqs.slice(0, 40); await KV.set('reqs', S.reqs);
+  openSheet(`<h2>✅ Request ${how}</h2><div class="card"><b>${esc(desc)}</b></div><div class="muted" style="margin:8px 0">One more step: save the file <b>${esc(name)}</b> into OneDrive →<br><b>SPONGIE POS Live Sync → mobile → requests</b>.<br>The POS picks it up within about 10 seconds, checks it and tells you in the 🔔 Inbox whether it was done.</div><button class="btn" data-act="inbox">🔔 Open Inbox</button><button class="btn" data-act="closesheet">Close</button>`);
+  return true;
+}
+function reqStatus(r){
+  const m = S.snap && S.snap.inbox.find(x => x.rid === r.id);
+  if(m) return m.k === 'req-ok' ? ['g', 'Done'] : ['r', 'Refused'];
+  return Date.now() - r.t > 7 * DAY ? ['r', 'Expired'] : ['o', 'Waiting for the shop'];
+}
+function findInv(b){ return buildInv().find(x => x.b === b); }
+function priceSheet(b){
+  const x = findInv(b); if(!x) return;
+  openSheet(`<h2>💲 Change price</h2><div class="muted">${esc(x.n)}<br>Now ${money(x.p)}</div><label class="lab">New price</label><input id="rqprice" type="text" inputmode="decimal" placeholder="0.00"><div class="err" id="rqerr"></div><button class="btn p" id="rqgo">Make the request</button><button class="btn" data-act="closesheet">Cancel</button>`);
+  $('rqgo').onclick = async () => { const v = parseFloat(String($('rqprice').value).replace(',', '.')); if(!(v >= 0 && v <= 99999.99)){ $('rqerr').textContent = 'Type a price like 12.50'; return; } await deliverReq('price', { barcode: x.b, price: Math.round(v * 100) / 100, was: x.p }, x.n + ': price ' + money(x.p) + ' → ' + money(v)); };
+  setTimeout(() => { try{ $('rqprice').focus(); }catch(e){} }, 50);
+}
+function photoSheet(b){
+  const x = findInv(b); if(!x) return;
+  openSheet(`<h2>📷 Add photo</h2><div class="muted">${esc(x.n)}</div><label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-top:10px">📷 Take / pick a picture<input type="file" id="rqphoto" accept="image/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><div class="err" id="rqerr"></div><button class="btn" data-act="closesheet">Cancel</button>`);
+  $('rqphoto').onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    try{
+      const url = await shrinkImage(f);
+      await deliverReq('photo', { barcode: x.b, image: url }, x.n + ': new photo');
+    }catch(err){ $('rqerr').textContent = 'Could not use that picture.'; }
+  };
+}
+function shrinkImage(file){
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+    im.onload = () => {
+      URL.revokeObjectURL(u);
+      let side = 480;
+      for(let n = 0; n < 6; n++){
+        const sc = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        for(const q of [0.8, 0.65, 0.5]){ const d = c.toDataURL('image/jpeg', q); if(d.length <= 140000) return res(d); }
+        side = Math.round(side * 0.75);
+      }
+      rej(new Error('big'));
+    };
+    im.src = u;
+  });
+}
+async function orderedAsk(b){
+  const x = findInv(b); if(!x) return;
+  const low = S.snap.lowStock.find(l => l.barcode === b), isOrd = !!(low && low.ord);
+  await deliverReq('ordered', isOrd ? { barcode: b, clear: true } : { barcode: b }, x.n + (isOrd ? ': clear the ordered mark' : ': mark as ordered'));
+}
+function msgSheet(){
+  openSheet(`<h2>✉️ Message the shop</h2><div class="muted small">It shows up on the Main till as a notice and in its list of phone messages. Up to 500 characters.</div><textarea id="rqmsg" maxlength="500" rows="5" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:16px"></textarea><div class="err" id="rqerr"></div><button class="btn p" id="rqgo">Make the request</button><button class="btn" data-act="closesheet">Cancel</button>`);
+  $('rqgo').onclick = async () => { const t = $('rqmsg').value.trim(); if(!t){ $('rqerr').textContent = 'Type a message first.'; return; } await deliverReq('message', { text: t.slice(0, 500) }, 'Message: ' + t.slice(0, 60)); };
+}
+/* ---------- stock count helper ---------- */
+async function cntLoad(){ const c = await KV.get('cnt'); if(Array.isArray(c)) S.cnt = c; }
+function cntFind(q){
+  const inv = buildInv(), qq = q.trim(); if(!qq) return [];
+  const ex = inv.filter(x => x.b === qq); if(ex.length) return ex;
+  const w = matchWords(qq); return inv.filter(x => hit(w, x.h, x.hc)).slice(0, 6);
+}
+function cntSheet(pre){
+  const sel = S.cntSel;
+  openSheet(`<h2>🔢 Count stock</h2><div class="muted small">Find an item, type how many you counted, add it. Send the whole list as one request.</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><input id="cntq" type="search" placeholder="Barcode or name" autocomplete="off" value="${esc(pre || '')}">${'BarcodeDetector' in window && navigator.mediaDevices ? '<button class="ib" data-act="cntscan" style="flex:none" aria-label="Scan">📷</button>' : ''}</div>
+    <div id="cntvidbox"></div><div id="cntres">${cntResHtml(pre || '')}</div>
+    <div id="cntsel">${sel ? cntSelHtml(sel) : ''}</div>
+    <h3 style="color:var(--amber);font-size:14px;margin:12px 0 2px">Counted so far (${S.cnt.length})</h3><div class="card" style="padding:4px 14px">${S.cnt.map((c, i) => `<div class="row" style="cursor:default;min-height:0;padding:8px 2px"><div class="l"><div class="t">${esc(c.n)}</div><div class="s">POS says ${int(c.was)}</div></div><div class="r">${int(c.counted)} <button class="ib" data-act="cntdel" data-i="${i}" style="min-width:36px;height:36px;font-size:15px">✕</button></div></div>`).join('') || '<div class="muted" style="padding:10px 0">Nothing yet.</div>'}</div>
+    ${S.cnt.length ? (reqOn() ? '<button class="btn p" data-act="cntsend">📤 Send the count to the shop</button>' : '<div class="muted small">Changes from the phone are switched off at the POS - the list is kept here.</div>') : ''}
+    ${S.cnt.length ? '<button class="btn" data-act="cntclear">Clear the list</button>' : ''}<button class="btn" data-act="closesheet">Close</button>`);
+  setTimeout(() => { try{ $('cntq').focus(); }catch(e){} }, 50);
+}
+function cntResHtml(q){
+  const r = cntFind(q); if(!q.trim()) return '';
+  return r.length ? r.map((x, i) => `<div class="row" data-act="cntpick" data-b="${esc(x.b)}"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.b)}</div></div><div class="r">${int(x.s)}</div></div>`).join('') : '<div class="muted" style="padding:10px 0">Not found.</div>';
+}
+function cntSelHtml(x){ return `<div class="card"><b>${esc(x.n)}</b><div class="muted small">${esc(x.b)} · POS says ${int(x.s)}</div><label class="lab">Counted</label><input id="cntnum" type="text" inputmode="decimal" placeholder="0"><button class="btn p" data-act="cntadd">➕ Add to the list</button></div>`; }
+let cntStream = null;
+function cntStop(){ try{ if(cntStream){ cntStream.getTracks().forEach(t => t.stop()); } }catch(e){} cntStream = null; const b = $('cntvidbox'); if(b) b.innerHTML = ''; }
+async function cntScan(){
+  try{
+    const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39'] });
+    cntStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    $('cntvidbox').innerHTML = '<video id="cntvid" playsinline muted autoplay style="width:100%;border-radius:12px;margin-top:8px"></video><button class="btn" data-act="cntstop">Stop camera</button>';
+    const v = $('cntvid'); v.srcObject = cntStream; await v.play();
+    const loop = async () => {
+      if(!cntStream) return;
+      try{ const r = await det.detect(v); if(r && r[0] && r[0].rawValue){ const code = r[0].rawValue; cntStop(); $('cntq').value = code; cntPick(code, true); return; } }catch(e){}
+      setTimeout(loop, 300);
+    };
+    loop();
+  }catch(e){ cntStop(); toast('The camera is not available here - type the barcode.'); }
+}
+function cntPick(b, fromScan){
+  const x = findInv(b); if(!x){ if(fromScan) toast('Not in the shop list: ' + b); return; }
+  S.cntSel = x; $('cntsel').innerHTML = cntSelHtml(x); $('cntres').innerHTML = ''; setTimeout(() => { try{ $('cntnum').focus(); }catch(e){} }, 30);
+}
+async function cntAdd(){
+  const x = S.cntSel; if(!x) return; const v = parseFloat(String($('cntnum').value).replace(',', '.'));
+  if(!(v >= 0 && v <= 1000000)){ toast('Type the number you counted'); return; }
+  S.cnt = S.cnt.filter(c => c.b !== x.b); S.cnt.push({ b: x.b, n: x.n, counted: v, was: x.s }); await KV.set('cnt', S.cnt); S.cntSel = null; cntSheet('');
+}
+/* ---------- alerts + inbox (local, only while the app is open) ---------- */
+function alertsOn(){ return lsGet('mob_alerts', '1') !== '0'; }
+function notifyOn(){ return lsGet('mob_notify', '0') === '1' && typeof Notification !== 'undefined' && Notification.permission === 'granted'; }
+function bigLimit(){ const v = parseFloat(lsGet('mob_big', '0')); return v > 0 ? v : 0; }
+function unseen(){ return S.alerts.filter(a => !a.seen).length; }
+function bell(){
+  const n = unseen(), b = $('bellbadge'); if(b){ b.style.display = n ? 'block' : 'none'; b.textContent = n > 99 ? '99+' : String(n); }
+  try{ document.title = (n ? '(' + n + ') ' : '') + '📱 Spongie Mobile'; }catch(e){}
+}
+function addAlert(id, icon, text){
+  if(!alertsOn() || S.alerts.some(a => a.id === id)) return;
+  S.alerts.unshift({ id, t: Date.now(), icon, x: text, seen: false }); S.alerts = S.alerts.slice(0, 60); KV.set('alerts', S.alerts);
+  if(notifyOn()){ try{ new Notification('Spongie · ' + (S.snap && S.snap.shop.name || 'Shop'), { body: icon + ' ' + text, tag: id }); }catch(e){} }
+  bell();
+}
+function snapAlerts(prev, next){
+  if(!prev || !alertsOn()) return;
+  const pl = new Set(prev.lowStock.map(l => l.barcode));
+  next.lowStock.forEach(l => { if(!pl.has(l.barcode) && !l.ord) addAlert('low-' + l.barcode + '-' + l.stock, '⚠️', 'Low stock: ' + l.name + ' (' + l.stock + ' left, minimum ' + l.min + ')'); });
+  if(prev.sales.length){
+    const ps = new Set(prev.sales.map(x => x.id + ':' + (x.x || 0)));
+    next.sales.forEach(x => {
+      if(ps.has(x.id + ':' + (x.x || 0))) return;
+      if(x.x === 1) addAlert('void-' + x.id, '🚫', 'Sale voided: ' + money(x.total) + (x.c ? ' (' + x.c + ')' : '') + (x.rn ? ' ' + x.rn : ''));
+      else if(x.x === 2) addAlert('ref-' + x.id, '↩️', 'Sale refunded: ' + money(x.total) + (x.c ? ' (' + x.c + ')' : ''));
+      else if(bigLimit() && x.total >= bigLimit()) addAlert('big-' + x.id, '💰', 'Big sale: ' + money(x.total) + (x.c ? ' (' + x.c + ')' : ''));
+    });
+  }
+  const b0 = prev.status.backups[0], b1 = next.status.backups[0];
+  if(b1 && !b1.ok && !(b0 && b0.name === b1.name && b0.at === b1.at)) addAlert('bk-' + b1.name + b1.at, '💾', 'A backup failed: ' + b1.name);
+  const pi = new Set(prev.inbox.map(m => m.id));
+  next.inbox.forEach(m => { if(!pi.has(m.id)) addAlert('ib-' + m.id, m.k === 'req-ok' ? '✅' : m.k === 'req-no' ? '⛔' : '📣', m.x); });
+}
+function timeAlerts(){
+  if(!S.snap || !alertsOn()) return;
+  const now = Date.now();
+  (S.snap.status.tills || []).forEach(t => { if(t.seenAt && now - t.seenAt > 600000 && now - t.seenAt < 12 * 3600000) addAlert('till-' + t.name + '-' + t.seenAt, '🖥️', 'Till "' + t.name + '" has not been seen since ' + whenTxt(t.seenAt)); });
+  const ua = Date.parse(S.snap.updatedAt) || 0; if(mode() === 'onedrive' && isSecure && ua && now - ua > 1800000) addAlert('stale-' + S.snap.updatedAt, '🕒', 'The shop has not published new data since ' + whenTxt(ua));
+  bell();
+}
+function inboxSheet(){
+  const al = S.alerts, sn = S.snap ? S.snap.inbox.filter(m => m.k === 'announce') : [];
+  al.forEach(a => { a.seen = true; }); KV.set('alerts', al); bell();
+  const rq = S.reqs.map(r => { const st = reqStatus(r), m = S.snap && S.snap.inbox.find(x => x.rid === r.id); return `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(r.desc)}</div><div class="s">${esc(whenTxt(r.t))}${m ? ' · ' + esc(m.x) : ''}</div></div><div class="r"><span class="pill ${st[0]}">${st[1]}</span></div></div>`; }).join('');
+  openSheet(`<h2>🔔 Inbox</h2>${sn.length ? `<div class="card"><h3>📣 From the shop</h3>${sn.map(m => `<div style="margin:4px 0">${esc(m.x)}</div>`).join('')}</div>` : ''}
+    <div class="card"><h3>⚠️ Alerts <span class="muted small">(while the app is open)</span></h3>${al.map(a => `<div class="row" style="cursor:default;min-height:0;padding:9px 2px"><div class="l"><div class="t">${a.icon} ${esc(a.x)}</div><div class="s">${esc(whenTxt(a.t))}</div></div></div>`).join('') || '<div class="muted">No alerts.</div>'}</div>
+    <div class="card"><h3>📲 My requests</h3>${rq || '<div class="muted">None yet.</div>'}</div>
+    ${reqOn() ? '<button class="btn p" data-act="rqmsg">✉️ Message the shop</button>' : ''}${al.length ? '<button class="btn" data-act="alclear">Clear alerts</button>' : ''}<button class="btn" data-act="settings">⚙️ Alert settings</button><button class="btn" data-act="closesheet">Close</button>`);
 }
 
 /* ---------- sheets ---------- */
@@ -615,7 +789,8 @@ function closingSheet(d){
   openSheet(`<h2>🔒 Closing summary</h2><div class="muted small" style="margin-bottom:6px">${esc(dlong(d))}</div>${row('Total sales', '<span style="font-size:18px">' + money(x.total) + '</span>')}${row('Sales', int(x.n) + ' · avg ' + money(x.n ? x.total / x.n : 0))}${row('💵 Cash', money(x.cash))}${row('💳 Card', money(x.card))}${row('🔁 Other', money(x.other))}${row('🧾 VAT', money(x.vat))}${row('🚫 Voided (' + int(x.voidedN) + ')', money(x.voided))}${row('↩️ Refunds', money(x.refunds))}${busy}${by}${cuh}${shh}<button class="btn p" data-act="shareclosing" data-d="${d}">📤 Share / copy</button><button class="btn" data-act="closesheet">Close</button>`);
 }
 function prodSheet(x){
-  openSheet(`<h2>${esc(x.n)}</h2><div class="kv"><span>Barcode</span><b>${esc(x.b)}</b></div>${x.c ? `<div class="kv"><span>Category</span><b>${esc(x.c)}</b></div>` : ''}${x.p == null ? '' : `<div class="kv"><span>Price</span><b>${money(x.p)}</b></div>`}<div class="kv"><span>In stock</span><b>${int(x.s)}</b></div>${x.min != null ? `<div class="kv"><span>Low-stock level</span><b>${int(x.min)}</b></div>` : ''}${x.v == null ? '' : `<div class="kv"><span>VAT</span><b>${x.v ? 'VAT item' : 'Zero-rated'}</b></div>`}<button class="btn" data-act="closesheet">Close</button>`);
+  const rq = reqOn() ? `<h3 style="color:var(--amber);font-size:14px;margin:12px 0 2px">📲 Ask the shop</h3><div class="grid"><button class="btn" data-act="rqprice" data-b="${esc(x.b)}">💲 Change price</button><button class="btn" data-act="rqphoto" data-b="${esc(x.b)}">📷 Add photo</button><button class="btn" data-act="rqord" data-b="${esc(x.b)}">🛒 Mark ordered</button><button class="btn" data-act="rqcount" data-b="${esc(x.b)}">🔢 Count stock</button></div>` : '';
+  openSheet(`<h2>${esc(x.n)}</h2><div class="kv"><span>Barcode</span><b>${esc(x.b)}</b></div>${x.c ? `<div class="kv"><span>Category</span><b>${esc(x.c)}</b></div>` : ''}${x.p == null ? '' : `<div class="kv"><span>Price</span><b>${money(x.p)}</b></div>`}<div class="kv"><span>In stock</span><b>${int(x.s)}</b></div>${x.min != null ? `<div class="kv"><span>Low-stock level</span><b>${int(x.min)}</b></div>` : ''}${x.ord ? `<div class="kv"><span>Ordered</span><b>${esc(dnice(new Date(x.ord)))}</b></div>` : ''}${x.v == null ? '' : `<div class="kv"><span>VAT</span><b>${x.v ? 'VAT item' : 'Zero-rated'}</b></div>`}${rq}<button class="btn" data-act="closesheet">Close</button>`);
 }
 function quoteSheet(x){
   openSheet(`<h2>${esc(x.no)}</h2><div class="kv"><span>Customer</span><b>${esc(x.customer || '—')}</b></div><div class="kv"><span>Date</span><b>${esc(x.date || '—')}</b></div><div class="kv"><span>Total</span><b>${money(x.total)}</b></div><div class="kv"><span>Status</span><b>${esc(x.status || '—')}</b></div><button class="btn" data-act="closesheet">Close</button>`);
@@ -646,6 +821,11 @@ async function settingsSheet(){
      <button class="btn p" data-act="msignin">${tok ? 'Sign in again' : 'Sign in with Microsoft'}</button>${tok ? '<button class="btn" data-act="msignout">Sign out</button>' : ''}` : ''}</div>
    <div class="card"><h3>⏱️ Auto refresh</h3><div class="seg">${[['10', '10 s'], ['30', '30 s'], ['60', '60 s'], ['0', 'Off']].map(o => `<button class="chip ${String(autoSec()) === o[0] ? 'on' : ''}" data-act="setauto" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
      <div class="muted small">OneDrive live only: checks the small hint file while the app is open and downloads the summary only when the shop has published something new. Open data file mode is always manual (⟳ = pick the file again).</div></div>
+   <div class="card"><h3>🔔 Alerts</h3><div class="seg"><button class="chip ${alertsOn() ? 'on' : ''}" data-act="setalert" data-v="1">On</button><button class="chip ${alertsOn() ? '' : 'on'}" data-act="setalert" data-v="0">Off</button></div>
+     <div class="muted small">Low stock, voided / refunded sales, failed backups, a till not seen for 10 minutes, old data, shop messages. Checked on every refresh and every minute, only while the app is open.</div>
+     <div class="seg"><button class="chip ${notifyOn() ? 'on' : ''}" data-act="setnotify" data-v="1">📳 Phone notifications on</button><button class="chip ${notifyOn() ? '' : 'on'}" data-act="setnotify" data-v="0">Off</button></div>
+     <label class="lab">Alert for a single sale of at least (0 = off)</label><input id="mobbig" type="text" inputmode="decimal" value="${esc(lsGet('mob_big', '0'))}">
+     <label class="lab">Your name on requests sent to the shop</label><input id="mobname" type="text" maxlength="24" value="${esc(lsGet('mob_name', ''))}" placeholder="e.g. SpongeBob"><button class="btn" data-act="savename">Save</button></div>
    <div class="card"><h3>🔒 App lock</h3><div class="muted small">A PIN asked when the app opens. It is stored only as a salted hash and keeps casual eyes out; it does not encrypt the copy of your data on this phone.</div>
      ${hasPin ? '<button class="btn" data-act="pinclear">Remove PIN</button>' : '<input id="pinnew" type="password" inputmode="numeric" maxlength="8" placeholder="Choose a 4–8 digit PIN"><button class="btn p" data-act="pinset">Set PIN</button>'}</div>
    <button class="btn" data-act="install">📲 How to install on your phone</button>
@@ -681,6 +861,25 @@ document.addEventListener('click', async e => {
   else if(a === 'pstep'){ const d = +t.dataset.d, p = S.period; S.period = { kind: p.kind, off: p.off + d }; render(true); }
   else if(a === 'day') daySheet(t.dataset.d);
   else if(a === 'sale') saleSheet(t.dataset.id);
+  else if(a === 'inbox') inboxSheet();
+  else if(a === 'alclear'){ S.alerts = []; await KV.set('alerts', S.alerts); bell(); inboxSheet(); }
+  else if(a === 'rqprice') priceSheet(t.dataset.b);
+  else if(a === 'rqphoto') photoSheet(t.dataset.b);
+  else if(a === 'rqord') orderedAsk(t.dataset.b);
+  else if(a === 'rqmsg') msgSheet();
+  else if(a === 'rqcount'){ const x = findInv(t.dataset.b); S.cntSel = x || null; cntSheet(x ? x.b : ''); }
+  else if(a === 'sptoggle'){ const sp = S.snap.specials.find(z => String(z.id) === t.dataset.id); if(sp) await deliverReq('special', { sid: sp.id, active: !sp.active }, 'Special "' + sp.name + '": ' + (sp.active ? 'pause' : 'activate')); }
+  else if(a === 'cntopen'){ S.cntSel = null; cntSheet(''); }
+  else if(a === 'cntpick') cntPick(t.dataset.b);
+  else if(a === 'cntadd') cntAdd();
+  else if(a === 'cntscan') cntScan();
+  else if(a === 'cntstop') cntStop();
+  else if(a === 'cntdel'){ S.cnt.splice(+t.dataset.i, 1); await KV.set('cnt', S.cnt); cntSheet(''); }
+  else if(a === 'cntclear'){ S.cnt = []; await KV.set('cnt', S.cnt); cntSheet(''); }
+  else if(a === 'cntsend'){ const items = S.cnt.map(c => ({ barcode: c.b, counted: c.counted })); if(await deliverReq('count', { items }, 'Stock count: ' + items.length + ' item' + (items.length === 1 ? '' : 's'))){ S.cnt = []; await KV.set('cnt', S.cnt); } }
+  else if(a === 'setalert'){ lsSet('mob_alerts', t.dataset.v); settingsSheet(); }
+  else if(a === 'setnotify'){ if(t.dataset.v === '1'){ try{ const p = await Notification.requestPermission(); if(p !== 'granted'){ toast('Notifications were not allowed on this phone.'); lsSet('mob_notify', '0'); settingsSheet(); return; } }catch(e){ toast('This phone cannot show notifications here.'); return; } } lsSet('mob_notify', t.dataset.v); settingsSheet(); }
+  else if(a === 'savename'){ lsSet('mob_name', $('mobname').value.trim().slice(0, 24)); lsSet('mob_big', String(parseFloat($('mobbig').value.replace(',', '.')) || 0)); toast('Saved'); settingsSheet(); }
   else if(a === 'closing') closingSheet(t.dataset.d);
   else if(a === 'trend'){ S.trend = t.dataset.k; render(true); }
   else if(a === 'quoseg'){ S.quoSeg = t.dataset.s; render(true); }
@@ -704,7 +903,7 @@ document.addEventListener('click', async e => {
   else if(a === 'wipe'){
     if(!confirm('Delete the saved shop data, link key, PIN and sign-in from this phone?')) return;
     await KV.clear(); try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
-    S.snap = null; S.sessKey = null; S.inv = null; closeSheet(); render(); toast('All local data cleared');
+    S.snap = null; S.sessKey = null; S.inv = null; S.alerts = []; S.reqs = []; S.cnt = []; closeSheet(); render(); toast('All local data cleared');
   }
 });
 $('sheetbg').addEventListener('click', e => { if(e.target === $('sheetbg') && !$('codein')) closeSheet(); });
@@ -712,6 +911,7 @@ let qt;
 document.addEventListener('input', e => {
   if(e.target.id === 'invq'){ S.invQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { S.invShown = 60; const pos = e.target.selectionStart; render(true); const i = $('invq'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(x){} }, 180); }
   else if(e.target.id === 'saleq'){ S.saleQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('saleq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
+  else if(e.target.id === 'cntq'){ $('cntres').innerHTML = cntResHtml(e.target.value); const ex = cntFind(e.target.value); if(ex.length === 1 && ex[0].b === e.target.value.trim()) cntPick(ex[0].b); }
   else if(e.target.id === 'quoq'){ S.quoQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('quoq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
 });
 
@@ -732,6 +932,7 @@ document.addEventListener('input', e => {
   sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', () => { y0 = null; ptr.style.height = '0px'; });
 })();
 
+setInterval(() => { try{ if(S.snap && !S.locked) timeAlerts(); }catch(e){} }, 60000);
 // freshness colour + auto refresh (OneDrive mode, only while visible)
 setInterval(() => { if(S.snap && !document.hidden) updateFresh(); }, 30000);
 S.lastPoll = Date.now();
@@ -761,7 +962,9 @@ function setupPwa(){
   try{ await handleRedirect(); }catch(e){}
   const sn = await KV.get('snap');
   if(sn && sn.inner){ try{ S.snap = normInner(sn.inner); S.fetchedAt = sn.fetchedAt || 0; S.kid = sn.kid || ''; }catch(e){} }
+  try{ const al = await KV.get('alerts'); if(Array.isArray(al)) S.alerts = al; const rq = await KV.get('reqs'); if(Array.isArray(rq)) S.reqs = rq; await cntLoad(); }catch(e){}
   render();
+  try{ timeAlerts(); }catch(e){}
   if(await KV.get('pin')) await showLock();
   setupPwa();
   if(S.snap && mode() === 'onedrive' && isSecure) syncNow(true);
