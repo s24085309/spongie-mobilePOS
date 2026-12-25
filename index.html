@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.14">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.14">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.14">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.15">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.15">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.15">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -69,6 +69,12 @@ input[type=text],input[type=search],input[type=password],input[type=tel],input:n
 #sheetbg.show{display:flex}
 #sheet{background:var(--panel);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));border:1px solid var(--line)}
 #sheet h2{margin:0 0 10px;font-size:18px}
+#sheet.full{max-height:100%;height:100%;max-width:100%;border-radius:0;border:0}
+.cmphd{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-16px;background:var(--panel);padding:8px 0;z-index:2}.cmphd h2{margin:0}.cmphd .btn{width:auto;margin:0;padding:10px 16px;min-height:44px}
+.cmplink{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0}.cmplink .go{color:var(--amber);font-weight:700;font-size:14px;white-space:nowrap;padding:10px 0 10px 10px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.cmparr{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin:6px 0}.cmparr button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:20px}.cmparr button:disabled{opacity:.35}
+select.cmpsel{width:100%;min-height:44px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:16px;color-scheme:dark}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
 #lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:10px}
 #lock.show{display:flex}
@@ -107,8 +113,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.14';
+const MOB_APP_VERSION = '6.12.15';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.15', date:'2026-12-25', emoji:'📅', desc:'Home: the Today vs last week card is gone; it now lives behind the TOTAL SALES block. 1) TAP TOTAL SALES (it shows Compare ›) to open a full-screen COMPARE sheet with Close at the top and bottom. It starts with Today so far vs the same weekday last week and vs yesterday (same time of day), exactly as before, both periods side by side then green ▲ / red ▼ / orange ▬ difference lines for total sales, number of sales and average sale (plus voids and refunds). 2) CHOOSE WHAT TO COMPARE: chips Day / Days / Month. Day: a date with ‹ › arrows against the same weekday a week earlier, or any other day you pick under Compare with. Days: From / To dates with quick chips Last 7 days, Last 14 days (ending yesterday) and This week, against the previous period of the same length or any From date you pick. Month: ‹ › arrows or a drop-down, against the previous month or the same month last year (shown only when the shop data goes back that far); for the current month choose Same days so far or Whole month. 3) Where the individual sales reach (14 days) the same time of day is used on Day mode, otherwise whole days and it says so. A period without data says no data for that period. 4) The last mode you used is remembered on this phone only. Trends keep working with the same comparison helpers. Read-only, from the data already on your phone, works offline, no cost prices.' },
   { version:'6.12.14', date:'2026-12-25', emoji:'👁️', desc:'Watch views, side-by-side comparisons, cashier date picker. All read-only, own-drawn, from the data already on your phone (works offline). 1) COMPARISONS: every comparison now shows BOTH periods with their names, dates and numbers side by side, then a difference line per measure (total sales, number of sales, average sale, voids, refunds) with the amount and the percent. Green ▲ = up, red ▼ = down, orange ▬ = about the same (within 2%) or not like-for-like (the reason is written next to it); for voids and refunds it is the other way round (up is red). Used for Today vs last week and vs yesterday (same time of day), and for the Trends: this week so far vs last week (same days), this month so far vs last month (same days). Missing data says "no data for last period". 2) HOME: under the status line: that Today comparison, then three one-line chips: Voids & refunds today (red when over your limit), Last cash-up (Over / Short) and Shop health (All good / amber / red); tap a chip to open it. 3) NEW WATCH TAB: voids and refunds list (newest first, time, receipt number, till, cashier, amount; filters All / Voids / Refunds and Any date / Today / 7 days), cash-up over / short chart and list (green balanced, amber small, red big, average and worst), shop health (each till last seen, last backup age, backup size chart, plain verdict; the shop PC being off at closing time is normal). 4) ALERTS (Settings > Alerts, stored only on this phone): voids + refunds per day limit (default 3, 0 = off), cash-up over / short limit (default R50), red shop health. 5) CASHIERS: all time (needs POS 6.12.394) with From / To date pickers and chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time; per cashier sales, total, average sale and share bar plus a grand total; older data without the new block shows the last 30 days with a note. The Sales list has the same picker (it covers the last 400 days the shop sends). 6) STATUS LINE starts with "Refreshed 13:52": the time the app last re-checked the shop data, updated on every automatic re-check even when nothing changed (tap the line to see seconds), then "Shop data 13:02". 7) REMOVED: the "Pick file again" button and hint from the Home screen; picking a file again stays in Settings > Data mode and on the welcome screen. Older data that lacks a block shows "Not in this data yet". Never shows cost prices.' },
   { version:'6.12.13', date:'2026-12-25', emoji:'✂️', desc:'Shorter status line under the title. 1) It now reads "Updated 13:46 · Shop data 13:02" (no seconds; the day is added only if not today) and wraps cleanly so nothing is cut off at any phone width. 2) When the shop data is more than 10 minutes older than the update it turns amber and says how old it is, e.g. "(45 min old)". 3) In manual file mode the hint "Tap Pick file again to refresh" shows as a second, smaller line only when the data is that old. Nothing else changed.' },
   { version:'6.12.12', date:'2026-12-25', emoji:'🏷️', desc:'Version pill in the header, like the POS Home Screen. 1) A small pill (e.g. v6.12.12) is always visible at the top of the app. 2) Tap it to open the Version History: every version from newest to oldest, each with its date and what changed, with a Close button. 3) The old Settings link to the same list still works. Also fixed: the list in Settings now really shows newest first. Nothing else changed.' },
@@ -205,8 +212,8 @@ function mode(){ return lsGet('mob_mode', 'file'); }
 /* ---------- toast / sheet ---------- */
 let toastT;
 function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 3200); }
-function openSheet(html){ $('sheet').innerHTML = html; $('sheetbg').classList.add('show'); $('sheet').scrollTop = 0; }
-function closeSheet(){ $('sheetbg').classList.remove('show'); $('sheet').innerHTML = ''; }
+function openSheet(html){ $('sheet').classList.remove('full'); $('sheet').innerHTML = html; $('sheetbg').classList.add('show'); $('sheet').scrollTop = 0; }
+function closeSheet(){ $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
 
 /* ---------- crypto ---------- */
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -486,10 +493,10 @@ function trendBuckets(kind){
 function vDash(){
   const p = S.period, r = periodRange(p), a = sumRange(r), avg = a.n ? a.total / a.n : 0;
   const first = firstDay(), canL = ymd(addDays(r[0], -1)) >= first, canR = p.off < 0;
-  let h = cmpCard() + todayChips() + `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
+  let h = todayChips() + `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
   h += `<div class="step"><button data-act="pstep" data-d="-1" ${canL ? '' : 'disabled'} aria-label="Earlier">⬅️</button><div class="lbl">${esc(rangeLabel(r))}</div><button data-act="pstep" data-d="1" ${canR ? '' : 'disabled'} aria-label="Later">➡️</button></div>`;
-  h += `<div class="card"><div class="muted small">Total sales</div><div class="big" id="d-total">${money(a.total)}</div>
-    <div class="muted">${int(a.n)} sale${a.n === 1 ? '' : 's'} · average ${money(avg)}</div></div>`;
+  h += `<div class="card" id="total-card"><button class="cmplink" data-act="cmpopen" aria-label="Total sales, tap to compare"><span><span class="muted small">Total sales</span><span class="big" id="d-total" style="display:block">${money(a.total)}</span>
+    <span class="muted" style="display:block">${int(a.n)} sale${a.n === 1 ? '' : 's'} · average ${money(avg)}</span></span><span class="go" id="cmp-go">Compare ›</span></button></div>`;
   h += `<div class="grid" style="margin-bottom:12px">
     <div class="tile"><div class="k">💵 Cash</div><div class="v">${money(a.cash)}</div></div>
     <div class="tile"><div class="k">💳 Card</div><div class="v">${money(a.card)}</div></div>
@@ -813,7 +820,7 @@ function sumDays(a, b){
   return o;
 }
 function dRow(lab, a, b, fmt, inv, why){
-  if(b == null || a == null) return `<div class="dr"><span>${lab}</span><b class="muted">no data for last period</b></div>`;
+  if(b == null || a == null) return `<div class="dr"><span>${lab}</span><b class="muted">no data for that period</b></div>`;
   const d = a - b; let ic, col, word, pct = '';
   if(b === 0 && a === 0){ ic = '▬'; col = 'var(--orange)'; word = 'same (none)'; }
   else{
@@ -834,22 +841,123 @@ function periodTile(p){
 function cmpBlock(title, A, B, why, opt){
   opt = opt || {};
   let h = (title ? `<div class="muted small" style="margin:10px 0 4px"><b>${esc(title)}</b></div>` : '') + `<div class="grid">${periodTile(A)}${periodTile(B)}</div>`;
-  const bn = B.none ? null : 1, w = why || '';
+  const bn = (B.none || A.none) ? null : 1, w = why || '';
   h += `<div class="cmpd">` + dRow('Total sales', A.t, bn && B.t, cm, false, w) + dRow('Number of sales', A.n, bn && B.n, cn, false, w) + dRow('Average sale', A.n ? A.t / A.n : 0, bn && (B.n ? B.t / B.n : 0), cm, false, w);
   if(A.vn != null && !opt.short) h += dRow('Voids', A.vn, bn && B.vn, cn, true, w);
   if(!opt.short && A.rf != null) h += dRow(A.rfc ? 'Refunds' : 'Refunds (amount)', A.rf, bn && B.rf, A.rfc ? cn : cm, true, w);
   return h + `</div>`;
 }
 const LEGEND = `<div class="muted small" style="margin-top:8px;font-size:11px;line-height:1.4">▲ green = up · ▼ red = down · ▬ orange = about the same (within ${FLAT}%) or not like-for-like. For voids and refunds it is the other way round: up is red, down is green.</div>`;
-function cmpCard(){
+function cmpTodayHtml(){
   const now = Date.now(), c = cmpToday(now), nowT = hhmm(now), nd = new Date(now), lw = addDays(nd, -7), yd = addDays(nd, -1), fd = firstDay();
   const mk = (label, d, v, to, miss) => ({ label, dates: dnice(d) + (to ? ' to ' + nowT : ' (whole day)'), t: v.t, n: v.n, vn: v.vn, rf: v.rf, rfc: c.same, none: miss });
   const A = mk('Today', nd, c.today, c.same), why = c.same ? '' : 'not like-for-like';
   const B1 = mk('Last ' + c.wd, lw, c.last, c.same, !c.same && ymd(lw) < fd), B2 = mk('Yesterday', yd, c.yest, c.same, !c.same && ymd(yd) < fd);
-  let h = `<div class="card" id="cmp-card"><h3>📅 Today vs last week</h3>` + cmpBlock('Today vs last ' + c.wd, A, B1, why) + cmpBlock('Today vs yesterday', A, B2, why, { short: 1 }) + LEGEND;
+  let h = cmpBlock('Today vs last ' + c.wd, A, B1, why) + cmpBlock('Today vs yesterday', A, B2, why, { short: 1 });
   if(!c.same) h += `<div class="muted small" style="margin-top:6px" id="cmp-note">${S.snap.sales.length ? 'The individual sales do not reach back a full week' : 'This data has no individual sales'}, so today so far is compared with the WHOLE day, not the same time of day.</div>`;
-  return h + `</div>`;
+  return h;
 }
+/* ---------- compare sheet (6.12.15) ---------- */
+function aggDays(a, b){
+  const m = dayMap(), o = { n: 0, t: 0, vn: 0, rf: 0, has: 0 };
+  for(let d = parseYmd(a), e = parseYmd(b); d <= e; d = addDays(d, 1)){ const x = m[ymd(d)]; if(x){ o.has++; o.n += Number(x.n) || 0; o.t += Number(x.total) || 0; o.vn += Number(x.voidedN) || 0; o.rf += Number(x.refunds) || 0; } }
+  return o;
+}
+function dayCovered(k){
+  const sn = S.snap; if(!sn.sales.length) return false; const st = sinceMid(parseYmd(k));
+  return st >= Date.now() - 13 * DAY && (!sn.salesTruncated || sMin() <= st);
+}
+function timeAgg(k, cut){
+  const st = sinceMid(parseYmd(k)), b = st + cut, o = { n: 0, t: 0, vn: 0, rf: 0, has: 1 };
+  for(const x of S.snap.sales){ if(x.t < st || x.t > b) continue; if(x.x === 1){ o.vn++; continue; } if(x.x === 2) o.rf++; o.n++; o.t += Number(x.total) || 0; }
+  return o;
+}
+function dwLabel(k){ const d = parseYmd(k); return WD[d.getDay()] + ' ' + dnice(d); }
+function rngTxt(a, b){ const x = parseYmd(a), y = parseYmd(b); return a === b ? dlong(a) : dnice(x) + (x.getFullYear() === y.getFullYear() ? '' : ' ' + x.getFullYear()) + ' – ' + dnice(y) + ' ' + y.getFullYear(); }
+function cmpState(){
+  if(S.cmp) return S.cmp;
+  let m = lsGet('mob_cmpmode', 'd'); if(m !== 'd' && m !== 'r' && m !== 'm') m = 'd';
+  return S.cmp = { mode: m, day: '', dayC: '', from: '', to: '', fc: '', month: '', basis: '', against: 'prev' };
+}
+function pkTile(label, dates, o, none){ return { label, dates, t: o.t, n: o.n, vn: o.vn, rf: o.rf, rfc: !!o.rfc, none: none || !o.has }; }
+function cmpDayHtml(st){
+  const tk = ymd(new Date()), D = st.day || tk, C = st.dayC || ymd(addDays(parseYmd(D), -7)), custom = !!st.dayC && st.dayC !== ymd(addDays(parseYmd(D), -7));
+  let h = `<div class="cmparr"><button data-act="cmpstep" data-d="-1" aria-label="Previous day">‹</button><input type="date" class="cdate" data-k="day" value="${D}" max="${tk}" aria-label="Date to look at"><button data-act="cmpstep" data-d="1" aria-label="Next day" ${D >= tk ? 'disabled' : ''}>›</button></div>`;
+  h += `<label class="lab" style="margin-top:6px">Compare with…</label><input type="date" class="cdate" data-k="dayC" value="${C}" max="${tk}" aria-label="Day to compare with">` + (custom ? `<button class="chip" style="margin-top:8px" data-act="cmpreset">Back to same weekday last week</button>` : '');
+  if(D === tk && !custom) return h + cmpTodayHtml();
+  const cut = D === tk ? Date.now() - sinceMid(new Date()) : null, same = cut != null && dayCovered(D) && dayCovered(C);
+  const A = same ? timeAgg(D, cut) : aggDays(D, D), B = same ? timeAgg(C, cut) : aggDays(C, C);
+  A.rfc = B.rfc = same;
+  const to = cut != null && same ? ' to ' + hhmm(Date.now()) : ' (whole day)';
+  const why = cut != null && !same ? 'not like-for-like' : '';
+  h += cmpBlock(dwLabel(D) + ' vs ' + dwLabel(C), pkTile(D === tk ? 'Today' : dwLabel(D), dlong(D) + to, A), pkTile(dwLabel(C), dlong(C) + to, B), why);
+  if(cut != null && !same) h += `<div class="muted small" style="margin-top:6px" id="cmp-note">The individual sales do not reach that far back, so today so far is compared with the WHOLE day, not the same time of day.</div>`;
+  return h;
+}
+function cmpRangeHtml(st){
+  const tk = ymd(new Date());
+  let f = st.from || ymd(addDays(parseYmd(tk), -7)), t = st.to || ymd(addDays(parseYmd(tk), -1)); if(f > t){ const x = f; f = t; t = x; }
+  const L = Math.round((parseYmd(t) - parseYmd(f)) / DAY) + 1, fcDef = ymd(addDays(parseYmd(f), -L)), fc = st.fc || fcDef, ce = ymd(addDays(parseYmd(fc), L - 1));
+  let h = `<div class="chips wrap">` + [['7', 'Last 7 days'], ['14', 'Last 14 days'], ['w', 'This week']].map(c => `<button class="chip" data-act="cmpq" data-k="${c[0]}">${c[1]}</button>`).join('') + `</div>`;
+  h += `<div class="grid" style="margin-bottom:6px"><div style="min-width:0"><label class="lab" style="margin-top:0">From</label><input type="date" class="cdate" data-k="from" value="${f}" max="${tk}"></div><div style="min-width:0"><label class="lab" style="margin-top:0">To</label><input type="date" class="cdate" data-k="to" value="${t}" max="${tk}"></div></div>`;
+  h += `<label class="lab" style="margin-top:6px">Compare with… (From date, same length: ${L} day${L === 1 ? '' : 's'})</label><input type="date" class="cdate" data-k="fc" value="${fc}" max="${tk}">` + (st.fc && st.fc !== fcDef ? `<button class="chip" style="margin-top:8px" data-act="cmpreset">Back to the previous ${L} days</button>` : '');
+  const A = aggDays(f, t), B = aggDays(fc, ce), live = t >= tk;
+  h += cmpBlock('', pkTile('This period', rngTxt(f, t) + ' · ' + L + ' day' + (L === 1 ? '' : 's'), A), pkTile(st.fc && st.fc !== fcDef ? 'Compared with' : 'Previous period', rngTxt(fc, ce), B), live ? 'today is not finished' : '');
+  return h;
+}
+function cmpMonthHtml(st){
+  const now = new Date(); now.setHours(12, 0, 0, 0); const curK = now.getFullYear() + '-' + p2(now.getMonth() + 1), fd = firstDay(), fmK = fd.slice(0, 7);
+  let mk = st.month || curK; if(mk > curK) mk = curK;
+  const y = +mk.slice(0, 4), mo = +mk.slice(5, 7), isCur = mk === curK, dim = (yy, mm) => new Date(yy, mm, 0).getDate();
+  const sofar = isCur && st.basis !== 'whole', dom = now.getDate();
+  const aLast = sofar ? dom : dim(y, mo), A = aggDays(mk + '-01', mk + '-' + p2(aLast));
+  const py = mo === 1 ? y - 1 : y, pm = mo === 1 ? 12 : mo - 1, yaK = (y - 1) + '-' + p2(mo), pvK = py + '-' + p2(pm);
+  let yaHas = false; { const m = dayMap(); for(const k in m){ if(k.slice(0, 7) === yaK){ yaHas = true; break; } } }
+  const ag = st.against === 'year' && yaHas ? 'year' : 'prev', bK = ag === 'year' ? yaK : pvK, by = +bK.slice(0, 4), bm = +bK.slice(5, 7), bdim = dim(by, bm);
+  const bLast = sofar ? Math.min(dom, bdim) : bdim, B = aggDays(bK + '-01', bK + '-' + p2(bLast)), shortB = sofar && dom > bdim;
+  const lab = k => MONFULL[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4), opts = [];
+  for(let yy = +fmK.slice(0, 4), mm = +fmK.slice(5, 7); (yy + '-' + p2(mm)) <= curK; ){ opts.push(yy + '-' + p2(mm)); if(++mm > 12){ mm = 1; yy++; } }
+  let h = `<div class="cmparr"><button data-act="cmpmstep" data-d="-1" aria-label="Previous month" ${mk <= fmK ? 'disabled' : ''}>‹</button><select class="cmpsel cdate" data-k="month" aria-label="Month">${opts.reverse().map(k => `<option value="${k}" ${k === mk ? 'selected' : ''}>${esc(lab(k))}</option>`).join('')}</select><button data-act="cmpmstep" data-d="1" aria-label="Next month" ${isCur ? 'disabled' : ''}>›</button></div>`;
+  if(isCur) h += `<div class="chips wrap">` + [['sofar', 'Same days so far'], ['whole', 'Whole month']].map(c => `<button class="chip ${((sofar ? 'sofar' : 'whole') === c[0]) ? 'on' : ''}" data-act="cmpbasis" data-k="${c[0]}">${c[1]}</button>`).join('') + `</div>`;
+  h += `<div class="chips wrap"><button class="chip ${ag === 'prev' ? 'on' : ''}" data-act="cmpagainst" data-k="prev">vs previous month</button>` + (yaHas ? `<button class="chip ${ag === 'year' ? 'on' : ''}" data-act="cmpagainst" data-k="year">vs last year</button>` : '') + `</div>`;
+  if(!yaHas) h += `<div class="muted small" id="cmp-ynote" style="margin-bottom:6px">Same month last year is offered when the shop data goes back that far.</div>`;
+  const dr = (k, last, whole) => dnice(parseYmd(k + '-01')) + ' – ' + dnice(parseYmd(k + '-' + p2(last))) + ' ' + k.slice(0, 4);
+  h += cmpBlock('', pkTile(lab(mk), dr(mk, aLast), A), pkTile(lab(bK), dr(bK, bLast), B), shortB ? 'last month is shorter, whole month used' : (isCur && !sofar ? 'this month is not finished' : ''));
+  return h;
+}
+function cmpSheet(keep){
+  const st = cmpState(), sh = $('sheet'), sc = keep ? sh.scrollTop : 0;
+  let h = `<div class="cmphd"><h2>📅 Compare</h2><button class="btn" data-act="closesheet">Close</button></div>`;
+  h += `<div class="seg" role="tablist">` + [['d', 'Day'], ['r', 'Days'], ['m', 'Month']].map(c => `<button class="chip ${st.mode === c[0] ? 'on' : ''}" style="min-height:44px" data-act="cmpmode" data-k="${c[0]}">${c[1]}</button>`).join('') + `</div>`;
+  h += `<div id="cmp-body">` + (st.mode === 'r' ? cmpRangeHtml(st) : st.mode === 'm' ? cmpMonthHtml(st) : cmpDayHtml(st)) + `</div>` + LEGEND;
+  h += `<button class="btn" data-act="closesheet">Close</button>`;
+  openSheet(h); sh.classList.add('full'); sh.scrollTop = sc;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if(!t || !S.snap) return; const a = t.dataset.act; if(a.slice(0, 3) !== 'cmp') return;
+  const st = cmpState(), tk = ymd(new Date());
+  if(a === 'cmpopen'){ cmpSheet(); return; }
+  if(a === 'cmpmode'){ st.mode = t.dataset.k; lsSet('mob_cmpmode', st.mode); }
+  else if(a === 'cmpstep'){ const D = st.day || tk, n = ymd(addDays(parseYmd(D), +t.dataset.d)); if(n > tk) return; const wasDef = !st.dayC || st.dayC === ymd(addDays(parseYmd(D), -7)); st.day = n; if(wasDef) st.dayC = ''; }
+  else if(a === 'cmpreset'){ if(st.mode === 'r') st.fc = ''; else st.dayC = ''; }
+  else if(a === 'cmpq'){ const k = t.dataset.k, td = parseYmd(tk); if(k === 'w'){ const w0 = weekStart(td); st.from = ymd(w0); st.to = tk; st.fc = ymd(addDays(w0, -7)); } else { st.to = ymd(addDays(td, -1)); st.from = ymd(addDays(td, -(+k))); st.fc = ''; } }
+  else if(a === 'cmpmstep'){ const mk = st.month || (tk.slice(0, 7)), d = new Date(+mk.slice(0, 4), +mk.slice(5, 7) - 1 + (+t.dataset.d), 1, 12); const n = d.getFullYear() + '-' + p2(d.getMonth() + 1); if(n > tk.slice(0, 7)) return; st.month = n; }
+  else if(a === 'cmpbasis') st.basis = t.dataset.k;
+  else if(a === 'cmpagainst') st.against = t.dataset.k;
+  else return;
+  cmpSheet(true);
+});
+document.addEventListener('change', e => {
+  const t = e.target; if(!t || !t.classList || !t.classList.contains('cdate') || !S.snap) return;
+  const st = cmpState(), k = t.dataset.k, v = t.value; if(!v) return;
+  if(k === 'day'){ const D = st.day || ymd(new Date()), wasDef = !st.dayC || st.dayC === ymd(addDays(parseYmd(D), -7)); st.day = v; if(wasDef) st.dayC = ''; }
+  else if(k === 'dayC') st.dayC = v;
+  else if(k === 'from'){ st.from = v; if(!st.to) st.to = ymd(new Date()); }
+  else if(k === 'to'){ st.to = v; if(!st.from) st.from = v; }
+  else if(k === 'fc') st.fc = v;
+  else if(k === 'month') st.month = v;
+  cmpSheet(true);
+});
 function monthPeriods(){
   const t = new Date(); t.setHours(12, 0, 0, 0); const dom = t.getDate();
   const f0 = new Date(t.getFullYear(), t.getMonth(), 1, 12), pf = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12), pl = new Date(t.getFullYear(), t.getMonth(), 0, 12);
