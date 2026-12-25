@@ -1,5 +1,5 @@
 // Spongie Mobile app-shell cache. Caches only this site's own page files (never shop data: that lives in the app's own storage).
-const C = 'spongie-mobile-shell-1';
+const C = 'spongie-mobile-shell-2';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {

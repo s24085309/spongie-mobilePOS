@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; manifest-src blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -77,7 +80,7 @@ svg text{fill:var(--muted);font-size:9px}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><label class="ib" id="syncfile" style="display:none;position:relative;overflow:hidden;min-width:auto;padding:0 12px;font-size:14px;font-weight:700;line-height:46px;white-space:nowrap;cursor:pointer">⟳ Pick file again<input type="file" id="file3" accept="*/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><label class="ib" id="syncfile" style="display:none;position:relative;overflow:hidden;min-width:auto;padding:0 12px;font-size:14px;font-weight:700;line-height:46px;white-space:nowrap;cursor:pointer">⟳ Pick file again<input type="file" id="file3" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
     <div id="fresh"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -87,12 +90,13 @@ svg text{fill:var(--muted);font-size:9px}
 <div id="sheetbg"><div id="sheet"></div></div>
 <div id="lock"></div>
 <div id="toast"></div>
-<input type="file" id="file" accept=".json,application/json,text/plain,*/*" style="position:fixed;left:-9999px;opacity:0" tabindex="-1">
+<input type="file" id="file" accept=".json,application/json" style="position:fixed;left:-9999px;opacity:0" tabindex="-1">
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.8';
+const MOB_APP_VERSION = '6.12.9';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.9', date:'2026-12-25', emoji:'🛒', desc:'New neon yellow shopping trolley icon + quicker file opening. 1) ICON: a neon yellow trolley on a dark navy rounded square for the home screen (iPhone / Android) and the browser tab; real picture files (apple-touch-icon.png, icon-192/512.png, maskable icon, favicon-32.png) and manifest.webmanifest sit next to the app instead of the old yellow S drawn on the fly. CSP only gained \'self\' for images / manifest (nothing loaded from the internet); the service worker cache was renamed. On an iPhone delete the old Home Screen icon and add the app again from Safari. 2) FILE PICKER: the choosers only offer .json files. Where the browser can remember files (Chrome / Edge / Android, https) the picker opens in the same place as last time and the app remembers the file: a one-tap Reload last file button re-reads it without opening the picker. On iPhone (Safari cannot remember files or fill the picker search box) a short hint shows exactly what to search for plus a Copy mobile-summary button to paste into the picker Search. The last opened file name and time are shown.' },
   { version:'6.12.8', date:'2026-12-25', emoji:'📲', desc:'Requests to the shop, alerts and an inbox (needs POS 6.12.388 for requests). 1) REQUESTS: when "Allow changes from the phone" is ON at the POS, an item opens with buttons Change price / Add photo / Mark ordered / Count stock, the Specials list gets Pause / Activate, and a Message the shop button. The phone never writes to OneDrive: it makes a small signed request file (SPONGIE-PRICEREQ1, HMAC with a key that only travels inside the encrypted summary) and hands it over with Share or Download; you save it into OneDrive > SPONGIE POS Live Sync > mobile > requests and the POS checks and applies it once. The answer (done / refused and why) comes back in the Inbox. 2) STOCK COUNT helper: type, or scan with the camera where the phone allows, a barcode, enter what you counted, build a list and send it as one request. 3) ALERTS while the app is open: new low-stock items, voided / refunded sales, big sales (optional limit), failed backup, a till not seen for 10 minutes, old data, shop messages and request answers; checked on every refresh and every 60 seconds; optional phone notifications (only while the app is open - no push service, nothing leaves the phone). 4) INBOX (bell in the header): alerts, shop announcement, answers to my requests, my pending requests. 5) Settings: your name on requests, alert switches. Cost prices are never shown.' },
   { version:'6.12.7', date:'2026-12-25', emoji:'🧾', desc:'Day and sale cards, closing summary and more read-only views (needs POS 6.12.387 or newer for the new data; older data still opens). 1) Sales: tap a day to see every sale of that day (last 14 days), tap a sale for its items, payment, cashier, receipt number; a search box finds a sale by receipt number, item, cashier, customer, payment or amount. 2) Closing summary for any day: totals, cash / card / other, VAT, voids, refunds, sales per cashier, busiest hour, the day\'s cash-up and staff shifts, with Share / Copy. 3) Dashboard: weekly and monthly trend charts with change versus the previous period. 4) Stock: new Specials and ads list, low-stock rows show Ordered. 5) Quotes tab: Who owes (customers with a balance, credit limit used). 6) Status: staff shifts and recent cash-ups. Cost prices are never shown.' },
   { version:'6.12.6', date:'2026-12-24', emoji:'📂', desc:'Settings now has a real "Pick data file now" button at the top of the Data mode card (a visible native file chooser, works on iPhone). The "Open data file" chip there only chooses the mode and never opened a picker, which looked like a broken button.' },
@@ -256,17 +260,54 @@ async function saveSnap(inner, env){
 
 /* ---------- getting the file ---------- */
 function pickFile(){ const f = $('file'); f.value = ''; f.click(); }
-async function onFilePicked(e){
-  const f = e.target.files && e.target.files[0]; if(!f) return;
+async function loadFileObj(f, handle){
   setBusy(true);
   try{
     if(f.size > 40 * 1024 * 1024) throw new Error('notsummary');
     await ingestText(await f.text());
+    S.lastFile = { name: f.name || 'mobile-summary.json', at: Date.now() }; try{ await KV.set('lastfile', S.lastFile); }catch(er){}
+    if(handle){ S.fh = handle; try{ await KV.set('filehandle', handle); }catch(er){} }
     toast('✅ Data updated'); afterData();
   }catch(err){ failMsg(err); }
   setBusy(false);
 }
+async function onFilePicked(e){
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  await loadFileObj(f, null);
+}
+/* File System Access (Chrome / Edge / Android, https only): picker remembers its folder, last file is kept as a handle */
+const FSA = !!(window.showOpenFilePicker && window.isSecureContext);
+async function fsaPick(){
+  try{
+    const o = { id: 'spongie-summary', multiple: false, types: [{ description: 'Spongie data file (mobile-summary.json)', accept: { 'application/json': ['.json'] } }] };
+    if(S.fh) o.startIn = S.fh;
+    const hs = await window.showOpenFilePicker(o);
+    if(hs && hs[0]){ try{ closeSheet(); }catch(er){} await loadFileObj(await hs[0].getFile(), hs[0]); }
+  }catch(err){
+    if(err && err.name === 'AbortError') return;
+    FSA_OFF = true; toast('Using the normal file chooser'); try{ $('file').value = ''; $('file').click(); }catch(er){}
+  }
+}
+let FSA_OFF = false;
+async function reloadLast(){
+  const h = S.fh; if(!h) return fsaPick();
+  try{
+    let p = await h.queryPermission({ mode: 'read' });
+    if(p !== 'granted') p = await h.requestPermission({ mode: 'read' });
+    if(p !== 'granted'){ toast('Permission needed to re-read the file'); return; }
+    try{ closeSheet(); }catch(er){}
+    await loadFileObj(await h.getFile(), h);
+  }catch(err){ toast('Could not re-read that file — pick it again'); S.fh = null; try{ await KV.set('filehandle', null); }catch(er){} fsaPick(); }
+}
+function fileHelpHtml(){
+  const lf = S.lastFile ? `<div class="muted small" style="margin-bottom:6px">Last opened: <b>${esc(S.lastFile.name)}</b> · ${esc(new Date(S.lastFile.at).toLocaleString())}</div>` : '';
+  const re = (FSA && S.fh) ? `<button class="btn p" data-act="reloadlast" style="margin-bottom:8px">🔁 Reload last file</button>` : '';
+  const hint = FSA ? `<div class="muted small" style="margin-bottom:8px">The picker opens where you were last time. If you have to search, type <b>mobile-summary</b>.</div>`
+    : `<div class="muted small" style="margin-bottom:8px">In the picker, tap <b>Search</b> and type: <b>mobile-summary</b> (it is in OneDrive &gt; SPONGIE POS &gt; SPONGIE POS Live Sync &gt; mobile). A web page cannot type into the picker for you, so tap the button to copy the word, then paste it into Search.</div>`;
+  return `<div class="filehelp">${lf}${re}${hint}<button class="btn" data-act="copyms" style="margin-bottom:8px">📋 Copy “mobile-summary”</button></div>`;
+}
 $('file').addEventListener('change', onFilePicked);
+document.addEventListener('click', e => { const t = e.target; if(FSA && !FSA_OFF && t && t.tagName === 'INPUT' && t.type === 'file' && (t.id === 'file' || t.id === 'file2' || t.id === 'file3' || (t.classList && t.classList.contains('pickf')))){ e.preventDefault(); fsaPick(); } }, true);
 document.addEventListener('change', e => { const t = e.target; if(t && t.classList && t.classList.contains('pickf')){ try{ closeSheet(); }catch(err){} onFilePicked(e); } });
 function wireFile2(){ ['file2','file3'].forEach(id => { const f2 = document.getElementById(id); if(f2 && !f2.__w){ f2.__w = 1; f2.addEventListener('change', onFilePicked); } }); const fm = !(mode() === 'onedrive' && isSecure); const sf = document.getElementById('syncfile'), sb = document.getElementById('syncbtn'); if(sf && sb){ sf.style.display = fm && S.snap ? 'inline-block' : 'none'; sb.style.display = (fm && S.snap) ? 'none' : ''; } }
 function failMsg(err){
@@ -550,7 +591,8 @@ function vOnboard(){
   <ol class="steps"><li><b>On the POS</b> (Main till): Settings → Access → <b>Phone app</b>. Switch it on and note the 12-character code.</li>
   <li><b>Here</b>: tap <b>Open data file</b> and pick <b>mobile-summary.json</b> from the <b>SPONGIE POS Live Sync → mobile</b> folder in your OneDrive app.</li>
   <li><b>Type the code</b> once. Your numbers appear and stay on this phone so they open instantly, even without internet.</li></ol>
-  <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer">📂 Open data file<input type="file" id="file2" accept="*/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
+  ${fileHelpHtml()}
+  <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer">📂 Open data file<input type="file" id="file2" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
   ${isSecure ? `<button class="btn" data-act="settings">☁️ Live from OneDrive (optional)…</button>` : ''}
   <button class="btn" data-act="install">📲 How to install on my phone</button></div>
   <div class="muted small" style="text-align:center">Your data stays on your phone. Nothing is sent anywhere except, if you turn it on, to read your own file from your own OneDrive.</div>`;
@@ -812,7 +854,8 @@ async function settingsSheet(){
    <div class="card"><h3>🔑 Link code</h3><div class="muted small">${rem ? 'A locked key is remembered on this phone.' : 'Not remembered — asked when you open the file.'} The code itself is never saved.</div>
      <button class="btn" data-act="forgetkey">Change link code / forget key</button></div>
    <div class="card"><h3>📡 Data mode</h3>
-     <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-bottom:10px">📂 Pick data file now<input type="file" class="pickf" accept="*/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
+     ${fileHelpHtml()}
+     <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-bottom:10px">📂 Pick data file now<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
      <div class="seg"><button class="chip ${m === 'file' ? 'on' : ''}" data-act="setmode" data-m="file">📂 Open data file</button><button class="chip ${m === 'onedrive' ? 'on' : ''}" data-act="setmode" data-m="onedrive" ${isSecure ? '' : 'disabled style="opacity:.4"'}>☁️ OneDrive live</button></div>
      <div class="muted small">${isSecure ? 'OneDrive live asks Microsoft to sign in and only READS your mobile-summary.json (permission Files.Read). It needs your own Microsoft app (client) ID, registered once in Azure (Single-page application, redirect address = this page\'s address). Not yet tested against real Microsoft.' : 'OneDrive live only works when this app is opened from a secure https address. From a plain file, use Open data file.'}</div>
      ${isSecure ? `<label class="lab">Microsoft app (client) ID</label><input id="cid" type="text" autocomplete="off" value="${esc(lsGet('mob_cid', ''))}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
@@ -895,6 +938,8 @@ document.addEventListener('click', async e => {
   else if(a === 'hist') histSheet();
   else if(a === 'forgetkey'){ await KV.del('key'); S.sessKey = null; toast('Link code forgotten — you will be asked next time'); settingsSheet(); }
   else if(a === 'setauto'){ lsSet('mob_auto', t.dataset.v); S.lastPoll = Date.now(); updateFresh(); settingsSheet(); }
+  else if(a === 'reloadlast'){ reloadLast(); }
+  else if(a === 'copyms'){ let ok = false; try{ await navigator.clipboard.writeText('mobile-summary'); ok = true; }catch(er){ try{ const ta = document.createElement('textarea'); ta.value = 'mobile-summary'; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(e2){} } toast(ok ? 'Copied — paste it into the picker Search' : 'Could not copy — type: mobile-summary'); }
   else if(a === 'setmode'){ lsSet('mob_mode', t.dataset.m); render(true); settingsSheet(); }
   else if(a === 'msignin'){ lsSet('mob_cid', $('cid').value.trim()); lsSet('mob_path', $('mpath').value.trim() || 'SPONGIE POS Live Sync/mobile'); startSignIn(); }
   else if(a === 'msignout'){ await KV.del('tok'); toast('Signed out'); settingsSheet(); }
@@ -947,12 +992,7 @@ document.addEventListener('visibilitychange', async () => {
 function setupPwa(){
   if(!isSecure) return;
   try{
-    const c = document.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d');
-    x.fillStyle = '#E9C93B'; x.fillRect(0, 0, 192, 192); x.fillStyle = '#241d00'; x.font = 'bold 120px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('S', 96, 104);
-    const icon = c.toDataURL('image/png');
-    const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = icon; document.head.appendChild(l);
-    const man = { name: 'Spongie Mobile', short_name: 'Spongie', start_url: location.origin + location.pathname, scope: location.origin + location.pathname.replace(/[^\/]*$/, ''), display: 'standalone', background_color: '#0F1115', theme_color: '#0F1115', icons: [{ src: icon, sizes: '192x192', type: 'image/png' }] };
-    const ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' })); document.head.appendChild(ml);
+    /* icon, apple-touch-icon and manifest are fixed <link> tags in the head (6.12.9) */
   }catch(e){}
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sponge-mobile-sw.js').then(() => navigator.serviceWorker.ready).then(() => fetch(location.pathname, { cache: 'reload' })).catch(() => {});
 }
@@ -962,6 +1002,7 @@ function setupPwa(){
   try{ await handleRedirect(); }catch(e){}
   const sn = await KV.get('snap');
   if(sn && sn.inner){ try{ S.snap = normInner(sn.inner); S.fetchedAt = sn.fetchedAt || 0; S.kid = sn.kid || ''; }catch(e){} }
+  try{ S.lastFile = (await KV.get('lastfile')) || null; S.fh = (await KV.get('filehandle')) || null; }catch(e){}
   try{ const al = await KV.get('alerts'); if(Array.isArray(al)) S.alerts = al; const rq = await KV.get('reqs'); if(Array.isArray(rq)) S.reqs = rq; await cntLoad(); }catch(e){}
   render();
   try{ timeAlerts(); }catch(e){}
