@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.13">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.13">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.13">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.14">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.14">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spongie">
 <title>📱 Spongie Mobile</title>
 <style>
-:root{--bg:#0F1115;--panel:#181C23;--panel2:#20252E;--line:#2A3038;--text:#EDEFF2;--muted:#9AA2B0;--brand:#2BAF7E;--red:#E5484D;--amber:#E9C93B;--blue:#4DA3FF;--orange:#FF9F43;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+:root{--ok:#3ddc97;--bg:#0F1115;--panel:#181C23;--panel2:#20252E;--line:#2A3038;--text:#EDEFF2;--muted:#9AA2B0;--brand:#2BAF7E;--red:#E5484D;--amber:#E9C93B;--blue:#4DA3FF;--orange:#FF9F43;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
@@ -74,6 +74,16 @@ input[type=text],input[type=search],input[type=password],input[type=tel],input:n
 #lock.show{display:flex}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + var(--sab));background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:200;display:none;max-width:90%;text-align:center;font-size:14px}
 svg text{fill:var(--muted);font-size:9px}
+input[type=date]{width:100%;min-width:0;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:16px;color-scheme:dark}
+.hchip{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-align:left;cursor:pointer;min-height:44px;font-size:14px;color:var(--text)}
+.hchip .hl{color:var(--muted);font-size:13px}.hchip b{overflow-wrap:anywhere;min-width:0;text-align:right;margin-left:auto}
+.dr{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.dr:last-child{border:0}.dr b{text-align:right;margin-left:auto;overflow-wrap:anywhere}
+.cmpd{margin-top:6px}
+.seg .chip{min-width:0;padding:10px 4px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:360px){.seg .chip{font-size:12px}}
+.tile .v{font-size:16px}
+nav button{min-width:0;overflow:hidden}
+@media(max-width:360px){nav button{font-size:10px;padding-left:0;padding-right:0}nav button b{font-size:19px}}
 .lab{font-size:13px;color:var(--muted);margin:10px 0 4px;display:block}
 .err{color:#ff8a8e;font-size:14px;min-height:18px;margin:6px 0}
 .steps li{margin:8px 0;line-height:1.45}
@@ -83,7 +93,7 @@ svg text{fill:var(--muted);font-size:9px}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.13</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><label class="ib" id="syncfile" style="display:none;position:relative;overflow:hidden;min-width:auto;padding:0 12px;font-size:14px;font-weight:700;line-height:46px;white-space:nowrap;cursor:pointer">⟳ Pick file again<input type="file" id="file3" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.14</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
     <div id="fresh"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -97,8 +107,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.13';
+const MOB_APP_VERSION = '6.12.14';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.14', date:'2026-12-25', emoji:'👁️', desc:'Watch views, side-by-side comparisons, cashier date picker. All read-only, own-drawn, from the data already on your phone (works offline). 1) COMPARISONS: every comparison now shows BOTH periods with their names, dates and numbers side by side, then a difference line per measure (total sales, number of sales, average sale, voids, refunds) with the amount and the percent. Green ▲ = up, red ▼ = down, orange ▬ = about the same (within 2%) or not like-for-like (the reason is written next to it); for voids and refunds it is the other way round (up is red). Used for Today vs last week and vs yesterday (same time of day), and for the Trends: this week so far vs last week (same days), this month so far vs last month (same days). Missing data says "no data for last period". 2) HOME: under the status line: that Today comparison, then three one-line chips: Voids & refunds today (red when over your limit), Last cash-up (Over / Short) and Shop health (All good / amber / red); tap a chip to open it. 3) NEW WATCH TAB: voids and refunds list (newest first, time, receipt number, till, cashier, amount; filters All / Voids / Refunds and Any date / Today / 7 days), cash-up over / short chart and list (green balanced, amber small, red big, average and worst), shop health (each till last seen, last backup age, backup size chart, plain verdict; the shop PC being off at closing time is normal). 4) ALERTS (Settings > Alerts, stored only on this phone): voids + refunds per day limit (default 3, 0 = off), cash-up over / short limit (default R50), red shop health. 5) CASHIERS: all time (needs POS 6.12.394) with From / To date pickers and chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time; per cashier sales, total, average sale and share bar plus a grand total; older data without the new block shows the last 30 days with a note. The Sales list has the same picker (it covers the last 400 days the shop sends). 6) STATUS LINE starts with "Refreshed 13:52": the time the app last re-checked the shop data, updated on every automatic re-check even when nothing changed (tap the line to see seconds), then "Shop data 13:02". 7) REMOVED: the "Pick file again" button and hint from the Home screen; picking a file again stays in Settings > Data mode and on the welcome screen. Older data that lacks a block shows "Not in this data yet". Never shows cost prices.' },
   { version:'6.12.13', date:'2026-12-25', emoji:'✂️', desc:'Shorter status line under the title. 1) It now reads "Updated 13:46 · Shop data 13:02" (no seconds; the day is added only if not today) and wraps cleanly so nothing is cut off at any phone width. 2) When the shop data is more than 10 minutes older than the update it turns amber and says how old it is, e.g. "(45 min old)". 3) In manual file mode the hint "Tap Pick file again to refresh" shows as a second, smaller line only when the data is that old. Nothing else changed.' },
   { version:'6.12.12', date:'2026-12-25', emoji:'🏷️', desc:'Version pill in the header, like the POS Home Screen. 1) A small pill (e.g. v6.12.12) is always visible at the top of the app. 2) Tap it to open the Version History: every version from newest to oldest, each with its date and what changed, with a Close button. 3) The old Settings link to the same list still works. Also fixed: the list in Settings now really shows newest first. Nothing else changed.' },
   { version:'6.12.11', date:'2026-12-25', emoji:'🔘', desc:'New app icon: the round double-ring RS badge of Rainbow Savers (white face, black rings, soft neon yellow glow on a dark navy rounded square) replaces the trolley for the home screen (iPhone / Android) and the browser tab. 1) The picture files keep their names (apple-touch-icon.png, icon-192/512.png, maskable icon, favicon-32.png) but every link, the manifest and the icon list now carry ?v=6.12.12 so a phone cannot keep showing the old trolley from its cache. 2) The service worker (cache spongie-mobile-shell-4) also stores the icons. 3) To see it on iPhone: remove the old Home Screen icon, open the page again in Safari, reload it, then Add to Home Screen again. Nothing else in the app changed.' },
@@ -187,7 +198,7 @@ function compact(s){ return norm(s).replace(/[^a-z0-9]+/g, ''); }
 /* ---------- state ---------- */
 const S = {
   snap: null, fetchedAt: 0, tab: 'dash', period: { kind: 'day', off: 0 }, offline: false, busy: false, locked: false,
-  sessKey: null, alerts: [], reqs: [], cnt: [], cntSel: null, saleQ: '', quoSeg: 'q', trend: 'w', salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
+  cr: { chip: 'd30' }, sr: { chip: 'all' }, watch: 'vr', vrF: 'all', vrW: 'any', freshSec: false, checkedAt: 0, sessKey: null, alerts: [], reqs: [], cnt: [], cntSel: null, saleQ: '', quoSeg: 'q', trend: 'w', salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
 };
 function mode(){ return lsGet('mob_mode', 'file'); }
 
@@ -215,6 +226,7 @@ function checkEnv(env){
 }
 function normInner(j){
   if(!j || typeof j !== 'object' || !Array.isArray(j.days)) throw new Error('badinner');
+  if(!j._has) j._has = {}; ['sales','cashups','shifts','inbox'].forEach(k => { if(j._has[k] == null) j._has[k] = Array.isArray(j[k]); });
   j.shop = j.shop || {}; j.status = j.status || {}; j.status.tills = j.status.tills || []; j.status.backups = j.status.backups || [];
   j.hours = j.hours || []; j.top = j.top || []; j.cashiers = j.cashiers || []; j.lowStock = j.lowStock || []; j.quotes = j.quotes || [];
   j.inventory = j.inventory || { count: 0, items: [] }; j.inventory.items = j.inventory.items || [];
@@ -260,7 +272,7 @@ async function ingestText(text){
 }
 async function saveSnap(inner, env){
   const prevSnap = S.snap;
-  S.snap = inner; S.kid = (env && env.kid) || ''; S.fetchedAt = Date.now(); S.inv = null; S.offline = false;
+  S.snap = inner; S.kid = (env && env.kid) || ''; S.fetchedAt = Date.now(); S.checkedAt = S.fetchedAt; S.inv = null; S.offline = false;
   await KV.set('snap', { inner, fetchedAt: S.fetchedAt, kid: env && env.kid });
   try{ snapAlerts(prevSnap, inner); timeAlerts(); }catch(e){}
 }
@@ -337,7 +349,7 @@ function fileHelpHtml(){
 $('file').addEventListener('change', onFilePicked);
 document.addEventListener('click', e => { const t = e.target; if(FSA && !FSA_OFF && t && t.tagName === 'INPUT' && t.type === 'file' && (t.id === 'file' || t.id === 'file2' || t.id === 'file3' || (t.classList && t.classList.contains('pickf')))){ e.preventDefault(); fsaPick(); } }, true);
 document.addEventListener('change', e => { const t = e.target; if(t && t.classList && t.classList.contains('pickf')){ try{ closeSheet(); }catch(err){} onFilePicked(e); } });
-function wireFile2(){ ['file2','file3'].forEach(id => { const f2 = document.getElementById(id); if(f2 && !f2.__w){ f2.__w = 1; f2.addEventListener('change', onFilePicked); } }); const fm = !(mode() === 'onedrive' && isSecure); const sf = document.getElementById('syncfile'), sb = document.getElementById('syncbtn'); if(sf && sb){ sf.style.display = fm && S.snap ? 'inline-block' : 'none'; sb.style.display = (fm && S.snap) ? 'none' : ''; } }
+function wireFile2(){ ['file2','file3'].forEach(id => { const f2 = document.getElementById(id); if(f2 && !f2.__w){ f2.__w = 1; f2.addEventListener('change', onFilePicked); } }); const fm = !(mode() === 'onedrive' && isSecure); const sb = document.getElementById('syncbtn'); if(sb){ sb.style.display = fm ? 'none' : ''; } }
 function failMsg(err){
   const m = err && err.message;
   if(m === 'cancelled') return;
@@ -408,7 +420,7 @@ async function syncNow(auto){
     setBusy(true);
     try{
       const hint = await readHint();
-      if(auto && hint && S.snap && hint.updatedAt === S.snap.updatedAt && (hint.kid || '') === (S.kid || '')){ S.fetchedAt = Date.now(); S.offline = false; updateFresh(); setBusy(false); return; }
+      if(auto && hint && S.snap && hint.updatedAt === S.snap.updatedAt && (hint.kid || '') === (S.kid || '')){ S.fetchedAt = Date.now(); S.checkedAt = S.fetchedAt; S.offline = false; updateFresh(); setBusy(false); return; }
       await ingestText(await graphFetchText()); if(!auto) toast('✅ Updated'); afterData(); }
     catch(err){
       if(err instanceof TypeError || (err && err.message && /^http5/.test(err.message))){ S.offline = true; updateFresh(); if(!auto) toast('Offline — showing last copy'); }
@@ -470,19 +482,11 @@ function trendBuckets(kind){
   }
   return out;
 }
-function trendCard(){
-  const k = S.trend, b = trendBuckets(k), last = b[b.length - 1], prev = b[b.length - 2];
-  const chg = prev && prev.t > 0 ? ((last.t - prev.t) / prev.t * 100) : null;
-  return `<div class="card"><h3>📊 Trends</h3><div class="seg"><button class="chip ${k === 'w' ? 'on' : ''}" data-act="trend" data-k="w">Weeks</button><button class="chip ${k === 'm' ? 'on' : ''}" data-act="trend" data-k="m">Months</button></div>`
-    + barChart(b.map(x => x.t), b.map(x => x.lbl), b.length - 1, v => money(v))
-    + `<div class="muted small" style="margin-top:6px">${esc(last.full)}: <b>${money(last.t)}</b> · ${int(last.n)} sales` + (chg == null ? '' : ` · <span style="color:${chg >= 0 ? '#7de3b8' : '#ff8a8e'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(0)}% vs ${esc(prev.full)}</span>`) + `</div></div>`;
-}
-
 /* ---------- views ---------- */
 function vDash(){
   const p = S.period, r = periodRange(p), a = sumRange(r), avg = a.n ? a.total / a.n : 0;
   const first = firstDay(), canL = ymd(addDays(r[0], -1)) >= first, canR = p.off < 0;
-  let h = `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
+  let h = cmpCard() + todayChips() + `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
   h += `<div class="step"><button data-act="pstep" data-d="-1" ${canL ? '' : 'disabled'} aria-label="Earlier">⬅️</button><div class="lbl">${esc(rangeLabel(r))}</div><button data-act="pstep" data-d="1" ${canR ? '' : 'disabled'} aria-label="Later">➡️</button></div>`;
   h += `<div class="card"><div class="muted small">Total sales</div><div class="big" id="d-total">${money(a.total)}</div>
     <div class="muted">${int(a.n)} sale${a.n === 1 ? '' : 's'} · average ${money(avg)}</div></div>`;
@@ -504,7 +508,7 @@ function vDash(){
   const hv = new Array(24).fill(0); for(const x of S.snap.hours) if(x[0] >= 0 && x[0] < 24) hv[x[0]] = Number(x[2]) || 0;
   h += `<div class="card"><h3>🕐 Busiest hours <span class="muted small">(last 30 days)</span></h3>${barChart(hv, hv.map((_, i) => String(i)), hv.indexOf(Math.max.apply(null, hv)), v => money(v))}</div>`;
   h += `<div class="card"><h3>🏆 Top 10 items <span class="muted small">(last 30 days)</span></h3>` + (S.snap.top.slice(0, 10).map((t, i) => `<div class="row" style="cursor:default"><div class="l"><div class="t">${i + 1}. ${esc(t.name)}</div><div class="s">${int(t.qty)} sold</div></div><div class="r">${money(t.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
-  h += `<div class="card"><h3>👤 Cashiers <span class="muted small">(last 30 days)</span></h3>` + (S.snap.cashiers.map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(c.name)}</div><div class="s">${int(c.n)} sales</div></div><div class="r">${money(c.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
+  h += cashierCard();
   return h;
 }
 function saleDay(x){ return ymd(new Date(x.t)); }
@@ -517,13 +521,17 @@ function saleSearch(q){
   return S.snap.sales.filter(x => { const t = [x.rn, x.id, x.m, x.c, x.cu, x.tl].concat((x.it || []).map(i => i[0])).join(' '); return hit(words, norm(t), compact(t)) || (isFinite(amt) && /^[0-9R.,\s]+$/i.test(q.trim()) && Math.abs(x.total - amt) < 0.005); }).sort((a, b) => b.t - a.t);
 }
 function vSales(){
-  const days = S.snap.days.filter(d => d.n > 0 || d.voidedN > 0).sort((a, b) => a.d < b.d ? 1 : -1);
+  let days = S.snap.days.filter(d => d.n > 0 || d.voidedN > 0).sort((a, b) => a.d < b.d ? 1 : -1);
   if(!days.length) return '<div class="card muted">No sales in this copy yet.</div>';
   let h = S.snap.sales.length ? `<input type="search" id="saleq" placeholder="🔍 Find a sale: receipt no., item, cashier, amount" value="${esc(S.saleQ)}" autocomplete="off" style="margin-bottom:10px">` : '';
   if(S.saleQ.trim() && S.snap.sales.length){
     const res = saleSearch(S.saleQ);
     return h + `<div class="muted small" style="margin:0 2px 8px">${int(res.length)} sale${res.length === 1 ? '' : 's'} found (last 14 days)</div><div class="card" style="padding:4px 14px">` + (res.slice(0, 80).map((x, i) => `<div class="s muted small" style="padding-top:6px">${esc(dlong(saleDay(x)))}</div>` + saleRow(x, i)).join('') || '<div class="muted" style="padding:14px 0">Nothing found.</div>') + `</div>`;
   }
+  const first0 = days[days.length - 1].d, rr = rangeOf(S.sr, first0);
+  days = days.filter(d => d.d >= rr[0] && d.d <= rr[1]);
+  h += `<div class="card" style="padding:10px 14px">${rangePicker('sr', S.sr, first0)}<div class="muted small">${esc(rngLabel(rr))} · ${int(days.length)} day${days.length === 1 ? '' : 's'} · ${int(days.reduce((a, d) => a + (Number(d.n) || 0), 0))} sales · <b>${money(days.reduce((a, d) => a + (Number(d.total) || 0), 0))}</b><br>This list covers the last 400 days the shop sends (from ${esc(dnice(parseYmd(first0)))} ${parseYmd(first0).getFullYear()}).</div></div>`;
+  if(!days.length) return h + '<div class="card muted">No sales in this range.</div>';
   const shown = days.slice(0, S.salesShown), mt = {};
   for(const d of days){ const k = d.d.slice(0, 7); mt[k] = (mt[k] || 0) + (Number(d.total) || 0); }
   let cur = '';
@@ -625,17 +633,259 @@ function vOnboard(){
   <button class="btn" data-act="install">📲 How to install on my phone</button></div>
   <div class="muted small" style="text-align:center">Your data stays on your phone. Nothing is sent anywhere except, if you turn it on, to read your own file from your own OneDrive.</div>`;
 }
-const TABS = [['dash','📊','Dashboard'],['sales','🧾','Sales'],['stock','📦','Stock'],['quotes','📋','Quotes'],['status','🩺','Status']];
+/* ---------- 6.12.14: ranges, watch views (voids/refunds, cash-up variance, shop health), today vs last week ---------- */
+const NOT_YET = '<div class="muted" style="padding:6px 0">Not in this data yet. It appears after the shop PC (POS 6.12.387 or newer) publishes again.</div>';
+function agoTxt(ms, now){
+  const d = Math.max(0, (now || Date.now()) - ms), m = Math.floor(d / 60000);
+  if(m < 1) return 'just now'; if(m < 60) return m + ' min ago';
+  const h = Math.floor(m / 60); if(h < 24) return h + ' h' + (m % 60 >= 10 && h < 6 ? ' ' + (m % 60) + ' min' : '') + ' ago';
+  const dd = Math.floor(h / 24); return dd + ' day' + (dd === 1 ? '' : 's') + ' ago';
+}
+function durTxt(ms){ const m = Math.floor(ms / 60000); if(m < 60) return m + ' min'; const h = Math.floor(m / 60); if(h < 48) return h + ' h'; return Math.floor(h / 24) + ' days'; }
+function tsOf(v){ if(typeof v === 'number') return v; const n = Date.parse(v); return isFinite(n) ? n : 0; }
+function sMin(){ let m = Infinity; for(const x of S.snap.sales) if(x.t < m) m = x.t; return m; }
+function sinceMid(d){ const x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x.getTime(); }
+function has(k){ return !!(S.snap && S.snap._has && S.snap._has[k]); }
+
+/* 1) today vs last week (takes "now") */
+function cmpToday(now){
+  const sn = S.snap, nd = new Date(now), lw = new Date(now), yd = new Date(now);
+  lw.setDate(lw.getDate() - 7); yd.setDate(yd.getDate() - 1);
+  const dm = dayMap(), tk = ymd(nd), lwk = ymd(lw), ydk = ymd(yd);
+  const lwStart = sinceMid(lw), ydStart = sinceMid(yd);
+  const covered = sn.sales.length > 0 && (!sn.salesTruncated || sMin() <= lwStart);
+  const sum = (a, b) => { let n = 0, t = 0, vn = 0, rf = 0; for(const x of sn.sales){ if(x.t < a || x.t > b) continue; if(x.x === 1){ vn++; continue; } if(x.x === 2) rf++; n++; t += Number(x.total) || 0; } return { n, t, vn, rf }; };
+  let today, last, yest;
+  if(covered){ today = sum(sinceMid(nd), now); last = sum(lwStart, lw.getTime()); yest = sum(ydStart, yd.getTime()); }
+  else{ const g = k => { const d = dm[k]; return { n: d ? Number(d.n) || 0 : 0, t: d ? Number(d.total) || 0 : 0, vn: d ? Number(d.voidedN) || 0 : 0, rf: d ? Number(d.refunds) || 0 : 0 }; }; today = g(tk); last = g(lwk); yest = g(ydk); }
+  return { today, last, yest, same: covered, wd: WD[nd.getDay()] };
+}
+function pctTxt(a, b, who){
+  if(!(b > 0)) return `<span class="muted">no sales ${who}</span>`;
+  const p = (a - b) / b * 100, up = p >= 0.05, dn = p <= -0.05, c = up ? 'var(--ok)' : dn ? 'var(--red)' : 'var(--muted)';
+  return `<b style="color:${c}">${up ? '▲' : dn ? '▼' : '▬'} ${Math.abs(p).toFixed(1)}%</b> <span class="muted">${who}: ${money(b)}</span>`;
+}
+/* 2) voids & refunds */
+function vrList(){ return S.snap.sales.filter(x => x.x === 1 || x.x === 2).sort((a, b) => b.t - a.t); }
+function vrToday(){
+  const tk = ymd(new Date()); let v = 0, r = 0;
+  if(!S.snap.sales.length){ const d = dayMap()[tk]; const n = d ? Number(d.voidedN) || 0 : 0; return { v: n, r: 0, n, est: true }; }
+  for(const x of S.snap.sales){ if(saleDay(x) !== tk) continue; if(x.x === 1) v++; else if(x.x === 2) r++; }
+  return { v, r, n: v + r, est: false };
+}
+function vrLimit(){ const v = parseInt(lsGet('mob_vrlimit', '3'), 10); return isFinite(v) && v >= 0 ? v : 3; }
+function cuLimit(){ const v = parseFloat(lsGet('mob_culimit', '50')); return isFinite(v) && v > 0 ? v : 50; }
+function vrView(){
+  const f = S.vrF || 'all', w = S.vrW || 'any', lim = vrLimit(), t = vrToday();
+  let h = `<div class="muted small" style="margin:0 2px 8px">Alert when today's voids + refunds go above <b>${lim ? lim : 'never (off)'}</b> (Settings → Alerts). Today: <b>${t.n}</b>.</div>`;
+  h += `<div class="chips">` + [['all', 'All'], ['v', 'Voids'], ['r', 'Refunds']].map(c => `<button class="chip ${f === c[0] ? 'on' : ''}" data-act="vrf" data-k="${c[0]}">${c[1]}</button>`).join('') + `</div><div class="chips">` + [['any', 'Any date'], ['today', 'Today'], ['w7', '7 days']].map(c => `<button class="chip ${w === c[0] ? 'on' : ''}" data-act="vrw" data-k="${c[0]}">${c[1]}</button>`).join('') + `</div>`;
+  if(!S.snap.sales.length){
+    const ds = S.snap.days.filter(d => d.voidedN > 0 || d.refunds > 0).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 30);
+    return h + `<div class="card"><h3>🚫 Voids & refunds</h3>${NOT_YET}${ds.length ? '<div class="muted small">Totals per day from this older data:</div>' + ds.map(d => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(dlong(d.d))}</div><div class="s">${int(d.voidedN)} voided · refunds ${money(d.refunds)}</div></div><div class="r">${money(d.voided)}</div></div>`).join('') : ''}</div>`;
+  }
+  const tk = ymd(new Date()), lim7 = Date.now() - 7 * DAY;
+  const l = vrList().filter(x => (f === 'all' || (f === 'v' ? x.x === 1 : x.x === 2)) && (w === 'any' || (w === 'today' ? saleDay(x) === tk : x.t >= lim7)));
+  const tot = l.reduce((a, x) => a + (Number(x.total) || 0), 0);
+  h += `<div class="muted small" style="margin:0 2px 8px">${int(l.length)} found · ${money(tot)} · from the last 14 days</div><div class="card" style="padding:4px 14px">`;
+  h += l.slice(0, 150).map(x => `<div class="row" data-act="sale" data-id="${esc(String(x.id))}"><div class="l"><div class="t">${x.x === 1 ? '<span class="pill r">void</span>' : '<span class="pill o">refund</span>'} ${esc(x.rn || ('#' + x.id))}</div><div class="s">${esc(dnice(new Date(x.t)))} ${hhmm(x.t)}${x.tl ? ' · ' + esc(x.tl) : ''}${x.c ? ' · ' + esc(x.c) : ''}</div></div><div class="r">${money(x.total)}</div></div>`).join('') || '<div class="muted" style="padding:14px 0">None. Good.</div>';
+  return h + `</div>`;
+}
+/* 3) cash-up variance */
+function varWord(v){ return Math.abs(v) < 0.005 ? 'Balanced' : v > 0 ? 'Over ' + money(v) : 'Short ' + money(-v); }
+function varCol(v){ const a = Math.abs(v); return a < 0.005 ? 'var(--ok)' : a <= cuLimit() ? 'var(--amber)' : 'var(--red)'; }
+function cuChart(list){
+  const W = 340, H = 110, pad = 14, n = list.length, max = Math.max.apply(null, list.map(c => Math.abs(c.variance)).concat([1])), mid = H / 2, bw = (W - pad * 2) / n;
+  let s = `<svg viewBox="0 0 ${W} ${H + 14}" width="100%" role="img" aria-label="Cash-up over and short chart"><line x1="${pad}" x2="${W - pad}" y1="${mid}" y2="${mid}" stroke="#2A3038"/><text x="${pad}" y="9">Over ${esc(money(max))}</text><text x="${pad}" y="${H - 2}">Short ${esc(money(max))}</text>`;
+  list.forEach((c, i) => {
+    const v = Number(c.variance) || 0, hh = Math.max(Math.abs(v) < 0.005 ? 2 : 3, Math.abs(v) / max * (mid - 14)), y = v >= 0 ? mid - hh : mid;
+    s += `<rect x="${(pad + i * bw + bw * .12).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * .76).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${Math.abs(v) < 0.005 ? '#3ddc97' : Math.abs(v) <= cuLimit() ? '#E9C93B' : '#E5484D'}"><title>${esc(varWord(v))}</title></rect>`;
+    if(n <= 14 || i % 2 === 0) s += `<text x="${(pad + i * bw + bw / 2).toFixed(1)}" y="${H + 11}" text-anchor="middle">${esc(String(new Date(tsOf(c.at)).getDate()))}</text>`;
+  });
+  return s + '</svg>';
+}
+function cuView(){
+  if(!has('cashups')) return `<div class="card"><h3>🧮 Cash-up over / short</h3>${NOT_YET}</div>`;
+  const all = S.snap.cashups.filter(c => c && isFinite(Number(c.variance))).sort((a, b) => tsOf(b.at) - tsOf(a.at)), lim = cuLimit();
+  if(!all.length) return `<div class="card"><h3>🧮 Cash-up over / short</h3><div class="muted">No cash-ups reported yet.</div></div>`;
+  const asc = all.slice().reverse(), n = all.length;
+  const avg = all.reduce((a, c) => a + c.variance, 0) / n, avgAbs = all.reduce((a, c) => a + Math.abs(c.variance), 0) / n, worst = all.reduce((a, c) => Math.abs(c.variance) > Math.abs(a.variance) ? c : a, all[0]);
+  let h = `<div class="card"><h3>🧮 Cash-up over / short <span class="muted small">(last ${n})</span></h3>${cuChart(asc)}
+    <div class="muted small">Green = balanced · amber = up to ${money(lim)} · red = more. Alert limit ${money(lim)} (Settings → Alerts).</div>
+    <div class="grid" style="margin-top:10px"><div class="tile"><div class="k">Average</div><div class="v">${esc(varWord(avg))}</div></div><div class="tile"><div class="k">Average size</div><div class="v">${money(avgAbs)}</div></div>
+    <div class="tile" style="grid-column:1/3"><div class="k">Worst</div><div class="v" style="color:${varCol(worst.variance)}">${esc(varWord(worst.variance))} <span class="muted small">· ${esc(whenTxt(tsOf(worst.at)))}</span></div></div></div></div>`;
+  h += `<div class="card" style="padding:4px 14px">` + all.map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(whenTxt(tsOf(c.at)))} · ${esc(c.by)}</div><div class="s">Counted ${money(c.counted)} · expected ${money(c.expected)}</div></div><div class="r" style="color:${varCol(c.variance)}">${esc(varWord(c.variance))}</div></div>`).join('') + `</div>`;
+  return h;
+}
+/* 4) shop health */
+const LVC = { g: 'var(--ok)', o: 'var(--amber)', r: 'var(--red)' };
+function healthCalc(now){
+  now = now || Date.now();
+  const st = S.snap.status, tills = (st.tills || []).map(t => { const a = t.seenAt ? now - t.seenAt : Infinity; return { name: t.name, seenAt: t.seenAt, age: a, lv: a <= 600000 ? 'g' : a <= 3600000 ? 'o' : 'r' }; });
+  const lbo = st.lastBackup ? tsOf(st.lastBackup.at) : 0, lb = lbo || (st.backups[0] ? tsOf(st.backups[0].at) : 0);
+  const bAge = lb ? now - lb : Infinity, bl = bAge >= 20 * 3600000 ? 'r' : bAge >= 14 * 3600000 ? 'o' : 'g';
+  const reds = [], ambers = [], main = tills.find(t => t.name === S.snap.shop.till) || tills[0];
+  tills.forEach(t => { const w = (t === main ? 'Main till' : 'Till "' + t.name + '"'); if(t.lv === 'r') reds.push(w + (t.seenAt ? ' not seen for ' + durTxt(t.age) : ' never seen')); else if(t.lv === 'o') ambers.push(w + ' quiet for ' + durTxt(t.age)); });
+  if(tills.length || st.backups.length || lb){
+    if(!lb) reds.push('No backup reported'); else if(bl === 'r') reds.push('No backup for ' + durTxt(bAge)); else if(bl === 'o') ambers.push('Last backup ' + durTxt(bAge) + ' ago');
+    const lastB = st.backups[0]; if(lastB && !lastB.ok) reds.push('Latest backup failed');
+  }
+  const lv = reds.length ? 'r' : ambers.length ? 'o' : 'g', any = tills.length || lb;
+  return { tills, lb, bAge, bl, lv, reds, ambers, any, text: lv === 'g' ? (any ? 'All good' : 'No shop health information in this data yet') : reds.concat(ambers).join(' · ') };
+}
+function sizeChart(bs){
+  const W = 340, H = 70, pad = 14, n = bs.length, max = Math.max.apply(null, bs.map(b => Number(b.sizeMB) || 0).concat([1])), bw = (W - pad * 2) / n;
+  let s = `<svg viewBox="0 0 ${W} ${H + 4}" width="100%" role="img" aria-label="Backup size chart"><text x="${pad}" y="9">${esc(max.toFixed(1))} MB</text>`;
+  bs.forEach((b, i) => { const hh = Math.max(2, (Number(b.sizeMB) || 0) / max * (H - 16)); s += `<rect x="${(pad + i * bw + bw * .12).toFixed(1)}" y="${(H - hh).toFixed(1)}" width="${(bw * .76).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${b.ok ? '#2BAF7E' : '#E5484D'}"><title>${esc(whenTxt(tsOf(b.at)))} ${Number(b.sizeMB || 0).toFixed(1)} MB</title></rect>`; });
+  return s + '</svg>';
+}
+function healthView(){
+  const H = healthCalc(), col = LVC[H.lv], st = S.snap.status;
+  let h = `<div class="card" style="border-color:${col}"><div id="hl-verdict" style="font-size:19px;font-weight:800;color:${col};overflow-wrap:anywhere">${H.lv === 'g' ? '✅' : H.lv === 'o' ? '⚠️' : '🛑'} ${esc(H.text)}</div>
+    <div class="muted small" style="margin-top:6px">The shop PC being switched off at closing time is normal. The tills and the backup then look old until it is switched on again.</div></div>`;
+  h += `<div class="card"><h3>🖥️ Tills</h3>` + (H.tills.map(t => `<div class="row" style="cursor:default"><div class="l"><div class="t"><span class="dot" style="background:${{ g: '#3ddc97', o: 'var(--amber)', r: 'var(--red)' }[t.lv]}"></span>${esc(t.name)}</div><div class="s">${t.seenAt ? 'Seen ' + agoTxt(t.seenAt) : 'Never seen'}</div></div><div class="r"><span class="pill ${t.lv}">${t.lv === 'g' ? 'OK' : t.lv === 'o' ? 'Quiet' : 'Not seen'}</span></div></div>`).join('') || '<div class="muted">No tills reported in this data.</div>') + `<div class="muted small" style="margin-top:6px">Amber after 10 min, red after 1 hour.</div></div>`;
+  const bs = st.backups.slice(0, 12), asc = bs.slice().reverse();
+  h += `<div class="card"><h3>💾 Backups</h3><div class="kv"><span>Last backup</span><b style="color:${LVC[H.bl]}">${H.lb ? agoTxt(H.lb) : 'none reported'}</b></div>`;
+  if(bs.length){
+    const sz = bs.map(b => Number(b.sizeMB) || 0), avg = sz.reduce((a, b) => a + b, 0) / sz.length;
+    h += sizeChart(asc) + `<div class="muted small">Size of the last ${bs.length} backups (oldest to newest). Latest ${sz[0].toFixed(1)} MB, average ${avg.toFixed(1)} MB. Different backup types have different sizes.</div>`;
+    h += bs.map(b => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(whenTxt(tsOf(b.at)))} · ${esc(b.type)}</div><div class="s">${Number(b.sizeMB || 0).toFixed(1)} MB</div></div><div class="r"><span class="pill ${b.ok ? 'g' : 'r'}">${b.ok ? 'OK' : 'Failed'}</span></div></div>`).join('');
+  }else h += `<div class="muted">No backups reported.</div>`;
+  return h + `</div>`;
+}
+function watchAlerts(){
+  if(!S.snap || !alertsOn()) return;
+  const lim = vrLimit(), t = vrToday(), tk = ymd(new Date());
+  if(lim && t.n > lim) addAlert('vrlim-' + tk + '-' + lim, '🚫', 'Voids + refunds today: ' + t.n + ' (your limit is ' + lim + ')');
+  if(has('cashups')){ const cl = cuLimit(), l7 = Date.now() - 7 * DAY; S.snap.cashups.forEach(c => { if(c && Math.abs(Number(c.variance)) > cl && tsOf(c.at) >= l7) addAlert('cu-' + c.at + '-' + cl, '🧮', 'Cash-up ' + varWord(c.variance) + ' (' + whenTxt(tsOf(c.at)) + (c.by ? ', ' + c.by : '') + ')'); }); }
+  const H = healthCalc(); if(H.lv === 'r' && H.any) addAlert('hl-' + H.reds.join('|').replace(/\d+/g, '#') + '-' + tk, '🛑', 'Shop health: ' + H.reds.join(' · '));
+}
+function watchView(){
+  const w = S.watch || 'vr', t = vrToday(), H = healthCalc();
+  const h = `<div class="seg"><button class="chip ${w === 'vr' ? 'on' : ''}" data-act="wsub" data-k="vr">🚫 Voids${t.n ? ' (' + t.n + ')' : ''}</button><button class="chip ${w === 'cu' ? 'on' : ''}" data-act="wsub" data-k="cu">🧮 Cash-ups</button><button class="chip ${w === 'hl' ? 'on' : ''}" data-act="wsub" data-k="hl">🩺 Health${H.lv === 'g' ? '' : H.lv === 'o' ? ' ⚠️' : ' 🛑'}</button></div>`;
+  return h + (w === 'cu' ? cuView() : w === 'hl' ? healthView() : vrView());
+}
+function todayChips(){
+  const t = vrToday(), lim = vrLimit(), H = healthCalc(), over = lim && t.n > lim;
+  const cu = has('cashups') && S.snap.cashups.length ? S.snap.cashups.slice().sort((a, b) => tsOf(b.at) - tsOf(a.at))[0] : null;
+  const row = (id, k, ic, lab, val, col) => `<button class="hchip" id="${id}" data-act="goW" data-k="${k}"><span class="hl">${ic} ${lab}</span><b style="color:${col}">${val}</b></button>`;
+  return row('t-vr', 'vr', '🚫', 'Voids &amp; refunds today', t.n + (over ? ' ⚠️' : ''), over ? 'var(--red)' : 'inherit')
+    + row('t-cu', 'cu', '🧮', 'Last cash-up', cu ? esc(varWord(cu.variance)) : (has('cashups') ? 'None yet' : 'Not in data yet'), cu ? varCol(cu.variance) : 'var(--muted)')
+    + row('t-hl', 'hl', '🩺', 'Shop health', esc(H.text), LVC[H.lv]);
+}
+/* ranges (cashiers + sales list) */
+const RCHIPS = [['today', 'Today'], ['yday', 'Yesterday'], ['d7', '7 days'], ['d30', '30 days'], ['month', 'This month'], ['lmonth', 'Last month'], ['year', 'This year'], ['all', 'All time']];
+function rangeOf(st, firstK){
+  const n = new Date(), t = ymd(n); let a = t, b = t;
+  switch(st.chip){
+    case 'yday': a = b = ymd(addDays(n, -1)); break; case 'd7': a = ymd(addDays(n, -6)); break; case 'd30': a = ymd(addDays(n, -29)); break;
+    case 'month': a = t.slice(0, 8) + '01'; break;
+    case 'lmonth': { const f = new Date(n.getFullYear(), n.getMonth() - 1, 1, 12), l = new Date(n.getFullYear(), n.getMonth(), 0, 12); a = ymd(f); b = ymd(l); break; }
+    case 'year': a = n.getFullYear() + '-01-01'; break; case 'all': a = firstK || '2000-01-01'; break;
+    case 'custom': a = st.from || t; b = st.to || t; break;
+  }
+  if(a > b){ const x = a; a = b; b = x; }
+  return [a, b];
+}
+function rangePicker(w, st, firstK){
+  const r = rangeOf(st, firstK);
+  return `<div class="chips">` + RCHIPS.map(c => `<button class="chip ${st.chip === c[0] ? 'on' : ''}" data-act="rchip" data-w="${w}" data-k="${c[0]}">${c[1]}</button>`).join('') + `</div>
+  <div class="grid" style="margin-bottom:6px"><div style="min-width:0"><label class="lab" style="margin-top:0">From</label><input type="date" class="rdate" data-rw="${w}" data-re="from" value="${r[0]}"></div><div style="min-width:0"><label class="lab" style="margin-top:0">To</label><input type="date" class="rdate" data-rw="${w}" data-re="to" value="${r[1]}"></div></div>`;
+}
+function rngLabel(r){ const a = parseYmd(r[0]), b = parseYmd(r[1]); return r[0] === r[1] ? dlong(r[0]) : dnice(a) + ' ' + a.getFullYear() + ' – ' + dnice(b) + ' ' + b.getFullYear(); }
+function cashierCard(){
+  const sn = S.snap, cd = sn.cashierDays;
+  if(!cd || !Array.isArray(cd.days) || !Array.isArray(cd.names)){
+    return `<div class="card"><h3>👤 Cashiers <span class="muted small">(last 30 days)</span></h3><div class="muted small" id="cr-note" style="margin-bottom:6px">Only the last 30 days in this data (the date picker needs POS 6.12.394 or newer).</div>` + (sn.cashiers.map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(c.name || '(no name)')}</div><div class="s">${int(c.n)} sales</div></div><div class="r">${money(c.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
+  }
+  const st = S.cr, first = cd.days.length ? cd.days[0][0] : ymd(new Date()), r = rangeOf(st, first), by = new Map();
+  for(const dd of cd.days){ if(dd[0] < r[0] || dd[0] > r[1]) continue; for(const e of dd[1]){ const nm = cd.names[e[0]] || ''; const a = by.get(nm) || [0, 0]; a[0] += Number(e[1]) || 0; a[1] += Number(e[2]) || 0; by.set(nm, a); } }
+  const rows = [...by.entries()].sort((a, b) => b[1][1] - a[1][1]), gn = rows.reduce((a, x) => a + x[1][0], 0), gt = rows.reduce((a, x) => a + x[1][1], 0);
+  let h = `<div class="card" id="cr-card"><h3>👤 Cashiers</h3>${rangePicker('cr', st, first)}<div class="muted small" style="margin-bottom:8px">${esc(rngLabel(r))}${cd.truncated || sn.cashierDaysTruncated ? ' · data only goes back to ' + esc(dlong(first)) : ''}</div>`;
+  h += rows.map(x => { const sh = gt > 0 ? x[1][1] / gt * 100 : 0; return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:4px 10px"><div class="l"><div class="t">${esc(x[0] || '(no name)')}</div><div class="s">${int(x[1][0])} sale${x[1][0] === 1 ? '' : 's'} · average ${money(x[1][0] ? x[1][1] / x[1][0] : 0)} · ${sh.toFixed(0)}%</div></div><div class="r">${money(x[1][1])}</div><div style="flex-basis:100%;height:6px;border-radius:3px;background:var(--panel2)"><div style="height:6px;border-radius:3px;background:var(--brand);width:${Math.max(sh, gt > 0 ? 1 : 0).toFixed(1)}%"></div></div></div>`; }).join('') || '<div class="muted" style="padding:8px 0">No sales in this range.</div>';
+  if(rows.length) h += `<div class="kv" id="cr-total" style="margin-top:6px"><span><b>Total</b> · ${int(gn)} sales · avg ${money(gn ? gt / gn : 0)}</span><b>${money(gt)}</b></div>`;
+  return h + `</div>`;
+}
+/* ---------- comparison engine (6.12.14): both periods side by side + difference lines ---------- */
+const FLAT = 2;
+function sumDays(a, b){
+  const m = dayMap(), o = { n: 0, t: 0, vn: 0, rf: 0 };
+  for(let d = parseYmd(a), e = parseYmd(b); d <= e; d = addDays(d, 1)){ const x = m[ymd(d)]; if(x){ o.n += Number(x.n) || 0; o.t += Number(x.total) || 0; o.vn += Number(x.voidedN) || 0; o.rf += Number(x.refunds) || 0; } }
+  return o;
+}
+function dRow(lab, a, b, fmt, inv, why){
+  if(b == null || a == null) return `<div class="dr"><span>${lab}</span><b class="muted">no data for last period</b></div>`;
+  const d = a - b; let ic, col, word, pct = '';
+  if(b === 0 && a === 0){ ic = '▬'; col = 'var(--orange)'; word = 'same (none)'; }
+  else{
+    const p = b === 0 ? null : d / b * 100, flat = p != null && Math.abs(p) <= FLAT, up = d > 0;
+    pct = p == null ? ' (no % possible)' : ' (' + (p >= 0 ? '+' : '-') + Math.abs(p).toFixed(1) + '%)';
+    if(p == null){ ic = up ? '▲' : '▼'; col = 'var(--orange)'; word = (up ? 'up' : 'down') + ', none last period'; }
+    else if(flat){ ic = '▬'; col = 'var(--orange)'; word = 'about the same'; }
+    else{ ic = up ? '▲' : '▼'; word = up ? 'up' : 'down'; col = (up !== !!inv) ? 'var(--ok)' : 'var(--red)'; }
+  }
+  if(why){ col = 'var(--orange)'; word += ', ' + why; }
+  return `<div class="dr"><span>${lab}</span><b style="color:${col}">${ic} ${d > 0 ? '+' : d < 0 ? '-' : ''}${fmt(Math.abs(d))}${pct} · ${word}</b></div>`;
+}
+const cm = v => money(v), cn = v => int(v);
+function periodTile(p){
+  return `<div class="tile"><div class="k">${esc(p.label)}</div><div class="v">${p.none ? '<span class="muted">no data</span>' : money(p.t)}</div><div class="muted small">${esc(p.dates)}${p.none ? '' : ' · ' + int(p.n) + ' sale' + (p.n === 1 ? '' : 's')}</div></div>`;
+}
+// A, B: {label,dates,t,n,vn?,rf?,rfc? (count),none?}; why = reason the periods are not like-for-like (turns the colours orange)
+function cmpBlock(title, A, B, why, opt){
+  opt = opt || {};
+  let h = (title ? `<div class="muted small" style="margin:10px 0 4px"><b>${esc(title)}</b></div>` : '') + `<div class="grid">${periodTile(A)}${periodTile(B)}</div>`;
+  const bn = B.none ? null : 1, w = why || '';
+  h += `<div class="cmpd">` + dRow('Total sales', A.t, bn && B.t, cm, false, w) + dRow('Number of sales', A.n, bn && B.n, cn, false, w) + dRow('Average sale', A.n ? A.t / A.n : 0, bn && (B.n ? B.t / B.n : 0), cm, false, w);
+  if(A.vn != null && !opt.short) h += dRow('Voids', A.vn, bn && B.vn, cn, true, w);
+  if(!opt.short && A.rf != null) h += dRow(A.rfc ? 'Refunds' : 'Refunds (amount)', A.rf, bn && B.rf, A.rfc ? cn : cm, true, w);
+  return h + `</div>`;
+}
+const LEGEND = `<div class="muted small" style="margin-top:8px;font-size:11px;line-height:1.4">▲ green = up · ▼ red = down · ▬ orange = about the same (within ${FLAT}%) or not like-for-like. For voids and refunds it is the other way round: up is red, down is green.</div>`;
+function cmpCard(){
+  const now = Date.now(), c = cmpToday(now), nowT = hhmm(now), nd = new Date(now), lw = addDays(nd, -7), yd = addDays(nd, -1), fd = firstDay();
+  const mk = (label, d, v, to, miss) => ({ label, dates: dnice(d) + (to ? ' to ' + nowT : ' (whole day)'), t: v.t, n: v.n, vn: v.vn, rf: v.rf, rfc: c.same, none: miss });
+  const A = mk('Today', nd, c.today, c.same), why = c.same ? '' : 'not like-for-like';
+  const B1 = mk('Last ' + c.wd, lw, c.last, c.same, !c.same && ymd(lw) < fd), B2 = mk('Yesterday', yd, c.yest, c.same, !c.same && ymd(yd) < fd);
+  let h = `<div class="card" id="cmp-card"><h3>📅 Today vs last week</h3>` + cmpBlock('Today vs last ' + c.wd, A, B1, why) + cmpBlock('Today vs yesterday', A, B2, why, { short: 1 }) + LEGEND;
+  if(!c.same) h += `<div class="muted small" style="margin-top:6px" id="cmp-note">${S.snap.sales.length ? 'The individual sales do not reach back a full week' : 'This data has no individual sales'}, so today so far is compared with the WHOLE day, not the same time of day.</div>`;
+  return h + `</div>`;
+}
+function monthPeriods(){
+  const t = new Date(); t.setHours(12, 0, 0, 0); const dom = t.getDate();
+  const f0 = new Date(t.getFullYear(), t.getMonth(), 1, 12), pf = new Date(t.getFullYear(), t.getMonth() - 1, 1, 12), pl = new Date(t.getFullYear(), t.getMonth(), 0, 12);
+  const pe = new Date(pf.getFullYear(), pf.getMonth(), Math.min(dom, pl.getDate()), 12);
+  return [f0, t, pf, pe, dom > pl.getDate()];
+}
+function weekPeriods(){
+  const t = new Date(); t.setHours(12, 0, 0, 0); const w0 = weekStart(t), days = Math.round((t - w0) / DAY);
+  return [w0, t, addDays(w0, -7), addDays(w0, -7 + days), false];
+}
+function trendCmp(kind){
+  const [a0, a1, b0, b1, short] = kind === 'w' ? weekPeriods() : monthPeriods(), fd = firstDay();
+  const rng = (x, y) => ymd(x) === ymd(y) ? dnice(x) : dnice(x) + ' – ' + dnice(y);
+  const sa = sumDays(ymd(a0), ymd(a1)), sb = sumDays(ymd(b0), ymd(b1)), miss = ymd(b0) < fd;
+  const nm = kind === 'w' ? ['This week so far', 'Last week'] : ['This month so far', 'Last month'];
+  const A = { label: nm[0], dates: rng(a0, a1), t: sa.t, n: sa.n, vn: sa.vn, rf: sa.rf }, B = { label: nm[1] + ' (same days)', dates: rng(b0, b1), t: sb.t, n: sb.n, vn: sb.vn, rf: sb.rf, none: miss };
+  const why = short ? 'last month is shorter, whole month used' : '';
+  return cmpBlock('', A, B, why) + LEGEND + (miss ? '<div class="muted small" id="tr-note">The shop data does not go back far enough for the last period.</div>' : '');
+}
+function trendCard(){
+  const k = S.trend, b = trendBuckets(k);
+  return `<div class="card" id="trend-card"><h3>📊 Trends</h3><div class="seg"><button class="chip ${k === 'w' ? 'on' : ''}" data-act="trend" data-k="w">Weeks</button><button class="chip ${k === 'm' ? 'on' : ''}" data-act="trend" data-k="m">Months</button></div>`
+    + barChart(b.map(x => x.t), b.map(x => x.lbl), b.length - 1, v => money(v))
+    + `<div style="margin-top:8px">${trendCmp(k)}</div></div>`;
+}
+const TABS = [['dash','📊','Home'],['sales','🧾','Sales'],['watch','👁️','Watch'],['stock','📦','Stock'],['quotes','📋','Quotes'],['status','🩺','Status']];
 function render(keepScroll){
   const sc = $('scroll').scrollTop;
   $('tabs').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
   $('ttl').innerHTML = esc(S.snap ? '🧽 ' + (S.snap.shop.name || 'Spongie') : '📱 Spongie Mobile') + '';
   $('vpill').textContent = 'v' + MOB_APP_VERSION;
-  $('syncbtn').title = mode() === 'onedrive' && isSecure ? 'Refresh from OneDrive' : 'Pick the file again';
+  $('syncbtn').title = mode() === 'onedrive' && isSecure ? 'Refresh from OneDrive' : '';
   let h;
   if(S.locked) h = '';
   else if(!S.snap) h = vOnboard();
-  else h = ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
+  else h = ({ dash: vDash, sales: vSales, watch: watchView, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
   $('view').innerHTML = h; try{ wireFile2(); }catch(e){}
   $('scroll').scrollTop = keepScroll ? sc : 0;
   if(S.snap && !S.locked) updateFresh();
@@ -644,14 +894,13 @@ function render(keepScroll){
 function updateFresh(){
   const el = $('fresh');
   if(!S.snap){ el.textContent = mode() === 'onedrive' && isSecure ? 'Tap ⟳ to load from OneDrive' : 'No data yet'; el.className = ''; return; }
-  const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua;
-  const gap = Math.max(0, (S.fetchedAt || Date.now()) - ua), old = ua && gap > 600000, man = !(mode() === 'onedrive' && isSecure);
-  const agoTxt = gap >= 7200000 ? Math.round(gap / 3600000) + ' h old' : Math.round(gap / 60000) + ' min old';
-  let t = `Updated ${whenTxt(S.fetchedAt)} · Shop data ${ua ? whenTxt(ua) : '—'}` + (old ? ` (${agoTxt})` : '');
+  const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua, ck = S.checkedAt || S.fetchedAt || Date.now();
+  const gap = Math.max(0, (S.fetchedAt || Date.now()) - ua), old = ua && gap > 600000;
+  const oldTxt = gap >= 7200000 ? Math.round(gap / 3600000) + ' h old' : Math.round(gap / 60000) + ' min old';
+  let t = `Refreshed ${S.freshSec ? hhmmss(ck) : hhmm(ck)}` + (ymd(new Date(ck)) === ymd(new Date()) ? '' : ' (' + dnice(new Date(ck)) + ')') + ` · Shop data ${ua ? whenTxt(ua) : '—'}` + (old ? ` (${oldTxt})` : '');
   if(S.offline) t += ' · offline, last copy';
-  if(!man) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
+  if(mode() === 'onedrive' && isSecure) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
   el.textContent = t;
-  if(man && old){ const h = document.createElement('span'); h.className = 'fh'; h.textContent = 'Tap Pick file again to refresh'; el.appendChild(h); }
   el.className = age > 7200000 ? 'bad' : (age > 900000 || old) ? 'warn' : '';
 }
 
@@ -813,6 +1062,7 @@ function timeAlerts(){
   const now = Date.now();
   (S.snap.status.tills || []).forEach(t => { if(t.seenAt && now - t.seenAt > 600000 && now - t.seenAt < 12 * 3600000) addAlert('till-' + t.name + '-' + t.seenAt, '🖥️', 'Till "' + t.name + '" has not been seen since ' + whenTxt(t.seenAt)); });
   const ua = Date.parse(S.snap.updatedAt) || 0; if(mode() === 'onedrive' && isSecure && ua && now - ua > 1800000) addAlert('stale-' + S.snap.updatedAt, '🕒', 'The shop has not published new data since ' + whenTxt(ua));
+  try{ watchAlerts(); }catch(e){}
   bell();
 }
 function inboxSheet(){
@@ -900,9 +1150,11 @@ async function settingsSheet(){
    <div class="card"><h3>⏱️ Auto refresh</h3><div class="seg">${[['10', '10 s'], ['30', '30 s'], ['60', '60 s'], ['0', 'Off']].map(o => `<button class="chip ${String(autoSec()) === o[0] ? 'on' : ''}" data-act="setauto" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
      <div class="muted small">OneDrive live only: checks the small hint file while the app is open and downloads the summary only when the shop has published something new. Open data file mode is always manual (⟳ = pick the file again).</div></div>
    <div class="card"><h3>🔔 Alerts</h3><div class="seg"><button class="chip ${alertsOn() ? 'on' : ''}" data-act="setalert" data-v="1">On</button><button class="chip ${alertsOn() ? '' : 'on'}" data-act="setalert" data-v="0">Off</button></div>
-     <div class="muted small">Low stock, voided / refunded sales, failed backups, a till not seen for 10 minutes, old data, shop messages. Checked on every refresh and every minute, only while the app is open.</div>
+     <div class="muted small">Too many voids / refunds in a day, a big cash-up over / short, red shop health, low stock, voided / refunded sales, failed backups, a till not seen for 10 minutes, old data, shop messages. Checked on every refresh and every minute, only while the app is open.</div>
      <div class="seg"><button class="chip ${notifyOn() ? 'on' : ''}" data-act="setnotify" data-v="1">📳 Phone notifications on</button><button class="chip ${notifyOn() ? '' : 'on'}" data-act="setnotify" data-v="0">Off</button></div>
      <label class="lab">Alert for a single sale of at least (0 = off)</label><input id="mobbig" type="text" inputmode="decimal" value="${esc(lsGet('mob_big', '0'))}">
+     <label class="lab">Alert when today's voids + refunds go above (0 = off)</label><input id="mobvr" type="text" inputmode="numeric" value="${esc(lsGet('mob_vrlimit', '3'))}">
+     <label class="lab">Alert when a cash-up is over or short by more than (R)</label><input id="mobcu" type="text" inputmode="decimal" value="${esc(lsGet('mob_culimit', '50'))}">
      <label class="lab">Your name on requests sent to the shop</label><input id="mobname" type="text" maxlength="24" value="${esc(lsGet('mob_name', ''))}" placeholder="e.g. SpongeBob"><button class="btn" data-act="savename">Save</button></div>
    <div class="card"><h3>🔒 App lock</h3><div class="muted small">A PIN asked when the app opens. It is stored only as a salted hash and keeps casual eyes out; it does not encrypt the copy of your data on this phone.</div>
      ${hasPin ? '<button class="btn" data-act="pinclear">Remove PIN</button>' : '<input id="pinnew" type="password" inputmode="numeric" maxlength="8" placeholder="Choose a 4–8 digit PIN"><button class="btn p" data-act="pinset">Set PIN</button>'}</div>
@@ -935,6 +1187,11 @@ document.addEventListener('click', async e => {
   if(a === 'sync') { closeSheet(); syncNow(false); }
   else if(a === 'settings') settingsSheet();
   else if(a === 'tab'){ S.tab = t.dataset.t; S.salesShown = 45; S.invShown = 60; render(); }
+  else if(a === 'goW'){ S.watch = t.dataset.k; S.tab = 'watch'; render(); }
+  else if(a === 'wsub'){ S.watch = t.dataset.k; render(); }
+  else if(a === 'vrf'){ S.vrF = t.dataset.k; render(true); }
+  else if(a === 'vrw'){ S.vrW = t.dataset.k; render(true); }
+  else if(a === 'rchip'){ (t.dataset.w === 'cr' ? S.cr : S.sr).chip = t.dataset.k; S.salesShown = 45; render(true); }
   else if(a === 'chip'){ const c = CHIPS[+t.dataset.i]; S.period = { kind: c[1], off: c[2] }; render(true); }
   else if(a === 'pstep'){ const d = +t.dataset.d, p = S.period; S.period = { kind: p.kind, off: p.off + d }; render(true); }
   else if(a === 'day') daySheet(t.dataset.d);
@@ -957,7 +1214,7 @@ document.addEventListener('click', async e => {
   else if(a === 'cntsend'){ const items = S.cnt.map(c => ({ barcode: c.b, counted: c.counted })); if(await deliverReq('count', { items }, 'Stock count: ' + items.length + ' item' + (items.length === 1 ? '' : 's'))){ S.cnt = []; await KV.set('cnt', S.cnt); } }
   else if(a === 'setalert'){ lsSet('mob_alerts', t.dataset.v); settingsSheet(); }
   else if(a === 'setnotify'){ if(t.dataset.v === '1'){ try{ const p = await Notification.requestPermission(); if(p !== 'granted'){ toast('Notifications were not allowed on this phone.'); lsSet('mob_notify', '0'); settingsSheet(); return; } }catch(e){ toast('This phone cannot show notifications here.'); return; } } lsSet('mob_notify', t.dataset.v); settingsSheet(); }
-  else if(a === 'savename'){ lsSet('mob_name', $('mobname').value.trim().slice(0, 24)); lsSet('mob_big', String(parseFloat($('mobbig').value.replace(',', '.')) || 0)); toast('Saved'); settingsSheet(); }
+  else if(a === 'savename'){ lsSet('mob_name', $('mobname').value.trim().slice(0, 24)); lsSet('mob_big', String(parseFloat($('mobbig').value.replace(',', '.')) || 0)); lsSet('mob_vrlimit', String(Math.max(0, parseInt($('mobvr').value, 10) || 0))); lsSet('mob_culimit', String(parseFloat($('mobcu').value.replace(',', '.')) > 0 ? parseFloat($('mobcu').value.replace(',', '.')) : 50)); try{ timeAlerts(); }catch(e){} toast('Saved'); settingsSheet(); }
   else if(a === 'closing') closingSheet(t.dataset.d);
   else if(a === 'trend'){ S.trend = t.dataset.k; render(true); }
   else if(a === 'quoseg'){ S.quoSeg = t.dataset.s; render(true); }
@@ -992,6 +1249,8 @@ document.addEventListener('click', async e => {
 });
 $('sheetbg').addEventListener('click', e => { if(e.target === $('sheetbg') && !$('codein')) closeSheet(); });
 let qt;
+document.addEventListener('change', e => { const t = e.target; if(!t || !t.classList || !t.classList.contains('rdate')) return; const st = t.dataset.rw === 'cr' ? S.cr : S.sr, ins = t.closest('.grid').querySelectorAll('.rdate'); st.chip = 'custom'; st.from = ins[0].value; st.to = ins[1].value; S.salesShown = 45; render(true); });
+$('fresh').addEventListener('click', () => { S.freshSec = !S.freshSec; updateFresh(); });
 document.addEventListener('input', e => {
   if(e.target.id === 'invq'){ S.invQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { S.invShown = 60; const pos = e.target.selectionStart; render(true); const i = $('invq'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(x){} }, 180); }
   else if(e.target.id === 'saleq'){ S.saleQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('saleq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
@@ -1040,7 +1299,7 @@ function setupPwa(){
 (async function(){
   try{ await handleRedirect(); }catch(e){}
   const sn = await KV.get('snap');
-  if(sn && sn.inner){ try{ S.snap = normInner(sn.inner); S.fetchedAt = sn.fetchedAt || 0; S.kid = sn.kid || ''; }catch(e){} }
+  if(sn && sn.inner){ try{ S.snap = normInner(sn.inner); S.fetchedAt = sn.fetchedAt || 0; S.checkedAt = S.fetchedAt; S.kid = sn.kid || ''; }catch(e){} }
   try{ S.lastFile = (await KV.get('lastfile')) || null; S.fh = (await KV.get('filehandle')) || null; }catch(e){}
   try{ const al = await KV.get('alerts'); if(Array.isArray(al)) S.alerts = al; const rq = await KV.get('reqs'); if(Array.isArray(rq)) S.reqs = rq; await cntLoad(); }catch(e){}
   render();
