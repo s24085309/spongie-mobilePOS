@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.19">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.19">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.19">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.20">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.20">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,6 +16,11 @@
 <style>
 :root{--ok:#3ddc97;--bg:#0F1115;--panel:#181C23;--panel2:#20252E;--line:#2A3038;--text:#EDEFF2;--muted:#9AA2B0;--brand:#2BAF7E;--red:#E5484D;--amber:#E9C93B;--blue:#4DA3FF;--orange:#FF9F43;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 6.12.20 no double-tap zoom */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,a,input,select,textarea,label,summary,[role=button],[data-act],.chip,.pill,.vpill,.ib,.btn,.row,.tile,.cmparr,.cmplink,nav,nav button,.seg,.hbtn{touch-action:manipulation}
+button,[role=button],.chip,.vpill,.ib,.btn,nav button,.cmparr button,.hbtn,.seg .chip{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{font-size:max(16px,1em)}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
 #app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto;position:relative}
@@ -112,8 +117,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.19';
+const MOB_APP_VERSION = '6.12.20';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.20', date:'2026-12-25', emoji:'🚫', desc:'No more accidental zoom when you tap the arrows quickly. 1) Every button, arrow, chip and tab now tells iPhone Safari not to treat quick taps as a double-tap zoom (touch-action: manipulation), and the page no longer allows pinch or double-tap zoom of the app screen. 2) A safety net counts a second quick tap on a button as a normal press, so every tap on a ‹ › arrow still moves the date or month by one. 3) Text boxes and date pickers stay at 16 px or bigger so Safari does not zoom in when you tap them. Nothing else changed.' },
   { version:'6.12.19', date:'2026-12-25', emoji:'🔎', desc:'Three new read-only features (they need the Main till on POS 6.12.395 or newer; until then the app says so plainly and everything else works as before). 1) PRODUCT LOOK-UP: a 🔎 button next to the Health button at the top of the app and a Product look-up button on the Stock tab. Type a name or barcode (same smart search as the Stock list: every word must match, case, spacing and accents ignored) or, where your phone supports it, scan with the camera (not available on iPhone Safari - the app says so and you type instead). The result card shows name, barcode, category, price, stock (out of stock / low flagged), sold in the last 7 days, sold in the last 30 days and when it last sold (date and how many days ago, or Not sold in the shop data). 2) TILL MESSAGES: the 🆘 messages from your cashiers appear at the top of the 🔔 Inbox as Till 1 - Cashier: text with the time, newest first (last 30 days, text only, pictures show as 📎 attachment); unread count on the bell; a local alert (and a notification if you switched them on) while the app is open. 3) WEATHER + SOLAR: a small chip at the top shows the temperature with a drawn weather icon (and the solar-panel icon in the POS colours when rain or storms are coming); tap it for the next 12 hours and the battery-charging reminder; once a day while the app is open you get an alert when it is orange or red. Nothing new is loaded from the internet: it all comes from the encrypted summary the shop already publishes.' },
   { version:'6.12.18', date:'2026-12-25', emoji:'🧹', desc:'Simpler Home: the Voids & refunds today and Last cash-up buttons are removed from the Home screen (the row is gone, no gap). Health pill, Compare button and Cashiers card stay. Your alerts for too many voids / refunds and for a cash-up that is over or short still work as before (limits in Settings > Alerts) and still appear in the Inbox; the voids and cash-up pages are still inside the Health pill. 5) CASHIERS DATES: a big Choose dates button at the top of the Cashiers card opens a full-screen Choose dates sheet (From and To date pickers with day steppers, chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time, Show cashiers); the heading shows the range and every number in the card (sales, total, average, shares, grand total) follows it. From after To is swapped with a message, future dates are set to today, and a range before the data starts says how far back it goes. The last range is remembered on this phone only. The small picker at the bottom of the card is replaced by this sheet.' },
   { version:'6.12.17', date:'2026-12-25', emoji:'🧭', desc:'Simpler bottom menu: the Watch tab is gone (5 tabs again, normal-size labels). 1) HOME CHIPS: the Voids & refunds today and Last cash-up buttons on Home now show the key info on the button itself (Voids 2 · Refunds 1 · R340, red when over your limit; Last cash-up: Short R20 in green / amber / red) and carry a red count dot when they need attention. 2) TAP A CHIP: it opens the full view (voids and refunds list with its filters, cash-up over / short chart, shop health card) as a full-screen sheet with Close and quick pills at the top to hop between Voids, Cash-ups and Health. 3) SHOP HEALTH BUTTON now lives in the header, next to the Refreshed line: a small pill with a green / amber / red dot and the word Health (44 px tap target); it replaces the Shop health chip on Home. Alerts are unchanged. 4) CASHIERS date picker now sits at the BOTTOM of the Cashiers card (below the list and total), with Today / Yesterday / 7 days / 30 days / This month / Last month / This year / All time chips and From / To dates; the card heading shows the chosen range (Cashiers · All time). Read-only, nothing new loaded, no change to the data format.' },
@@ -1579,6 +1585,25 @@ function setupPwa(){
   setupPwa();
   if(S.snap && mode() === 'onedrive' && isSecure) syncNow(true);
   window.__mobReady = true;
+})();
+</script>
+<script>
+/* 6.12.20 stop iOS double-tap zoom; every quick tap on a button still counts */
+(function(){
+  let last=0,lastEl=null;
+  const bad=e=>!e||!e.closest||e.closest('input,textarea,select,a,label');
+  document.addEventListener('touchend',function(e){
+    const t=e.target; if(bad(t)){last=0;return;}
+    const b=t.closest('button,[role=button],[data-act],.chip,.pill,.row,nav');
+    const now=Date.now();
+    if(b&&now-last<350&&e.cancelable&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))){
+      e.preventDefault();
+      if(!b.disabled)b.click();
+      last=0;return;
+    }
+    last=now;lastEl=b;
+  },{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(g=>document.addEventListener(g,e=>e.preventDefault(),{passive:false}));
 })();
 </script>
 </body>
