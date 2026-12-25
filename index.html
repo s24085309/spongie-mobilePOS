@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.16">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.16">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.16">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.17">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.17">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,7 +36,7 @@ header{padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 8px calc(14px + va
 #ptr div{padding:8px}
 #scroll{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:12px calc(14px + var(--sar)) 24px calc(14px + var(--sal))}
 nav{flex:none;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:var(--sab)}
-nav button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:11px;color:var(--muted);cursor:pointer;min-height:56px}
+nav button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:12px;color:var(--muted);cursor:pointer;min-height:56px}
 nav button b{display:block;font-size:21px;font-weight:400;line-height:1.2}
 nav button.on{color:var(--amber)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
@@ -70,6 +70,7 @@ input[type=text],input[type=search],input[type=password],input[type=tel],input:n
 #sheetbg.show{display:flex}
 #sheet{background:var(--panel);width:100%;max-width:640px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));border:1px solid var(--line)}
 #sheet h2{margin:0 0 10px;font-size:18px}
+#fresh{flex:1}.frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.frow #fresh{min-width:0;flex:1 1 150px}.hbtn{display:none;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;margin-left:auto}.hbtn i{width:10px;height:10px;border-radius:50%;display:inline-block}.cdot{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px;margin-left:6px;font-style:normal}
 #sheet.full{max-height:100%;height:100%;max-width:100%;border-radius:0;border:0}
 .cmphd{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-16px;background:var(--panel);padding:8px 0;z-index:2}.cmphd h2{margin:0}.cmphd .btn{width:auto;margin:0;padding:10px 16px;min-height:44px}
 .cmplink{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0}.cmplink .go{color:var(--amber);font-weight:700;font-size:14px;white-space:nowrap;padding:10px 0 10px 10px}
@@ -90,7 +91,6 @@ input[type=date]{width:100%;min-width:0;padding:12px 8px;border-radius:12px;bord
 @media(max-width:360px){.seg .chip{font-size:12px}}
 .tile .v{font-size:16px}
 nav button{min-width:0;overflow:hidden}
-@media(max-width:360px){nav button{font-size:10px;padding-left:0;padding-right:0}nav button b{font-size:19px}}
 .lab{font-size:13px;color:var(--muted);margin:10px 0 4px;display:block}
 .err{color:#ff8a8e;font-size:14px;min-height:18px;margin:6px 0}
 .steps li{margin:8px 0;line-height:1.45}
@@ -100,8 +100,8 @@ nav button{min-width:0;overflow:hidden}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.16</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
-    <div id="fresh"></div>
+    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.17</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="frow"><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
   <div id="scroll"><div id="view"></div></div>
@@ -114,8 +114,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.16';
+const MOB_APP_VERSION = '6.12.17';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.17', date:'2026-12-25', emoji:'🧭', desc:'Simpler bottom menu: the Watch tab is gone (5 tabs again, normal-size labels). 1) HOME CHIPS: the Voids & refunds today and Last cash-up buttons on Home now show the key info on the button itself (Voids 2 · Refunds 1 · R340, red when over your limit; Last cash-up: Short R20 in green / amber / red) and carry a red count dot when they need attention. 2) TAP A CHIP: it opens the full view (voids and refunds list with its filters, cash-up over / short chart, shop health card) as a full-screen sheet with Close and quick pills at the top to hop between Voids, Cash-ups and Health. 3) SHOP HEALTH BUTTON now lives in the header, next to the Refreshed line: a small pill with a green / amber / red dot and the word Health (44 px tap target); it replaces the Shop health chip on Home. Alerts are unchanged. 4) CASHIERS date picker now sits at the BOTTOM of the Cashiers card (below the list and total), with Today / Yesterday / 7 days / 30 days / This month / Last month / This year / All time chips and From / To dates; the card heading shows the chosen range (Cashiers · All time). Read-only, nothing new loaded, no change to the data format.' },
   { version:'6.12.16', date:'2026-12-25', emoji:'🧽', desc:'The app is now called 🧽 Spongie RS-POS. 1) NAME: the header title, page title, lock screen, Version History heading, Data card and the share title all read exactly 🧽 Spongie RS-POS (the header always shows the app name; the shop name still appears in the shop summaries). 2) HOME SCREEN: the icon label is Spongie RS-POS (no emoji, so iPhone and Android cannot drop or garble it). 3) The title shrinks with ... on very narrow phones so the version pill and buttons never move. Nothing else changed; no data or settings are touched.' },
   { version:'6.12.15', date:'2026-12-25', emoji:'📅', desc:'Home: the Today vs last week card is gone; it now lives behind the TOTAL SALES block. 1) TAP TOTAL SALES (it shows Compare ›) to open a full-screen COMPARE sheet with Close at the top and bottom. It starts with Today so far vs the same weekday last week and vs yesterday (same time of day), exactly as before, both periods side by side then green ▲ / red ▼ / orange ▬ difference lines for total sales, number of sales and average sale (plus voids and refunds). 2) CHOOSE WHAT TO COMPARE: chips Day / Days / Month. Day: a date with ‹ › arrows against the same weekday a week earlier, or any other day you pick under Compare with. Days: From / To dates with quick chips Last 7 days, Last 14 days (ending yesterday) and This week, against the previous period of the same length or any From date you pick. Month: ‹ › arrows or a drop-down, against the previous month or the same month last year (shown only when the shop data goes back that far); for the current month choose Same days so far or Whole month. 3) Where the individual sales reach (14 days) the same time of day is used on Day mode, otherwise whole days and it says so. A period without data says no data for that period. 4) The last mode you used is remembered on this phone only. Trends keep working with the same comparison helpers. Read-only, from the data already on your phone, works offline, no cost prices.' },
   { version:'6.12.14', date:'2026-12-25', emoji:'👁️', desc:'Watch views, side-by-side comparisons, cashier date picker. All read-only, own-drawn, from the data already on your phone (works offline). 1) COMPARISONS: every comparison now shows BOTH periods with their names, dates and numbers side by side, then a difference line per measure (total sales, number of sales, average sale, voids, refunds) with the amount and the percent. Green ▲ = up, red ▼ = down, orange ▬ = about the same (within 2%) or not like-for-like (the reason is written next to it); for voids and refunds it is the other way round (up is red). Used for Today vs last week and vs yesterday (same time of day), and for the Trends: this week so far vs last week (same days), this month so far vs last month (same days). Missing data says "no data for last period". 2) HOME: under the status line: that Today comparison, then three one-line chips: Voids & refunds today (red when over your limit), Last cash-up (Over / Short) and Shop health (All good / amber / red); tap a chip to open it. 3) NEW WATCH TAB: voids and refunds list (newest first, time, receipt number, till, cashier, amount; filters All / Voids / Refunds and Any date / Today / 7 days), cash-up over / short chart and list (green balanced, amber small, red big, average and worst), shop health (each till last seen, last backup age, backup size chart, plain verdict; the shop PC being off at closing time is normal). 4) ALERTS (Settings > Alerts, stored only on this phone): voids + refunds per day limit (default 3, 0 = off), cash-up over / short limit (default R50), red shop health. 5) CASHIERS: all time (needs POS 6.12.394) with From / To date pickers and chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time; per cashier sales, total, average sale and share bar plus a grand total; older data without the new block shows the last 30 days with a note. The Sales list has the same picker (it covers the last 400 days the shop sends). 6) STATUS LINE starts with "Refreshed 13:52": the time the app last re-checked the shop data, updated on every automatic re-check even when nothing changed (tap the line to see seconds), then "Shop data 13:02". 7) REMOVED: the "Pick file again" button and hint from the Home screen; picking a file again stays in Settings > Data mode and on the welcome screen. Older data that lacks a block shows "Not in this data yet". Never shows cost prices.' },
@@ -215,7 +216,7 @@ function mode(){ return lsGet('mob_mode', 'file'); }
 let toastT;
 function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 3200); }
 function openSheet(html){ $('sheet').classList.remove('full'); $('sheet').innerHTML = html; $('sheetbg').classList.add('show'); $('sheet').scrollTop = 0; }
-function closeSheet(){ $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
+function closeSheet(){ S.wopen = false;  $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
 
 /* ---------- crypto ---------- */
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -677,10 +678,10 @@ function pctTxt(a, b, who){
 /* 2) voids & refunds */
 function vrList(){ return S.snap.sales.filter(x => x.x === 1 || x.x === 2).sort((a, b) => b.t - a.t); }
 function vrToday(){
-  const tk = ymd(new Date()); let v = 0, r = 0;
-  if(!S.snap.sales.length){ const d = dayMap()[tk]; const n = d ? Number(d.voidedN) || 0 : 0; return { v: n, r: 0, n, est: true }; }
-  for(const x of S.snap.sales){ if(saleDay(x) !== tk) continue; if(x.x === 1) v++; else if(x.x === 2) r++; }
-  return { v, r, n: v + r, est: false };
+  const tk = ymd(new Date()); let v = 0, r = 0, amt = 0;
+  if(!S.snap.sales.length){ const d = dayMap()[tk]; const n = d ? Number(d.voidedN) || 0 : 0; return { v: n, r: 0, n, est: true, amt: 0 }; }
+  for(const x of S.snap.sales){ if(saleDay(x) !== tk) continue; if(x.x === 1){ v++; amt += Number(x.total) || 0; } else if(x.x === 2){ r++; amt += Number(x.total) || 0; } }
+  return { v, r, n: v + r, est: false, amt };
 }
 function vrLimit(){ const v = parseInt(lsGet('mob_vrlimit', '3'), 10); return isFinite(v) && v >= 0 ? v : 3; }
 function cuLimit(){ const v = parseFloat(lsGet('mob_culimit', '50')); return isFinite(v) && v > 0 ? v : 50; }
@@ -768,18 +769,27 @@ function watchAlerts(){
   if(has('cashups')){ const cl = cuLimit(), l7 = Date.now() - 7 * DAY; S.snap.cashups.forEach(c => { if(c && Math.abs(Number(c.variance)) > cl && tsOf(c.at) >= l7) addAlert('cu-' + c.at + '-' + cl, '🧮', 'Cash-up ' + varWord(c.variance) + ' (' + whenTxt(tsOf(c.at)) + (c.by ? ', ' + c.by : '') + ')'); }); }
   const H = healthCalc(); if(H.lv === 'r' && H.any) addAlert('hl-' + H.reds.join('|').replace(/\d+/g, '#') + '-' + tk, '🛑', 'Shop health: ' + H.reds.join(' · '));
 }
-function watchView(){
-  const w = S.watch || 'vr', t = vrToday(), H = healthCalc();
-  const h = `<div class="seg"><button class="chip ${w === 'vr' ? 'on' : ''}" data-act="wsub" data-k="vr">🚫 Voids${t.n ? ' (' + t.n + ')' : ''}</button><button class="chip ${w === 'cu' ? 'on' : ''}" data-act="wsub" data-k="cu">🧮 Cash-ups</button><button class="chip ${w === 'hl' ? 'on' : ''}" data-act="wsub" data-k="hl">🩺 Health${H.lv === 'g' ? '' : H.lv === 'o' ? ' ⚠️' : ' 🛑'}</button></div>`;
-  return h + (w === 'cu' ? cuView() : w === 'hl' ? healthView() : vrView());
+function watchSheet(keep){
+  const sh = $('sheet'), sc = keep ? sh.scrollTop : 0, w = S.watch || 'vr', t = vrToday(), H = healthCalc();
+  let h = `<div class="cmphd"><h2>${w === 'cu' ? '🧮 Cash-ups' : w === 'hl' ? '🩺 Shop health' : '🚫 Voids &amp; refunds'}</h2><button class="btn" data-act="closesheet">Close</button></div>`;
+  h += `<div class="seg" role="tablist"><button class="chip ${w === 'vr' ? 'on' : ''}" style="min-height:44px" data-act="wsub" data-k="vr">🚫 Voids${t.n ? ' (' + t.n + ')' : ''}</button><button class="chip ${w === 'cu' ? 'on' : ''}" style="min-height:44px" data-act="wsub" data-k="cu">🧮 Cash-ups</button><button class="chip ${w === 'hl' ? 'on' : ''}" style="min-height:44px" data-act="wsub" data-k="hl">🩺 Health${H.lv === 'g' ? '' : H.lv === 'o' ? ' ⚠️' : ' 🛑'}</button></div>`;
+  h += `<div id="w-body">` + (w === 'cu' ? cuView() : w === 'hl' ? healthView() : vrView()) + `</div><button class="btn" data-act="closesheet">Close</button>`;
+  openSheet(h); sh.classList.add('full'); sh.scrollTop = sc; S.wopen = true;
+}
+function healthBtn(){
+  const b = $('hbtn'); if(!b) return;
+  if(!S.snap || S.locked){ b.style.display = 'none'; return; }
+  const H = healthCalc(); b.style.display = 'inline-flex';
+  $('hdot').style.background = LVC[H.lv]; b.title = H.text; b.setAttribute('aria-label', 'Shop health: ' + H.text);
 }
 function todayChips(){
-  const t = vrToday(), lim = vrLimit(), H = healthCalc(), over = lim && t.n > lim;
+  const t = vrToday(), lim = vrLimit(), over = lim && t.n > lim;
   const cu = has('cashups') && S.snap.cashups.length ? S.snap.cashups.slice().sort((a, b) => tsOf(b.at) - tsOf(a.at))[0] : null;
-  const row = (id, k, ic, lab, val, col) => `<button class="hchip" id="${id}" data-act="goW" data-k="${k}"><span class="hl">${ic} ${lab}</span><b style="color:${col}">${val}</b></button>`;
-  return row('t-vr', 'vr', '🚫', 'Voids &amp; refunds today', t.n + (over ? ' ⚠️' : ''), over ? 'var(--red)' : 'inherit')
-    + row('t-cu', 'cu', '🧮', 'Last cash-up', cu ? esc(varWord(cu.variance)) : (has('cashups') ? 'None yet' : 'Not in data yet'), cu ? varCol(cu.variance) : 'var(--muted)')
-    + row('t-hl', 'hl', '🩺', 'Shop health', esc(H.text), LVC[H.lv]);
+  const cuBad = has('cashups') && S.snap.cashups.some(c => c && Math.abs(Number(c.variance)) > cuLimit() && tsOf(c.at) >= Date.now() - 7 * DAY);
+  const row = (id, k, ic, lab, val, col, dot) => `<button class="hchip" id="${id}" data-act="goW" data-k="${k}"><span class="hl">${ic} ${lab}${dot ? `<i class="cdot" aria-label="needs attention">${dot}</i>` : ''}</span><b style="color:${col}">${val}</b></button>`;
+  const vtxt = t.est ? 'Voids ' + t.n : 'Voids ' + t.v + ' · Refunds ' + t.r + (t.amt ? ' · ' + money(t.amt) : '');
+  return row('t-vr', 'vr', '🚫', 'Voids &amp; refunds today', esc(vtxt) + (over ? ' ⚠️' : ''), over ? 'var(--red)' : 'inherit', over ? t.n : '')
+    + row('t-cu', 'cu', '🧮', 'Last cash-up', cu ? esc(varWord(cu.variance)) : (has('cashups') ? 'None yet' : 'Not in data yet'), cu ? varCol(cu.variance) : 'var(--muted)', cuBad ? '!' : '');
 }
 /* ranges (cashiers + sales list) */
 const RCHIPS = [['today', 'Today'], ['yday', 'Yesterday'], ['d7', '7 days'], ['d30', '30 days'], ['month', 'This month'], ['lmonth', 'Last month'], ['year', 'This year'], ['all', 'All time']];
@@ -809,10 +819,10 @@ function cashierCard(){
   const st = S.cr, first = cd.days.length ? cd.days[0][0] : ymd(new Date()), r = rangeOf(st, first), by = new Map();
   for(const dd of cd.days){ if(dd[0] < r[0] || dd[0] > r[1]) continue; for(const e of dd[1]){ const nm = cd.names[e[0]] || ''; const a = by.get(nm) || [0, 0]; a[0] += Number(e[1]) || 0; a[1] += Number(e[2]) || 0; by.set(nm, a); } }
   const rows = [...by.entries()].sort((a, b) => b[1][1] - a[1][1]), gn = rows.reduce((a, x) => a + x[1][0], 0), gt = rows.reduce((a, x) => a + x[1][1], 0);
-  let h = `<div class="card" id="cr-card"><h3>👤 Cashiers</h3>${rangePicker('cr', st, first)}<div class="muted small" style="margin-bottom:8px">${esc(rngLabel(r))}${cd.truncated || sn.cashierDaysTruncated ? ' · data only goes back to ' + esc(dlong(first)) : ''}</div>`;
+  let h = `<div class="card" id="cr-card"><h3>👤 Cashiers · <span id="cr-ttl">${esc((RCHIPS.find(c => c[0] === st.chip) || ['', 'Custom dates'])[1])}</span></h3><div class="muted small" style="margin-bottom:8px">${esc(rngLabel(r))}${cd.truncated || sn.cashierDaysTruncated ? ' · data only goes back to ' + esc(dlong(first)) : ''}</div>`;
   h += rows.map(x => { const sh = gt > 0 ? x[1][1] / gt * 100 : 0; return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:4px 10px"><div class="l"><div class="t">${esc(x[0] || '(no name)')}</div><div class="s">${int(x[1][0])} sale${x[1][0] === 1 ? '' : 's'} · average ${money(x[1][0] ? x[1][1] / x[1][0] : 0)} · ${sh.toFixed(0)}%</div></div><div class="r">${money(x[1][1])}</div><div style="flex-basis:100%;height:6px;border-radius:3px;background:var(--panel2)"><div style="height:6px;border-radius:3px;background:var(--brand);width:${Math.max(sh, gt > 0 ? 1 : 0).toFixed(1)}%"></div></div></div>`; }).join('') || '<div class="muted" style="padding:8px 0">No sales in this range.</div>';
   if(rows.length) h += `<div class="kv" id="cr-total" style="margin-top:6px"><span><b>Total</b> · ${int(gn)} sales · avg ${money(gn ? gt / gn : 0)}</span><b>${money(gt)}</b></div>`;
-  return h + `</div>`;
+  return h + `<div id="cr-pick" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="muted small" style="margin-bottom:6px">📅 Choose the dates</div>${rangePicker('cr', st, first)}</div></div>`;
 }
 /* ---------- comparison engine (6.12.14): both periods side by side + difference lines ---------- */
 const FLAT = 2;
@@ -985,7 +995,7 @@ function trendCard(){
     + barChart(b.map(x => x.t), b.map(x => x.lbl), b.length - 1, v => money(v))
     + `<div style="margin-top:8px">${trendCmp(k)}</div></div>`;
 }
-const TABS = [['dash','📊','Home'],['sales','🧾','Sales'],['watch','👁️','Watch'],['stock','📦','Stock'],['quotes','📋','Quotes'],['status','🩺','Status']];
+const TABS = [['dash','📊','Home'],['sales','🧾','Sales'],['stock','📦','Stock'],['quotes','📋','Quotes'],['status','🩺','Status']];
 function render(keepScroll){
   const sc = $('scroll').scrollTop;
   $('tabs').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
@@ -995,10 +1005,11 @@ function render(keepScroll){
   let h;
   if(S.locked) h = '';
   else if(!S.snap) h = vOnboard();
-  else h = ({ dash: vDash, sales: vSales, watch: watchView, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
+  else h = ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
   $('view').innerHTML = h; try{ wireFile2(); }catch(e){}
   $('scroll').scrollTop = keepScroll ? sc : 0;
   if(S.snap && !S.locked) updateFresh();
+  try{ healthBtn(); if(S.wopen && $('sheetbg').classList.contains('show')) watchSheet(true); }catch(e){}
   try{ bell(); }catch(e){}
 }
 function updateFresh(){
@@ -1297,10 +1308,10 @@ document.addEventListener('click', async e => {
   if(a === 'sync') { closeSheet(); syncNow(false); }
   else if(a === 'settings') settingsSheet();
   else if(a === 'tab'){ S.tab = t.dataset.t; S.salesShown = 45; S.invShown = 60; render(); }
-  else if(a === 'goW'){ S.watch = t.dataset.k; S.tab = 'watch'; render(); }
-  else if(a === 'wsub'){ S.watch = t.dataset.k; render(); }
-  else if(a === 'vrf'){ S.vrF = t.dataset.k; render(true); }
-  else if(a === 'vrw'){ S.vrW = t.dataset.k; render(true); }
+  else if(a === 'goW'){ S.watch = t.dataset.k; watchSheet(); }
+  else if(a === 'wsub'){ S.watch = t.dataset.k; watchSheet(); }
+  else if(a === 'vrf'){ S.vrF = t.dataset.k; watchSheet(true); }
+  else if(a === 'vrw'){ S.vrW = t.dataset.k; watchSheet(true); }
   else if(a === 'rchip'){ (t.dataset.w === 'cr' ? S.cr : S.sr).chip = t.dataset.k; S.salesShown = 45; render(true); }
   else if(a === 'chip'){ const c = CHIPS[+t.dataset.i]; S.period = { kind: c[1], off: c[2] }; render(true); }
   else if(a === 'pstep'){ const d = +t.dataset.d, p = S.period; S.period = { kind: p.kind, off: p.off + d }; render(true); }

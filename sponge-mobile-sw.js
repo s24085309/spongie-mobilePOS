@@ -1,6 +1,6 @@
 // Spongie Mobile app-shell cache. Caches only this site's own page files (never shop data: that lives in the app's own storage).
-const C = 'spongie-mobile-shell-9';
-const SHELL = ['./','index.html','manifest.webmanifest?v=6.12.15','favicon-32.png?v=6.12.15','apple-touch-icon.png?v=6.12.15','icon-192.png?v=6.12.15','icon-512.png?v=6.12.15','icon-maskable-512.png?v=6.12.15'];
+const C = 'spongie-mobile-shell-10';
+const SHELL = ['./','index.html','manifest.webmanifest?v=6.12.17','favicon-32.png?v=6.12.17','apple-touch-icon.png?v=6.12.17','icon-192.png?v=6.12.17','icon-512.png?v=6.12.17','icon-maskable-512.png?v=6.12.17'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('spongie-mobile-shell-') && k !== C).map(k => caches.delete(k)))).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
