@@ -94,8 +94,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.9';
+const MOB_APP_VERSION = '6.12.10';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.10', date:'2026-12-25', emoji:'📂', desc:'Open the OneDrive folder from the app. 1) A new "Open OneDrive folder" button opens your OneDrive app (or the OneDrive web page) straight on the folder that holds mobile-summary.json, so you can tap the file there and share / save it. NO sign-in, no Microsoft account details and no password are used by this app. 2) One-time setup: paste the OneDrive folder link once (Share > Copy link on the SPONGIE POS Live Sync > mobile folder) and tap Save. Only https links from onedrive.live.com, 1drv.ms, onedrive.com or sharepoint.com are accepted; anything else is refused with a plain message. 3) The link is kept only on this phone, never sent anywhere and never written to the data file. Test and Clear buttons, plus a collapsible 3-step help card. 4) Without internet the button simply cannot load the page; the app keeps working. Strict CSP unchanged.' },
   { version:'6.12.9', date:'2026-12-25', emoji:'🛒', desc:'New neon yellow shopping trolley icon + quicker file opening. 1) ICON: a neon yellow trolley on a dark navy rounded square for the home screen (iPhone / Android) and the browser tab; real picture files (apple-touch-icon.png, icon-192/512.png, maskable icon, favicon-32.png) and manifest.webmanifest sit next to the app instead of the old yellow S drawn on the fly. CSP only gained \'self\' for images / manifest (nothing loaded from the internet); the service worker cache was renamed. On an iPhone delete the old Home Screen icon and add the app again from Safari. 2) FILE PICKER: the choosers only offer .json files. Where the browser can remember files (Chrome / Edge / Android, https) the picker opens in the same place as last time and the app remembers the file: a one-tap Reload last file button re-reads it without opening the picker. On iPhone (Safari cannot remember files or fill the picker search box) a short hint shows exactly what to search for plus a Copy mobile-summary button to paste into the picker Search. The last opened file name and time are shown.' },
   { version:'6.12.8', date:'2026-12-25', emoji:'📲', desc:'Requests to the shop, alerts and an inbox (needs POS 6.12.388 for requests). 1) REQUESTS: when "Allow changes from the phone" is ON at the POS, an item opens with buttons Change price / Add photo / Mark ordered / Count stock, the Specials list gets Pause / Activate, and a Message the shop button. The phone never writes to OneDrive: it makes a small signed request file (SPONGIE-PRICEREQ1, HMAC with a key that only travels inside the encrypted summary) and hands it over with Share or Download; you save it into OneDrive > SPONGIE POS Live Sync > mobile > requests and the POS checks and applies it once. The answer (done / refused and why) comes back in the Inbox. 2) STOCK COUNT helper: type, or scan with the camera where the phone allows, a barcode, enter what you counted, build a list and send it as one request. 3) ALERTS while the app is open: new low-stock items, voided / refunded sales, big sales (optional limit), failed backup, a till not seen for 10 minutes, old data, shop messages and request answers; checked on every refresh and every 60 seconds; optional phone notifications (only while the app is open - no push service, nothing leaves the phone). 4) INBOX (bell in the header): alerts, shop announcement, answers to my requests, my pending requests. 5) Settings: your name on requests, alert switches. Cost prices are never shown.' },
   { version:'6.12.7', date:'2026-12-25', emoji:'🧾', desc:'Day and sale cards, closing summary and more read-only views (needs POS 6.12.387 or newer for the new data; older data still opens). 1) Sales: tap a day to see every sale of that day (last 14 days), tap a sale for its items, payment, cashier, receipt number; a search box finds a sale by receipt number, item, cashier, customer, payment or amount. 2) Closing summary for any day: totals, cash / card / other, VAT, voids, refunds, sales per cashier, busiest hour, the day\'s cash-up and staff shifts, with Share / Copy. 3) Dashboard: weekly and monthly trend charts with change versus the previous period. 4) Stock: new Specials and ads list, low-stock rows show Ordered. 5) Quotes tab: Who owes (customers with a balance, credit limit used). 6) Status: staff shifts and recent cash-ups. Cost prices are never shown.' },
@@ -299,12 +300,33 @@ async function reloadLast(){
     await loadFileObj(await h.getFile(), h);
   }catch(err){ toast('Could not re-read that file — pick it again'); S.fh = null; try{ await KV.set('filehandle', null); }catch(er){} fsaPick(); }
 }
+
+function odLinkOk(u){
+  u = String(u || '').trim();
+  if(!u || u.length > 2000 || /[\s<>"']/.test(u)) return '';
+  let x; try{ x = new URL(u); }catch(e){ return ''; }
+  if(x.protocol !== 'https:' || x.username || x.password) return '';
+  const h = x.hostname.toLowerCase();
+  const okh = h === 'onedrive.live.com' || h === '1drv.ms' || h === 'onedrive.com' || h.endsWith('.onedrive.com') || h === 'sharepoint.com' || h.endsWith('.sharepoint.com');
+  return okh ? x.href : '';
+}
+function odOpen(u){
+  // noopener makes window.open return null even on success, so only fall back if it throws
+  try{ window.open(u, '_blank', 'noopener'); }catch(e){ try{ location.href = u; }catch(e2){} }
+}
+function odHtml(){
+  const cur = lsGet('mob_odlink', '');
+  const help = `<details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:700">How do I get the folder link? (one time)</summary><ol class="steps" style="margin-top:6px"><li>Open the <b>OneDrive</b> app, go to <b>SPONGIE POS Live Sync</b> and press and hold the <b>mobile</b> folder (or tap its ⋯).</li><li>Tap <b>Share</b> then <b>Copy link</b>. (On a computer: onedrive.live.com, right-click the folder, Share, Copy link.)</li><li>Come back here, paste the link in the box below and tap <b>Save</b>.</li></ol></details>`;
+  const steps = `<div class="muted small" style="margin:6px 0 8px">1. Tap the file <b>mobile-summary.json</b><br>2. Tap <b>Share</b> (or the ⋯ menu)<br>3. Choose <b>Save to Files</b> or <b>Open in…</b>, then come back and tap <b>Open data file</b>.</div>`;
+  if(cur) return `<div class="filehelp" id="odbox"><button class="btn p" data-act="odopen" style="margin-bottom:6px">📂 Open OneDrive folder</button>${steps}<div class="seg"><button class="chip" data-act="odtest">Test link</button><button class="chip" data-act="odclear">Clear link</button></div>${help}</div>`;
+  return `<div class="filehelp" id="odbox"><div style="font-weight:700;margin-bottom:4px">📂 Open OneDrive folder</div>${help}<label class="lab">Paste the OneDrive folder link</label><input id="odlink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://1drv.ms/…"><button class="btn" data-act="odsave" style="margin-top:6px">Save link</button></div>`;
+}
 function fileHelpHtml(){
   const lf = S.lastFile ? `<div class="muted small" style="margin-bottom:6px">Last opened: <b>${esc(S.lastFile.name)}</b> · ${esc(new Date(S.lastFile.at).toLocaleString())}</div>` : '';
   const re = (FSA && S.fh) ? `<button class="btn p" data-act="reloadlast" style="margin-bottom:8px">🔁 Reload last file</button>` : '';
   const hint = FSA ? `<div class="muted small" style="margin-bottom:8px">The picker opens where you were last time. If you have to search, type <b>mobile-summary</b>.</div>`
     : `<div class="muted small" style="margin-bottom:8px">In the picker, tap <b>Search</b> and type: <b>mobile-summary</b> (it is in OneDrive &gt; SPONGIE POS &gt; SPONGIE POS Live Sync &gt; mobile). A web page cannot type into the picker for you, so tap the button to copy the word, then paste it into Search.</div>`;
-  return `<div class="filehelp">${lf}${re}${hint}<button class="btn" data-act="copyms" style="margin-bottom:8px">📋 Copy “mobile-summary”</button></div>`;
+  return odHtml() + `<div class="filehelp">${lf}${re}${hint}<button class="btn" data-act="copyms" style="margin-bottom:8px">📋 Copy “mobile-summary”</button></div>`;
 }
 $('file').addEventListener('change', onFilePicked);
 document.addEventListener('click', e => { const t = e.target; if(FSA && !FSA_OFF && t && t.tagName === 'INPUT' && t.type === 'file' && (t.id === 'file' || t.id === 'file2' || t.id === 'file3' || (t.classList && t.classList.contains('pickf')))){ e.preventDefault(); fsaPick(); } }, true);
@@ -939,6 +961,9 @@ document.addEventListener('click', async e => {
   else if(a === 'forgetkey'){ await KV.del('key'); S.sessKey = null; toast('Link code forgotten — you will be asked next time'); settingsSheet(); }
   else if(a === 'setauto'){ lsSet('mob_auto', t.dataset.v); S.lastPoll = Date.now(); updateFresh(); settingsSheet(); }
   else if(a === 'reloadlast'){ reloadLast(); }
+  else if(a === 'odsave'){ const v = odLinkOk(($('odlink') || {}).value); if(!v){ toast('That is not a OneDrive link. It must start with https:// and come from OneDrive (onedrive.live.com, 1drv.ms or sharepoint.com).'); return; } lsSet('mob_odlink', v); toast('OneDrive folder link saved on this phone'); if($('sheetbg').classList.contains('show')) settingsSheet(); else render(true); }
+  else if(a === 'odopen' || a === 'odtest'){ const v = odLinkOk(lsGet('mob_odlink', '')); if(!v){ toast('Link missing or not valid — paste it again'); lsSet('mob_odlink', ''); if($('sheetbg').classList.contains('show')) settingsSheet(); else render(true); return; } odOpen(v); }
+  else if(a === 'odclear'){ lsSet('mob_odlink', ''); toast('OneDrive folder link removed'); if($('sheetbg').classList.contains('show')) settingsSheet(); else render(true); }
   else if(a === 'copyms'){ let ok = false; try{ await navigator.clipboard.writeText('mobile-summary'); ok = true; }catch(er){ try{ const ta = document.createElement('textarea'); ta.value = 'mobile-summary'; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(e2){} } toast(ok ? 'Copied — paste it into the picker Search' : 'Could not copy — type: mobile-summary'); }
   else if(a === 'setmode'){ lsSet('mob_mode', t.dataset.m); render(true); settingsSheet(); }
   else if(a === 'msignin'){ lsSet('mob_cid', $('cid').value.trim()); lsSet('mob_path', $('mpath').value.trim() || 'SPONGIE POS Live Sync/mobile'); startSignIn(); }
