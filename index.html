@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.17">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.17">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.17">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.18">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.18">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -83,8 +83,6 @@ select.cmpsel{width:100%;min-height:44px;padding:10px;border-radius:12px;border:
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + var(--sab));background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:200;display:none;max-width:90%;text-align:center;font-size:14px}
 svg text{fill:var(--muted);font-size:9px}
 input[type=date]{width:100%;min-width:0;padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:16px;color-scheme:dark}
-.hchip{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:0 0 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-align:left;cursor:pointer;min-height:44px;font-size:14px;color:var(--text)}
-.hchip .hl{color:var(--muted);font-size:13px}.hchip b{overflow-wrap:anywhere;min-width:0;text-align:right;margin-left:auto}
 .dr{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.dr:last-child{border:0}.dr b{text-align:right;margin-left:auto;overflow-wrap:anywhere}
 .cmpd{margin-top:6px}
 .seg .chip{min-width:0;padding:10px 4px;overflow:hidden;text-overflow:ellipsis}
@@ -100,7 +98,7 @@ nav button{min-width:0;overflow:hidden}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.17</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.18</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
     <div class="frow"><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -114,8 +112,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.17';
+const MOB_APP_VERSION = '6.12.18';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.18', date:'2026-12-25', emoji:'🧹', desc:'Simpler Home: the Voids & refunds today and Last cash-up buttons are removed from the Home screen (the row is gone, no gap). Health pill, Compare button and Cashiers card stay. Your alerts for too many voids / refunds and for a cash-up that is over or short still work as before (limits in Settings > Alerts) and still appear in the Inbox; the voids and cash-up pages are still inside the Health pill. 5) CASHIERS DATES: a big Choose dates button at the top of the Cashiers card opens a full-screen Choose dates sheet (From and To date pickers with day steppers, chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time, Show cashiers); the heading shows the range and every number in the card (sales, total, average, shares, grand total) follows it. From after To is swapped with a message, future dates are set to today, and a range before the data starts says how far back it goes. The last range is remembered on this phone only. The small picker at the bottom of the card is replaced by this sheet.' },
   { version:'6.12.17', date:'2026-12-25', emoji:'🧭', desc:'Simpler bottom menu: the Watch tab is gone (5 tabs again, normal-size labels). 1) HOME CHIPS: the Voids & refunds today and Last cash-up buttons on Home now show the key info on the button itself (Voids 2 · Refunds 1 · R340, red when over your limit; Last cash-up: Short R20 in green / amber / red) and carry a red count dot when they need attention. 2) TAP A CHIP: it opens the full view (voids and refunds list with its filters, cash-up over / short chart, shop health card) as a full-screen sheet with Close and quick pills at the top to hop between Voids, Cash-ups and Health. 3) SHOP HEALTH BUTTON now lives in the header, next to the Refreshed line: a small pill with a green / amber / red dot and the word Health (44 px tap target); it replaces the Shop health chip on Home. Alerts are unchanged. 4) CASHIERS date picker now sits at the BOTTOM of the Cashiers card (below the list and total), with Today / Yesterday / 7 days / 30 days / This month / Last month / This year / All time chips and From / To dates; the card heading shows the chosen range (Cashiers · All time). Read-only, nothing new loaded, no change to the data format.' },
   { version:'6.12.16', date:'2026-12-25', emoji:'🧽', desc:'The app is now called 🧽 Spongie RS-POS. 1) NAME: the header title, page title, lock screen, Version History heading, Data card and the share title all read exactly 🧽 Spongie RS-POS (the header always shows the app name; the shop name still appears in the shop summaries). 2) HOME SCREEN: the icon label is Spongie RS-POS (no emoji, so iPhone and Android cannot drop or garble it). 3) The title shrinks with ... on very narrow phones so the version pill and buttons never move. Nothing else changed; no data or settings are touched.' },
   { version:'6.12.15', date:'2026-12-25', emoji:'📅', desc:'Home: the Today vs last week card is gone; it now lives behind the TOTAL SALES block. 1) TAP TOTAL SALES (it shows Compare ›) to open a full-screen COMPARE sheet with Close at the top and bottom. It starts with Today so far vs the same weekday last week and vs yesterday (same time of day), exactly as before, both periods side by side then green ▲ / red ▼ / orange ▬ difference lines for total sales, number of sales and average sale (plus voids and refunds). 2) CHOOSE WHAT TO COMPARE: chips Day / Days / Month. Day: a date with ‹ › arrows against the same weekday a week earlier, or any other day you pick under Compare with. Days: From / To dates with quick chips Last 7 days, Last 14 days (ending yesterday) and This week, against the previous period of the same length or any From date you pick. Month: ‹ › arrows or a drop-down, against the previous month or the same month last year (shown only when the shop data goes back that far); for the current month choose Same days so far or Whole month. 3) Where the individual sales reach (14 days) the same time of day is used on Day mode, otherwise whole days and it says so. A period without data says no data for that period. 4) The last mode you used is remembered on this phone only. Trends keep working with the same comparison helpers. Read-only, from the data already on your phone, works offline, no cost prices.' },
@@ -208,7 +207,7 @@ function compact(s){ return norm(s).replace(/[^a-z0-9]+/g, ''); }
 /* ---------- state ---------- */
 const S = {
   snap: null, fetchedAt: 0, tab: 'dash', period: { kind: 'day', off: 0 }, offline: false, busy: false, locked: false,
-  cr: { chip: 'd30' }, sr: { chip: 'all' }, watch: 'vr', vrF: 'all', vrW: 'any', freshSec: false, checkedAt: 0, sessKey: null, alerts: [], reqs: [], cnt: [], cntSel: null, saleQ: '', quoSeg: 'q', trend: 'w', salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
+  cr: crLoad(), sr: { chip: 'all' }, watch: 'vr', vrF: 'all', vrW: 'any', freshSec: false, checkedAt: 0, sessKey: null, alerts: [], reqs: [], cnt: [], cntSel: null, saleQ: '', quoSeg: 'q', trend: 'w', salesShown: 45, invShown: 60, invQ: '', invSeg: 'all', quoQ: '', quoSt: '', inv: null, ready: false, hiddenAt: 0
 };
 function mode(){ return lsGet('mob_mode', 'file'); }
 
@@ -496,7 +495,7 @@ function trendBuckets(kind){
 function vDash(){
   const p = S.period, r = periodRange(p), a = sumRange(r), avg = a.n ? a.total / a.n : 0;
   const first = firstDay(), canL = ymd(addDays(r[0], -1)) >= first, canR = p.off < 0;
-  let h = todayChips() + `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
+  let h = `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
   h += `<div class="step"><button data-act="pstep" data-d="-1" ${canL ? '' : 'disabled'} aria-label="Earlier">⬅️</button><div class="lbl">${esc(rangeLabel(r))}</div><button data-act="pstep" data-d="1" ${canR ? '' : 'disabled'} aria-label="Later">➡️</button></div>`;
   h += `<div class="card" id="total-card"><button class="cmplink" data-act="cmpopen" aria-label="Total sales, tap to compare"><span><span class="muted small">Total sales</span><span class="big" id="d-total" style="display:block">${money(a.total)}</span>
     <span class="muted" style="display:block">${int(a.n)} sale${a.n === 1 ? '' : 's'} · average ${money(avg)}</span></span><span class="go" id="cmp-go">Compare ›</span></button></div>`;
@@ -782,15 +781,6 @@ function healthBtn(){
   const H = healthCalc(); b.style.display = 'inline-flex';
   $('hdot').style.background = LVC[H.lv]; b.title = H.text; b.setAttribute('aria-label', 'Shop health: ' + H.text);
 }
-function todayChips(){
-  const t = vrToday(), lim = vrLimit(), over = lim && t.n > lim;
-  const cu = has('cashups') && S.snap.cashups.length ? S.snap.cashups.slice().sort((a, b) => tsOf(b.at) - tsOf(a.at))[0] : null;
-  const cuBad = has('cashups') && S.snap.cashups.some(c => c && Math.abs(Number(c.variance)) > cuLimit() && tsOf(c.at) >= Date.now() - 7 * DAY);
-  const row = (id, k, ic, lab, val, col, dot) => `<button class="hchip" id="${id}" data-act="goW" data-k="${k}"><span class="hl">${ic} ${lab}${dot ? `<i class="cdot" aria-label="needs attention">${dot}</i>` : ''}</span><b style="color:${col}">${val}</b></button>`;
-  const vtxt = t.est ? 'Voids ' + t.n : 'Voids ' + t.v + ' · Refunds ' + t.r + (t.amt ? ' · ' + money(t.amt) : '');
-  return row('t-vr', 'vr', '🚫', 'Voids &amp; refunds today', esc(vtxt) + (over ? ' ⚠️' : ''), over ? 'var(--red)' : 'inherit', over ? t.n : '')
-    + row('t-cu', 'cu', '🧮', 'Last cash-up', cu ? esc(varWord(cu.variance)) : (has('cashups') ? 'None yet' : 'Not in data yet'), cu ? varCol(cu.variance) : 'var(--muted)', cuBad ? '!' : '');
-}
 /* ranges (cashiers + sales list) */
 const RCHIPS = [['today', 'Today'], ['yday', 'Yesterday'], ['d7', '7 days'], ['d30', '30 days'], ['month', 'This month'], ['lmonth', 'Last month'], ['year', 'This year'], ['all', 'All time']];
 function rangeOf(st, firstK){
@@ -811,18 +801,52 @@ function rangePicker(w, st, firstK){
   <div class="grid" style="margin-bottom:6px"><div style="min-width:0"><label class="lab" style="margin-top:0">From</label><input type="date" class="rdate" data-rw="${w}" data-re="from" value="${r[0]}"></div><div style="min-width:0"><label class="lab" style="margin-top:0">To</label><input type="date" class="rdate" data-rw="${w}" data-re="to" value="${r[1]}"></div></div>`;
 }
 function rngLabel(r){ const a = parseYmd(r[0]), b = parseYmd(r[1]); return r[0] === r[1] ? dlong(r[0]) : dnice(a) + ' ' + a.getFullYear() + ' – ' + dnice(b) + ' ' + b.getFullYear(); }
+function crLoad(){
+  try{ const o = JSON.parse(lsGet('mob_cr', '')); if(o && RCHIPS.some(c => c[0] === o.chip)) return { chip: o.chip }; if(o && o.chip === 'custom' && /^\d{4}-\d\d-\d\d$/.test(o.from) && /^\d{4}-\d\d-\d\d$/.test(o.to)) return { chip: 'custom', from: o.from, to: o.to }; }catch(e){}
+  return { chip: 'd30' };
+}
+function crFirst(){ const cd = S.snap && S.snap.cashierDays; return cd && cd.days && cd.days.length ? cd.days[0][0] : ymd(new Date()); }
+function crTitle(st, r){ const c = RCHIPS.find(x => x[0] === st.chip); return c ? c[1] : (r[0] === r[1] ? dnice(parseYmd(r[0])) : dnice(parseYmd(r[0])) + ' – ' + dnice(parseYmd(r[1]))); }
+function crSheet(keep, msg){
+  const sh = $('sheet'), sc = keep ? sh.scrollTop : 0, d = S.crd, tk = ymd(new Date()), first = crFirst(), r = rangeOf(d, first);
+  let h = `<div class="cmphd"><h2>📅 Choose dates</h2><button class="btn" data-act="closesheet">Close</button></div>`;
+  h += `<div class="muted small">Cashiers sales for these days.</div><div class="chips wrap" style="margin-top:8px">` + RCHIPS.map(c => `<button class="chip ${d.chip === c[0] ? 'on' : ''}" style="min-height:44px" data-act="crq" data-k="${c[0]}">${c[1]}</button>`).join('') + `</div>`;
+  [['from', 'From', r[0]], ['to', 'To', r[1]]].forEach(x => {
+    h += `<label class="lab">📅 ${x[1]}</label><div class="cmparr"><button data-act="crstep" data-e="${x[0]}" data-d="-1" aria-label="${x[1]} one day earlier">‹</button><input type="date" class="crdate" data-e="${x[0]}" value="${x[2]}" max="${tk}" aria-label="${x[1]} date"><button data-act="crstep" data-e="${x[0]}" data-d="1" aria-label="${x[1]} one day later" ${x[2] >= tk ? 'disabled' : ''}>›</button></div>`;
+  });
+  h += `<div class="muted small" id="cr-msg" style="min-height:18px;color:var(--amber)">${msg ? esc(msg) : ''}${r[0] < first ? (msg ? ' ' : '') + 'Only the last ' + (Math.round((Date.now() - parseYmd(first).getTime()) / DAY)) + ' days (from ' + esc(dlong(first)) + ') are in this data.' : ''}</div>`;
+  h += `<button class="btn p" data-act="crapply">Show cashiers</button><button class="btn" data-act="closesheet">Close</button>`;
+  openSheet(h); sh.classList.add('full'); sh.scrollTop = sc;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if(!t || !S.snap) return; const a = t.dataset.act; if(a.slice(0, 2) !== 'cr' || a === 'crow') return;
+  const tk = ymd(new Date());
+  if(a === 'cropen'){ const r = rangeOf(S.cr, crFirst()); S.crd = { chip: S.cr.chip, from: r[0], to: r[1] }; crSheet(); return; }
+  const d = S.crd; if(!d) return;
+  if(a === 'crq'){ d.chip = t.dataset.k; const r = rangeOf(d, crFirst()); d.from = r[0]; d.to = r[1]; crSheet(true); }
+  else if(a === 'crstep'){ const r = rangeOf(d, crFirst()); const k = t.dataset.e, n = ymd(addDays(parseYmd(r[k === 'from' ? 0 : 1]), +t.dataset.d)); if(n > tk) return; d.from = r[0]; d.to = r[1]; d[k] = n; d.chip = 'custom'; let msg = ''; if(d.from > d.to){ const x = d.from; d.from = d.to; d.to = x; msg = 'From was after To, so they were swapped.'; } crSheet(true, msg); }
+  else if(a === 'crapply'){ const r = rangeOf(d, crFirst()); S.cr = d.chip === 'custom' ? { chip: 'custom', from: r[0], to: r[1] } : { chip: d.chip }; lsSet('mob_cr', JSON.stringify(S.cr)); closeSheet(); render(true); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if(!t || !t.classList || !t.classList.contains('crdate') || !S.snap || !S.crd) return;
+  const d = S.crd, r = rangeOf(d, crFirst()); d.from = r[0]; d.to = r[1]; if(!t.value){ crSheet(true); return; }
+  d[t.dataset.e] = t.value; d.chip = 'custom'; let msg = '', tk = ymd(new Date());
+  if(d.from > tk || d.to > tk){ if(d.from > tk) d.from = tk; if(d.to > tk) d.to = tk; msg = 'Future dates are not possible, set to today.'; }
+  if(d.from > d.to){ const x = d.from; d.from = d.to; d.to = x; msg = 'From was after To, so they were swapped.'; }
+  crSheet(true, msg);
+});
 function cashierCard(){
   const sn = S.snap, cd = sn.cashierDays;
   if(!cd || !Array.isArray(cd.days) || !Array.isArray(cd.names)){
-    return `<div class="card"><h3>👤 Cashiers <span class="muted small">(last 30 days)</span></h3><div class="muted small" id="cr-note" style="margin-bottom:6px">Only the last 30 days in this data (the date picker needs POS 6.12.394 or newer).</div>` + (sn.cashiers.map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(c.name || '(no name)')}</div><div class="s">${int(c.n)} sales</div></div><div class="r">${money(c.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
+    return `<div class="card"><h3>👤 Cashiers <span class="muted small">(last 30 days)</span></h3><div class="muted small" id="cr-note" style="margin-bottom:6px">Only the last 30 days in this data (choosing dates needs POS 6.12.394 or newer).</div>` + (sn.cashiers.map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(c.name || '(no name)')}</div><div class="s">${int(c.n)} sales</div></div><div class="r">${money(c.total)}</div></div>`).join('') || '<div class="muted">No data</div>') + `</div>`;
   }
   const st = S.cr, first = cd.days.length ? cd.days[0][0] : ymd(new Date()), r = rangeOf(st, first), by = new Map();
   for(const dd of cd.days){ if(dd[0] < r[0] || dd[0] > r[1]) continue; for(const e of dd[1]){ const nm = cd.names[e[0]] || ''; const a = by.get(nm) || [0, 0]; a[0] += Number(e[1]) || 0; a[1] += Number(e[2]) || 0; by.set(nm, a); } }
   const rows = [...by.entries()].sort((a, b) => b[1][1] - a[1][1]), gn = rows.reduce((a, x) => a + x[1][0], 0), gt = rows.reduce((a, x) => a + x[1][1], 0);
-  let h = `<div class="card" id="cr-card"><h3>👤 Cashiers · <span id="cr-ttl">${esc((RCHIPS.find(c => c[0] === st.chip) || ['', 'Custom dates'])[1])}</span></h3><div class="muted small" style="margin-bottom:8px">${esc(rngLabel(r))}${cd.truncated || sn.cashierDaysTruncated ? ' · data only goes back to ' + esc(dlong(first)) : ''}</div>`;
+  let h = `<div class="card" id="cr-card"><h3>👤 Cashiers · <span id="cr-ttl">${esc(crTitle(st, r))}</span></h3><button class="btn" id="cr-open" data-act="cropen" style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;text-align:left"><span>📅 Choose dates · ${esc(crTitle(st, r))}</span><span aria-hidden="true">›</span></button><div class="muted small" style="margin:8px 0">${esc(rngLabel(r))}${cd.truncated || sn.cashierDaysTruncated ? ' · data only goes back to ' + esc(dlong(first)) : ''}</div>`;
   h += rows.map(x => { const sh = gt > 0 ? x[1][1] / gt * 100 : 0; return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:4px 10px"><div class="l"><div class="t">${esc(x[0] || '(no name)')}</div><div class="s">${int(x[1][0])} sale${x[1][0] === 1 ? '' : 's'} · average ${money(x[1][0] ? x[1][1] / x[1][0] : 0)} · ${sh.toFixed(0)}%</div></div><div class="r">${money(x[1][1])}</div><div style="flex-basis:100%;height:6px;border-radius:3px;background:var(--panel2)"><div style="height:6px;border-radius:3px;background:var(--brand);width:${Math.max(sh, gt > 0 ? 1 : 0).toFixed(1)}%"></div></div></div>`; }).join('') || '<div class="muted" style="padding:8px 0">No sales in this range.</div>';
   if(rows.length) h += `<div class="kv" id="cr-total" style="margin-top:6px"><span><b>Total</b> · ${int(gn)} sales · avg ${money(gn ? gt / gn : 0)}</span><b>${money(gt)}</b></div>`;
-  return h + `<div id="cr-pick" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div class="muted small" style="margin-bottom:6px">📅 Choose the dates</div>${rangePicker('cr', st, first)}</div></div>`;
+  return h + `</div>`;
 }
 /* ---------- comparison engine (6.12.14): both periods side by side + difference lines ---------- */
 const FLAT = 2;
