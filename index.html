@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.15">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.15">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.15">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.16">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.16">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Spongie">
-<title>📱 Spongie Mobile</title>
+<meta name="apple-mobile-web-app-title" content="Spongie RS-POS">
+<title>🧽 Spongie RS-POS</title>
 <style>
 :root{--ok:#3ddc97;--bg:#0F1115;--panel:#181C23;--panel2:#20252E;--line:#2A3038;--text:#EDEFF2;--muted:#9AA2B0;--brand:#2BAF7E;--red:#E5484D;--amber:#E9C93B;--blue:#4DA3FF;--orange:#FF9F43;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -22,6 +22,7 @@ button{font:inherit;color:inherit}
 header{padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 8px calc(14px + var(--sal));background:var(--panel);border-bottom:1px solid var(--line);flex:none}
 .hrow{display:flex;align-items:center;gap:8px}
 .hrow h1{flex:1;font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:350px){.hrow h1{font-size:15px}.hrow{gap:6px}}
 .vpill{flex:none;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--amber);background:var(--panel2);color:var(--amber);font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
 .vpill:active{transform:scale(.95)}
 .ib{min-width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:20px;cursor:pointer}
@@ -99,7 +100,7 @@ nav button{min-width:0;overflow:hidden}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.14</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.16</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
     <div id="fresh"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -113,8 +114,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.15';
+const MOB_APP_VERSION = '6.12.16';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.16', date:'2026-12-25', emoji:'🧽', desc:'The app is now called 🧽 Spongie RS-POS. 1) NAME: the header title, page title, lock screen, Version History heading, Data card and the share title all read exactly 🧽 Spongie RS-POS (the header always shows the app name; the shop name still appears in the shop summaries). 2) HOME SCREEN: the icon label is Spongie RS-POS (no emoji, so iPhone and Android cannot drop or garble it). 3) The title shrinks with ... on very narrow phones so the version pill and buttons never move. Nothing else changed; no data or settings are touched.' },
   { version:'6.12.15', date:'2026-12-25', emoji:'📅', desc:'Home: the Today vs last week card is gone; it now lives behind the TOTAL SALES block. 1) TAP TOTAL SALES (it shows Compare ›) to open a full-screen COMPARE sheet with Close at the top and bottom. It starts with Today so far vs the same weekday last week and vs yesterday (same time of day), exactly as before, both periods side by side then green ▲ / red ▼ / orange ▬ difference lines for total sales, number of sales and average sale (plus voids and refunds). 2) CHOOSE WHAT TO COMPARE: chips Day / Days / Month. Day: a date with ‹ › arrows against the same weekday a week earlier, or any other day you pick under Compare with. Days: From / To dates with quick chips Last 7 days, Last 14 days (ending yesterday) and This week, against the previous period of the same length or any From date you pick. Month: ‹ › arrows or a drop-down, against the previous month or the same month last year (shown only when the shop data goes back that far); for the current month choose Same days so far or Whole month. 3) Where the individual sales reach (14 days) the same time of day is used on Day mode, otherwise whole days and it says so. A period without data says no data for that period. 4) The last mode you used is remembered on this phone only. Trends keep working with the same comparison helpers. Read-only, from the data already on your phone, works offline, no cost prices.' },
   { version:'6.12.14', date:'2026-12-25', emoji:'👁️', desc:'Watch views, side-by-side comparisons, cashier date picker. All read-only, own-drawn, from the data already on your phone (works offline). 1) COMPARISONS: every comparison now shows BOTH periods with their names, dates and numbers side by side, then a difference line per measure (total sales, number of sales, average sale, voids, refunds) with the amount and the percent. Green ▲ = up, red ▼ = down, orange ▬ = about the same (within 2%) or not like-for-like (the reason is written next to it); for voids and refunds it is the other way round (up is red). Used for Today vs last week and vs yesterday (same time of day), and for the Trends: this week so far vs last week (same days), this month so far vs last month (same days). Missing data says "no data for last period". 2) HOME: under the status line: that Today comparison, then three one-line chips: Voids & refunds today (red when over your limit), Last cash-up (Over / Short) and Shop health (All good / amber / red); tap a chip to open it. 3) NEW WATCH TAB: voids and refunds list (newest first, time, receipt number, till, cashier, amount; filters All / Voids / Refunds and Any date / Today / 7 days), cash-up over / short chart and list (green balanced, amber small, red big, average and worst), shop health (each till last seen, last backup age, backup size chart, plain verdict; the shop PC being off at closing time is normal). 4) ALERTS (Settings > Alerts, stored only on this phone): voids + refunds per day limit (default 3, 0 = off), cash-up over / short limit (default R50), red shop health. 5) CASHIERS: all time (needs POS 6.12.394) with From / To date pickers and chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time; per cashier sales, total, average sale and share bar plus a grand total; older data without the new block shows the last 30 days with a note. The Sales list has the same picker (it covers the last 400 days the shop sends). 6) STATUS LINE starts with "Refreshed 13:52": the time the app last re-checked the shop data, updated on every automatic re-check even when nothing changed (tap the line to see seconds), then "Shop data 13:02". 7) REMOVED: the "Pick file again" button and hint from the Home screen; picking a file again stays in Settings > Data mode and on the welcome screen. Older data that lacks a block shows "Not in this data yet". Never shows cost prices.' },
   { version:'6.12.13', date:'2026-12-25', emoji:'✂️', desc:'Shorter status line under the title. 1) It now reads "Updated 13:46 · Shop data 13:02" (no seconds; the day is added only if not today) and wraps cleanly so nothing is cut off at any phone width. 2) When the shop data is more than 10 minutes older than the update it turns amber and says how old it is, e.g. "(45 min old)". 3) In manual file mode the hint "Tap Pick file again to refresh" shows as a second, smaller line only when the data is that old. Nothing else changed.' },
@@ -626,7 +628,7 @@ function vStatus(){
   h += `<div class="card"><h3>👥 Staff shifts <span class="muted small">(last 14 days)</span></h3>` + (S.snap.shifts.slice(0, 40).map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(dnice(new Date(x.i)))} · ${hhmm(x.i)} – ${x.o ? hhmm(x.o) : 'still in'}</div></div><div class="r">${x.o ? ((x.o - x.i) / 3600000).toFixed(1) + ' h' : '<span class="pill g">working</span>'}</div></div>`).join('') || '<div class="muted">No clock-in records.</div>') + `</div>`;
   h += `<div class="card"><h3>🧮 Cash-ups</h3>` + (S.snap.cashups.slice(0, 10).map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(whenTxt(Date.parse(c.at)))} · ${esc(c.by)}</div><div class="s">Counted ${money(c.counted)} · expected ${money(c.expected)}</div></div><div class="r"><span class="pill ${Math.abs(c.variance) < 0.005 ? 'g' : 'o'}">${c.variance >= 0 ? '+' : ''}${money(c.variance)}</span></div></div>`).join('') || '<div class="muted">No cash-ups reported.</div>') + `</div>`;
   const ua = Date.parse(S.snap.updatedAt) || 0;
-  h += `<div class="card"><h3>🕒 Data</h3><div class="kv"><span>Shop data from</span><b>${ua ? whenTxt(ua) : '—'}</b></div><div class="kv"><span>Opened on this phone</span><b>${S.fetchedAt ? whenTxt(S.fetchedAt) : '—'}</b></div><div class="kv"><span>Shop</span><b>${esc(S.snap.shop.name || '—')}${S.snap.shop.till ? ' (' + esc(S.snap.shop.till) + ')' : ''}</b></div><div class="kv"><span>POS version</span><b>${esc(S.snap.app || '—')}</b></div><div class="kv"><span>Spongie Mobile</span><b>${MOB_APP_VERSION}</b></div></div>`;
+  h += `<div class="card"><h3>🕒 Data</h3><div class="kv"><span>Shop data from</span><b>${ua ? whenTxt(ua) : '—'}</b></div><div class="kv"><span>Opened on this phone</span><b>${S.fetchedAt ? whenTxt(S.fetchedAt) : '—'}</b></div><div class="kv"><span>Shop</span><b>${esc(S.snap.shop.name || '—')}${S.snap.shop.till ? ' (' + esc(S.snap.shop.till) + ')' : ''}</b></div><div class="kv"><span>POS version</span><b>${esc(S.snap.app || '—')}</b></div><div class="kv"><span>Spongie RS-POS</span><b>${MOB_APP_VERSION}</b></div></div>`;
   return h;
 }
 function vOnboard(){
@@ -987,7 +989,7 @@ const TABS = [['dash','📊','Home'],['sales','🧾','Sales'],['watch','👁️'
 function render(keepScroll){
   const sc = $('scroll').scrollTop;
   $('tabs').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
-  $('ttl').innerHTML = esc(S.snap ? '🧽 ' + (S.snap.shop.name || 'Spongie') : '📱 Spongie Mobile') + '';
+  $('ttl').innerHTML = esc('🧽 Spongie RS-POS');
   $('vpill').textContent = 'v' + MOB_APP_VERSION;
   $('syncbtn').title = mode() === 'onedrive' && isSecure ? 'Refresh from OneDrive' : '';
   let h;
@@ -1027,7 +1029,7 @@ async function deliverReq(type, fields, desc){
   if(!reqOn()){ toast('Changes from the phone are switched off at the POS.'); return false; }
   const f = await signReq(type, fields), name = 'req-' + f.id + '.json';
   let how = '';
-  try{ const file = new File([JSON.stringify(f)], name, { type: 'application/json' }); if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: 'Spongie request' }); how = 'shared'; } }
+  try{ const file = new File([JSON.stringify(f)], name, { type: 'application/json' }); if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: 'Spongie RS-POS request' }); how = 'shared'; } }
   catch(e){ if(e && e.name === 'AbortError') return false; }
   if(!how){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); how = 'downloaded'; }
   S.reqs.unshift({ id: f.id, t: f.t, type, desc, how }); S.reqs = S.reqs.slice(0, 40); await KV.set('reqs', S.reqs);
@@ -1139,7 +1141,7 @@ function bigLimit(){ const v = parseFloat(lsGet('mob_big', '0')); return v > 0 ?
 function unseen(){ return S.alerts.filter(a => !a.seen).length; }
 function bell(){
   const n = unseen(), b = $('bellbadge'); if(b){ b.style.display = n ? 'block' : 'none'; b.textContent = n > 99 ? '99+' : String(n); }
-  try{ document.title = (n ? '(' + n + ') ' : '') + '📱 Spongie Mobile'; }catch(e){}
+  try{ document.title = (n ? '(' + n + ') ' : '') + '🧽 Spongie RS-POS'; }catch(e){}
 }
 function addAlert(id, icon, text){
   if(!alertsOn() || S.alerts.some(a => a.id === id)) return;
@@ -1239,7 +1241,7 @@ function installSheet(){
    <button class="btn" data-act="closesheet">Close</button>`);
 }
 function histSheet(fromSettings){
-  openSheet(`<h2>📜 Version History</h2><div class="muted small" style="margin-bottom:8px">📱 Spongie Mobile — currently v${MOB_APP_VERSION}</div>` + MOB_VERSION_HISTORY.map(h => `<div class="card"><b style="color:var(--amber)">${esc(h.version)}</b> <span class="muted small">${esc(h.date || '')}</span><div style="margin-top:4px">${h.emoji} ${esc(h.desc)}</div></div>`).join('') + (fromSettings ? `<button class="btn" data-act="settings">Back</button>` : '') + `<button class="btn" data-act="closesheet">Close</button>`);
+  openSheet(`<h2>📜 Version History</h2><div class="muted small" style="margin-bottom:8px">🧽 Spongie RS-POS — currently v${MOB_APP_VERSION}</div>` + MOB_VERSION_HISTORY.map(h => `<div class="card"><b style="color:var(--amber)">${esc(h.version)}</b> <span class="muted small">${esc(h.date || '')}</span><div style="margin-top:4px">${h.emoji} ${esc(h.desc)}</div></div>`).join('') + (fromSettings ? `<button class="btn" data-act="settings">Back</button>` : '') + `<button class="btn" data-act="closesheet">Close</button>`);
 }
 async function settingsSheet(){
   const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), rem = !!(await KV.get('key')), tok = !!(await KV.get('tok')), m = mode();
@@ -1278,7 +1280,7 @@ async function pinHash(pin, salt){
 async function showLock(){
   const rec = await KV.get('pin'); if(!rec) return;
   S.locked = true; render();
-  $('lock').innerHTML = `<div style="font-size:42px">🔒</div><div style="font-weight:700;font-size:18px">Spongie Mobile</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="max-width:240px;text-align:center"><div class="err" id="pinerr"></div><button class="btn p" id="pinok" style="max-width:240px">Unlock</button>`;
+  $('lock').innerHTML = `<div style="font-size:42px">🔒</div><div style="font-weight:700;font-size:18px">🧽 Spongie RS-POS</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="max-width:240px;text-align:center"><div class="err" id="pinerr"></div><button class="btn p" id="pinok" style="max-width:240px">Unlock</button>`;
   $('lock').classList.add('show');
   $('pinok').onclick = async () => {
     const v = $('pinin').value, h = await pinHash(v, b64(rec.salt));
