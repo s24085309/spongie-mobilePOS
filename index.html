@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.12">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.12">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.12">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.13">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.13">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,7 +28,8 @@ header{padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 8px calc(14px + va
 .ib:active{transform:scale(.95)}
 .ib.spin span{display:inline-block;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#fresh{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+#fresh{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+#fresh .fh{display:block;font-size:11px;opacity:.85;margin-top:1px}
 #fresh.warn{color:var(--orange)}#fresh.bad{color:var(--red)}
 #ptr{height:0;overflow:hidden;text-align:center;color:var(--muted);font-size:13px;display:flex;align-items:flex-end;justify-content:center;flex:none;background:var(--bg)}
 #ptr div{padding:8px}
@@ -82,7 +83,7 @@ svg text{fill:var(--muted);font-size:9px}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.12</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><label class="ib" id="syncfile" style="display:none;position:relative;overflow:hidden;min-width:auto;padding:0 12px;font-size:14px;font-weight:700;line-height:46px;white-space:nowrap;cursor:pointer">⟳ Pick file again<input type="file" id="file3" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="hrow"><h1 id="ttl">📱 Spongie Mobile</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.13</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><label class="ib" id="syncfile" style="display:none;position:relative;overflow:hidden;min-width:auto;padding:0 12px;font-size:14px;font-weight:700;line-height:46px;white-space:nowrap;cursor:pointer">⟳ Pick file again<input type="file" id="file3" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
     <div id="fresh"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -96,8 +97,9 @@ svg text{fill:var(--muted);font-size:9px}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.12';
+const MOB_APP_VERSION = '6.12.13';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.13', date:'2026-12-25', emoji:'✂️', desc:'Shorter status line under the title. 1) It now reads "Updated 13:46 · Shop data 13:02" (no seconds; the day is added only if not today) and wraps cleanly so nothing is cut off at any phone width. 2) When the shop data is more than 10 minutes older than the update it turns amber and says how old it is, e.g. "(45 min old)". 3) In manual file mode the hint "Tap Pick file again to refresh" shows as a second, smaller line only when the data is that old. Nothing else changed.' },
   { version:'6.12.12', date:'2026-12-25', emoji:'🏷️', desc:'Version pill in the header, like the POS Home Screen. 1) A small pill (e.g. v6.12.12) is always visible at the top of the app. 2) Tap it to open the Version History: every version from newest to oldest, each with its date and what changed, with a Close button. 3) The old Settings link to the same list still works. Also fixed: the list in Settings now really shows newest first. Nothing else changed.' },
   { version:'6.12.11', date:'2026-12-25', emoji:'🔘', desc:'New app icon: the round double-ring RS badge of Rainbow Savers (white face, black rings, soft neon yellow glow on a dark navy rounded square) replaces the trolley for the home screen (iPhone / Android) and the browser tab. 1) The picture files keep their names (apple-touch-icon.png, icon-192/512.png, maskable icon, favicon-32.png) but every link, the manifest and the icon list now carry ?v=6.12.12 so a phone cannot keep showing the old trolley from its cache. 2) The service worker (cache spongie-mobile-shell-4) also stores the icons. 3) To see it on iPhone: remove the old Home Screen icon, open the page again in Safari, reload it, then Add to Home Screen again. Nothing else in the app changed.' },
   { version:'6.12.10', date:'2026-12-25', emoji:'📂', desc:'Open the OneDrive folder from the app. 1) A new "Open OneDrive folder" button opens your OneDrive app (or the OneDrive web page) straight on the folder that holds mobile-summary.json, so you can tap the file there and share / save it. NO sign-in, no Microsoft account details and no password are used by this app. 2) One-time setup: paste the OneDrive folder link once (Share > Copy link on the SPONGIE POS Live Sync > mobile folder) and tap Save. Only https links from onedrive.live.com, 1drv.ms, onedrive.com or sharepoint.com are accepted; anything else is refused with a plain message. 3) The link is kept only on this phone, never sent anywhere and never written to the data file. Test and Clear buttons, plus a collapsible 3-step help card. 4) Without internet the button simply cannot load the page; the app keeps working. Strict CSP unchanged.' },
@@ -643,8 +645,14 @@ function updateFresh(){
   const el = $('fresh');
   if(!S.snap){ el.textContent = mode() === 'onedrive' && isSecure ? 'Tap ⟳ to load from OneDrive' : 'No data yet'; el.className = ''; return; }
   const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua;
-  el.textContent = `Updated ${hhmmss(S.fetchedAt)} · shop data from ${ua ? whenTxt(ua) : '—'}` + (S.offline ? ' · offline — showing last copy' : '') + (mode() === 'onedrive' && isSecure ? (autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off') : ' · manual: tap “Pick file again”');
-  el.className = age > 7200000 ? 'bad' : age > 900000 ? 'warn' : '';
+  const gap = Math.max(0, (S.fetchedAt || Date.now()) - ua), old = ua && gap > 600000, man = !(mode() === 'onedrive' && isSecure);
+  const agoTxt = gap >= 7200000 ? Math.round(gap / 3600000) + ' h old' : Math.round(gap / 60000) + ' min old';
+  let t = `Updated ${whenTxt(S.fetchedAt)} · Shop data ${ua ? whenTxt(ua) : '—'}` + (old ? ` (${agoTxt})` : '');
+  if(S.offline) t += ' · offline, last copy';
+  if(!man) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
+  el.textContent = t;
+  if(man && old){ const h = document.createElement('span'); h.className = 'fh'; h.textContent = 'Tap Pick file again to refresh'; el.appendChild(h); }
+  el.className = age > 7200000 ? 'bad' : (age > 900000 || old) ? 'warn' : '';
 }
 
 /* ---------- requests to the shop (6.12.8): signed request files, never a OneDrive write ---------- */
