@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.18">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.18">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.18">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.19">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.19">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -98,8 +98,8 @@ nav button{min-width:0;overflow:hidden}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.18</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
-    <div class="frow"><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button></div>
+    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.19</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="frow"><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
   <div id="scroll"><div id="view"></div></div>
@@ -112,8 +112,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.18';
+const MOB_APP_VERSION = '6.12.19';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.19', date:'2026-12-25', emoji:'🔎', desc:'Three new read-only features (they need the Main till on POS 6.12.395 or newer; until then the app says so plainly and everything else works as before). 1) PRODUCT LOOK-UP: a 🔎 button next to the Health button at the top of the app and a Product look-up button on the Stock tab. Type a name or barcode (same smart search as the Stock list: every word must match, case, spacing and accents ignored) or, where your phone supports it, scan with the camera (not available on iPhone Safari - the app says so and you type instead). The result card shows name, barcode, category, price, stock (out of stock / low flagged), sold in the last 7 days, sold in the last 30 days and when it last sold (date and how many days ago, or Not sold in the shop data). 2) TILL MESSAGES: the 🆘 messages from your cashiers appear at the top of the 🔔 Inbox as Till 1 - Cashier: text with the time, newest first (last 30 days, text only, pictures show as 📎 attachment); unread count on the bell; a local alert (and a notification if you switched them on) while the app is open. 3) WEATHER + SOLAR: a small chip at the top shows the temperature with a drawn weather icon (and the solar-panel icon in the POS colours when rain or storms are coming); tap it for the next 12 hours and the battery-charging reminder; once a day while the app is open you get an alert when it is orange or red. Nothing new is loaded from the internet: it all comes from the encrypted summary the shop already publishes.' },
   { version:'6.12.18', date:'2026-12-25', emoji:'🧹', desc:'Simpler Home: the Voids & refunds today and Last cash-up buttons are removed from the Home screen (the row is gone, no gap). Health pill, Compare button and Cashiers card stay. Your alerts for too many voids / refunds and for a cash-up that is over or short still work as before (limits in Settings > Alerts) and still appear in the Inbox; the voids and cash-up pages are still inside the Health pill. 5) CASHIERS DATES: a big Choose dates button at the top of the Cashiers card opens a full-screen Choose dates sheet (From and To date pickers with day steppers, chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time, Show cashiers); the heading shows the range and every number in the card (sales, total, average, shares, grand total) follows it. From after To is swapped with a message, future dates are set to today, and a range before the data starts says how far back it goes. The last range is remembered on this phone only. The small picker at the bottom of the card is replaced by this sheet.' },
   { version:'6.12.17', date:'2026-12-25', emoji:'🧭', desc:'Simpler bottom menu: the Watch tab is gone (5 tabs again, normal-size labels). 1) HOME CHIPS: the Voids & refunds today and Last cash-up buttons on Home now show the key info on the button itself (Voids 2 · Refunds 1 · R340, red when over your limit; Last cash-up: Short R20 in green / amber / red) and carry a red count dot when they need attention. 2) TAP A CHIP: it opens the full view (voids and refunds list with its filters, cash-up over / short chart, shop health card) as a full-screen sheet with Close and quick pills at the top to hop between Voids, Cash-ups and Health. 3) SHOP HEALTH BUTTON now lives in the header, next to the Refreshed line: a small pill with a green / amber / red dot and the word Health (44 px tap target); it replaces the Shop health chip on Home. Alerts are unchanged. 4) CASHIERS date picker now sits at the BOTTOM of the Cashiers card (below the list and total), with Today / Yesterday / 7 days / 30 days / This month / Last month / This year / All time chips and From / To dates; the card heading shows the chosen range (Cashiers · All time). Read-only, nothing new loaded, no change to the data format.' },
   { version:'6.12.16', date:'2026-12-25', emoji:'🧽', desc:'The app is now called 🧽 Spongie RS-POS. 1) NAME: the header title, page title, lock screen, Version History heading, Data card and the share title all read exactly 🧽 Spongie RS-POS (the header always shows the app name; the shop name still appears in the shop summaries). 2) HOME SCREEN: the icon label is Spongie RS-POS (no emoji, so iPhone and Android cannot drop or garble it). 3) The title shrinks with ... on very narrow phones so the version pill and buttons never move. Nothing else changed; no data or settings are touched.' },
@@ -215,7 +216,7 @@ function mode(){ return lsGet('mob_mode', 'file'); }
 let toastT;
 function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 3200); }
 function openSheet(html){ $('sheet').classList.remove('full'); $('sheet').innerHTML = html; $('sheetbg').classList.add('show'); $('sheet').scrollTop = 0; }
-function closeSheet(){ S.wopen = false;  $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
+function closeSheet(){ S.wopen = false; try{ lkStop(); }catch(e){}  $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
 
 /* ---------- crypto ---------- */
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -235,11 +236,13 @@ function checkEnv(env){
 }
 function normInner(j){
   if(!j || typeof j !== 'object' || !Array.isArray(j.days)) throw new Error('badinner');
-  if(!j._has) j._has = {}; ['sales','cashups','shifts','inbox'].forEach(k => { if(j._has[k] == null) j._has[k] = Array.isArray(j[k]); });
+  if(!j._has) j._has = {}; ['sales','cashups','shifts','inbox','tillMsgs'].forEach(k => { if(j._has[k] == null) j._has[k] = Array.isArray(j[k]); }); if(j._has.sold == null) j._has.sold = !!(j.sold && typeof j.sold === 'object' && !Array.isArray(j.sold)); if(j._has.weather == null) j._has.weather = !!(j.weather && typeof j.weather === 'object');
   j.shop = j.shop || {}; j.status = j.status || {}; j.status.tills = j.status.tills || []; j.status.backups = j.status.backups || [];
   j.hours = j.hours || []; j.top = j.top || []; j.cashiers = j.cashiers || []; j.lowStock = j.lowStock || []; j.quotes = j.quotes || [];
   j.inventory = j.inventory || { count: 0, items: [] }; j.inventory.items = j.inventory.items || [];
-  ['sales','specials','ads','owing','shifts','cashups','inbox'].forEach(k => { if(!Array.isArray(j[k])) j[k] = []; });
+  ['sales','specials','ads','owing','shifts','cashups','inbox','tillMsgs'].forEach(k => { if(!Array.isArray(j[k])) j[k] = []; });
+  if(!j.sold || typeof j.sold !== 'object' || Array.isArray(j.sold)) j.sold = null;
+  if(!j.weather || typeof j.weather !== 'object' || !j.weather.now) j.weather = null;
   return j;
 }
 function askCode(msg){
@@ -590,7 +593,7 @@ function vStock(){
   }else list = inv;
   const res = words.length ? list.filter(x => hit(words, x.h, x.hc)) : list;
   let h = `<input type="search" id="invq" placeholder="🔍 Search name, barcode, category" value="${esc(S.invQ)}" autocomplete="off" autocorrect="off" spellcheck="false">`;
-  h += invSegs() + `<button class="btn" data-act="cntopen">🔢 Count stock</button>`;
+  h += invSegs() + `<button class="btn" data-act="lk">🔎 Product look-up</button><button class="btn" data-act="cntopen">🔢 Count stock</button>`;
   h += `<div class="muted small" style="margin:4px 2px 8px" id="invcount">${int(res.length)} item${res.length === 1 ? '' : 's'}${S.snap.inventory.truncated ? ' · list was cut short on the POS (too big)' : ''}</div><div id="invlist">${invRows(res)}</div>`;
   S._res = res;
   return h;
@@ -766,6 +769,7 @@ function watchAlerts(){
   const lim = vrLimit(), t = vrToday(), tk = ymd(new Date());
   if(lim && t.n > lim) addAlert('vrlim-' + tk + '-' + lim, '🚫', 'Voids + refunds today: ' + t.n + ' (your limit is ' + lim + ')');
   if(has('cashups')){ const cl = cuLimit(), l7 = Date.now() - 7 * DAY; S.snap.cashups.forEach(c => { if(c && Math.abs(Number(c.variance)) > cl && tsOf(c.at) >= l7) addAlert('cu-' + c.at + '-' + cl, '🧮', 'Cash-up ' + varWord(c.variance) + ' (' + whenTxt(tsOf(c.at)) + (c.by ? ', ' + c.by : '') + ')'); }); }
+  try{ const W = S.snap.weather, sl = W && W.solar; if(sl && (sl.level === 'orange' || sl.level === 'red')) addAlert('sol-' + tk, '🔋', 'Solar / battery: ' + String(sl.msg || '')); }catch(e){}
   const H = healthCalc(); if(H.lv === 'r' && H.any) addAlert('hl-' + H.reds.join('|').replace(/\d+/g, '#') + '-' + tk, '🛑', 'Shop health: ' + H.reds.join(' · '));
 }
 function watchSheet(keep){
@@ -1033,7 +1037,7 @@ function render(keepScroll){
   $('view').innerHTML = h; try{ wireFile2(); }catch(e){}
   $('scroll').scrollTop = keepScroll ? sc : 0;
   if(S.snap && !S.locked) updateFresh();
-  try{ healthBtn(); if(S.wopen && $('sheetbg').classList.contains('show')) watchSheet(true); }catch(e){}
+  try{ healthBtn(); wxBtn(); if(S.wopen && $('sheetbg').classList.contains('show')) watchSheet(true); }catch(e){}
   try{ bell(); }catch(e){}
 }
 function updateFresh(){
@@ -1169,11 +1173,124 @@ async function cntAdd(){
   if(!(v >= 0 && v <= 1000000)){ toast('Type the number you counted'); return; }
   S.cnt = S.cnt.filter(c => c.b !== x.b); S.cnt.push({ b: x.b, n: x.n, counted: v, was: x.s }); await KV.set('cnt', S.cnt); S.cntSel = null; cntSheet('');
 }
+/* ---------- 6.12.19: product look-up (read-only) ---------- */
+let lkStream = null;
+function lkStop(){ try{ if(lkStream){ lkStream.getTracks().forEach(t => t.stop()); } }catch(e){} lkStream = null; const b = $('lkvidbox'); if(b) b.innerHTML = ''; }
+function lkCanScan(){ return 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function lkFind(q){
+  const inv = buildInv(), qq = q.trim(); if(!qq) return [];
+  const ex = inv.filter(x => x.b === qq); if(ex.length) return ex;
+  if(/^\d{6,14}$/.test(qq)){ const z = qq.replace(/^0+/, ''); const e2 = inv.filter(x => x.b.replace(/^0+/, '') === z); if(e2.length) return e2; }
+  const w = matchWords(qq); return inv.filter(x => hit(w, x.h, x.hc)).slice(0, 12);
+}
+function soldOf(b){
+  const m = S.snap.sold; if(!m) return null;
+  if(m[b]) return m[b];
+  const z = String(b).replace(/^0+/, ''); if(!z) return null;
+  if(!S._sold0){ S._sold0 = {}; for(const k in m) S._sold0[k.replace(/^0+/, '')] = m[k]; }
+  return S._sold0[z] || null;
+}
+function lkResRows(list, q){
+  if(!q.trim()) return '';
+  return list.length ? `<div class="card" style="padding:4px 14px;margin-top:8px">` + list.map(x => `<div class="row" data-act="lkpick" data-b="${esc(x.b)}"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.b)}${x.c ? ' · ' + esc(x.c) : ''}</div></div><div class="r">${money(x.p)}<div class="s">${int(x.s)} in stock</div></div></div>`).join('') + `</div>` : '<div class="muted" style="padding:12px 0">Not found in the shop list.</div>';
+}
+function lkCard(x){
+  const low = (S.snap.lowStock || []).find(l => l.barcode === x.b), kv = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+  const stock = x.s <= 0 ? `<span class="pill r">Out of stock</span> ${int(x.s)}` : (low || (S.snap.lowStock || []).some(l => l.barcode === x.b)) ? `<span class="pill o">Low</span> ${int(x.s)}${low ? ' (min ' + int(low.min) + ')' : ''}` : int(x.s);
+  let sold;
+  if(!S.snap.sold) sold = `<div class="muted small" style="margin-top:8px">Sales info needs the POS update (Main till on 6.12.395 or newer).</div>`;
+  else{
+    const a = soldOf(x.b), qn = v => (Math.round(v * 1000) / 1000).toLocaleString('en-ZA', { maximumFractionDigits: 3 });
+    if(a){
+      const d0 = new Date(); d0.setHours(0, 0, 0, 0); const l0 = new Date(a[2]); l0.setHours(0, 0, 0, 0); const n = Math.round((d0.getTime() - l0.getTime()) / DAY);
+      sold = kv('Sold in the last 7 days', qn(a[0])) + kv('Sold in the last 30 days', qn(a[1])) + kv('Last sold', esc(dlong(ymd(new Date(a[2])))) + ' ' + hhmm(a[2]) + ' <span class="muted small">(' + (n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago') + ')</span>');
+    }else sold = kv('Sold in the last 7 days', '0') + kv('Sold in the last 30 days', '0') + kv('Last sold', S.snap.soldTruncated ? 'Not in the recent list (list was cut short)' : 'Not sold in the shop data');
+  }
+  return `<h2>${esc(x.n)}</h2>` + kv('Barcode', esc(x.b)) + (x.c ? kv('Category', esc(x.c)) : '') + kv('Price', money(x.p)) + kv('In stock', stock) + sold + `<div class="muted small" style="margin-top:6px">Sold counts are the last 7 / 30 days up to the shop data time; voided and refunded sales are not counted.</div><button class="btn" data-act="lkback">🔎 Look up another</button><button class="btn" data-act="closesheet">Close</button>`;
+}
+function lkPick(b){ const x = findInv(b); if(!x){ toast('Not in the shop list: ' + b); return; } lkStop(); openSheet(lkCard(x)); }
+function lkInput(v){
+  const r = lkFind(v), box = $('lkres'); if(!box) return;
+  if(r.length === 1 && (r[0].b === v.trim() || r[0].b.replace(/^0+/, '') === v.trim().replace(/^0+/, '')) && /^\d{6,14}$/.test(v.trim())){ lkPick(r[0].b); return; }
+  box.innerHTML = lkResRows(r, v);
+}
+function lkSheet(pre){
+  if(!S.snap){ toast('No shop data yet'); return; }
+  const sc = lkCanScan();
+  openSheet(`<h2>🔎 Product look-up</h2><div class="muted small">Type a name or barcode${sc ? ', or scan it with the camera' : ''}. Price, stock and sales for one product.</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><input id="lkq" type="search" placeholder="Name or barcode" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(pre || '')}">${sc ? '<button class="ib" data-act="lkscan" style="flex:none" aria-label="Scan with the camera">📷</button>' : ''}</div>
+    ${sc ? '' : '<div class="muted small" id="lknoscan" style="margin-top:6px">Camera scanning is not available on this phone or browser (iPhone Safari cannot do it) - type the name or barcode.</div>'}
+    <div id="lkvidbox"></div><div id="lkres">${lkResRows(lkFind(pre || ''), pre || '')}</div><button class="btn" data-act="closesheet">Close</button>`);
+  setTimeout(() => { try{ $('lkq').focus(); }catch(e){} }, 60);
+}
+async function lkScan(){
+  try{
+    const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39'] });
+    lkStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    $('lkvidbox').innerHTML = '<video id="lkvid" playsinline muted autoplay style="width:100%;border-radius:12px;margin-top:8px"></video><button class="btn" data-act="lkstop">Stop camera</button>';
+    const v = $('lkvid'); v.srcObject = lkStream; await v.play();
+    const loop = async () => {
+      if(!lkStream) return;
+      try{ const r = await det.detect(v); if(r && r[0] && r[0].rawValue){ const code = r[0].rawValue; lkStop(); const f = lkFind(code); if(f.length === 1) lkPick(f[0].b); else { $('lkq').value = code; $('lkres').innerHTML = lkResRows(f, code) || '<div class="muted" style="padding:12px 0">Not found in the shop list: ' + esc(code) + '</div>'; } return; } }catch(e){}
+      setTimeout(loop, 300);
+    };
+    loop();
+  }catch(e){ lkStop(); toast('The camera is not available here - type the barcode.'); }
+}
+/* ---------- 6.12.19: till messages (the cashiers' 🆘 messages, read-only) ---------- */
+function tmReadT(){ const v = parseInt(lsGet('mob_tmread', ''), 10); return isFinite(v) && v > 0 ? v : Date.now() - 7 * DAY; }
+function tmUnread(){ if(!S.snap || !S.snap.tillMsgs || S.locked) return 0; const t = tmReadT(); return S.snap.tillMsgs.filter(m => m.t > t).length; }
+function tmMarkRead(){ if(!S.snap || !S.snap.tillMsgs) return; let mx = tmReadT(); S.snap.tillMsgs.forEach(m => { if(m.t > mx) mx = m.t; }); lsSet('mob_tmread', String(mx)); }
+function tmLine(m, n){ const t = String(m.text || '').replace(/\s+/g, ' ').slice(0, n || 400); return (m.till || 'Till') + (m.from ? ' · ' + m.from : '') + ': ' + t + (m.att ? ' 📎' : ''); }
+function tmRow(m, isNew){
+  return `<div class="row" style="cursor:default;align-items:flex-start;padding:10px 2px"><div class="l"><div class="t">${isNew ? '<span class="pill o" style="margin-right:6px">New</span>' : ''}🆘 ${esc(m.till || 'Till')}${m.from ? ' · ' + esc(m.from) : ''}</div><div class="s" style="white-space:pre-wrap;color:var(--text);font-size:14px">${esc(String(m.text || '').slice(0, 1500))}${m.att ? '<div class="muted small">📎 attachment' + (m.att > 1 ? ' (' + int(m.att) + ')' : '') + ' (open it on the POS)</div>' : ''}</div><div class="s">${esc(whenTxt(m.t))}</div></div></div>`;
+}
+/* ---------- 6.12.19: weather + solar chip ---------- */
+const SOLC = { none: '#2e9e5b', amber: '#f0b429', orange: '#f57c00', red: '#e53935' };
+function wxKind(c){ c = Number(c); return c === 0 ? 'clear' : c <= 2 ? 'part' : c === 3 ? 'cloud' : (c === 45 || c === 48) ? 'fog' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 95 ? 'storm' : c >= 51 ? 'rain' : 'cloud'; }
+function wxIcon(code, day, px){
+  const k = wxKind(code), sz = px || 22, cl = '<path d="M7 19h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.8 4.8 0 0 0 7 19z" fill="#cfd8e3"/>', dk = '<path d="M7 17h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 7.5 4.8 4.8 0 0 0 7 17z" fill="#8fa0b3"/>';
+  const sun = '<circle cx="12" cy="12" r="4.5" fill="#ffd54a"/><g stroke="#ffd54a" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></g>', moon = '<path d="M16 3.5A8.5 8.5 0 1 0 20.5 15 7 7 0 0 1 16 3.5z" fill="#f3e9a6"/>';
+  let b;
+  if(k === 'clear') b = day ? sun : moon;
+  else if(k === 'part') b = (day ? '<g transform="translate(-3 -4) scale(.75)">' + sun + '</g>' : '<g transform="translate(-2 -3) scale(.7)">' + moon + '</g>') + '<g transform="translate(2 3) scale(.85)">' + cl + '</g>';
+  else if(k === 'cloud') b = '<g transform="translate(0 2)">' + cl + '</g>';
+  else if(k === 'fog') b = '<g transform="translate(0 -2)">' + cl + '</g><g stroke="#9fb0c3" stroke-width="2" stroke-linecap="round"><path d="M5 19h14M7 22h10"/></g>';
+  else if(k === 'rain') b = '<g transform="translate(0 -2)">' + dk + '</g><g stroke="#4aa3ff" stroke-width="2" stroke-linecap="round"><path d="M8 19l-1 3M12 19l-1 3M16 19l-1 3"/></g>';
+  else if(k === 'snow') b = '<g transform="translate(0 -2)">' + dk + '</g><g fill="#fff"><circle cx="8" cy="20" r="1.4"/><circle cx="12" cy="21.5" r="1.4"/><circle cx="16" cy="20" r="1.4"/></g>';
+  else b = '<g transform="translate(0 -3)">' + dk + '</g><path d="M13 14l-3.5 5H12l-1 4 4.5-6H12.5z" fill="#ffd54a"/>';
+  return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true" style="display:block;flex:none">${b}</svg>`;
+}
+function solIcon(col, px){ px = px || 24; return `<svg viewBox="0 0 48 44" width="${px}" height="${px}" aria-hidden="true" style="display:block;overflow:visible;flex:none"><circle cx="9" cy="8" r="5" fill="#ffd54a"/><g stroke="#ffd54a" stroke-width="2" stroke-linecap="round"><path d="M9 -1V1M0 8H2M17 8H19M2.5 1.5L4 3M15.5 1.5L14 3"/></g><path d="M14 14H44L38 32H8Z" fill="#1d5fb8" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/><g stroke="#8fc2ff" stroke-width="1.4"><path d="M24 14L18 32M34 14L28 32M11 23H41"/></g><path d="M23 32V38M13 40H33" stroke="${col}" stroke-width="3" stroke-linecap="round"/><g transform="translate(34 22)"><rect x="0" y="0" width="13" height="8" rx="2" fill="#fff" stroke="${col}" stroke-width="1.6"/><rect x="13" y="2.5" width="2" height="3" fill="${col}"/><path d="M7 1L4 4.5H7L5.5 7L9.5 3.2H7Z" fill="${col}"/></g></svg>`;
+}
+function solWarn(W){ return !!(W && W.solar && (W.solar.level === 'amber' || W.solar.level === 'orange' || W.solar.level === 'red')); }
+function wxBtn(){
+  const b = $('wbtn'), l = $('lkbtn'); if(!b) return;
+  if(l) l.style.display = S.snap && !S.locked ? 'inline-flex' : 'none';
+  const W = S.snap && !S.locked ? S.snap.weather : null;
+  if(!W){ b.style.display = 'none'; b.innerHTML = ''; return; }
+  b.style.display = 'inline-flex'; b.style.gap = '6px';
+  const tmp = Math.round(Number(W.now.temp)), old = W.old || (W.updated && Date.now() - W.updated > 26 * 3600000);
+  b.innerHTML = wxIcon(W.now.code, W.now.day, 22) + `<span>${isFinite(tmp) ? tmp + '°' : '–'}</span>` + (solWarn(W) ? solIcon(SOLC[W.solar.level], 22) : '');
+  b.title = 'Weather' + (solWarn(W) ? ' · Solar: ' + W.solar.msg : '') + (old ? ' (old forecast)' : ''); b.setAttribute('aria-label', b.title);
+  if(solWarn(W)) b.style.borderColor = SOLC[W.solar.level]; else b.style.borderColor = '';
+}
+function wxSheet(){
+  const W = S.snap && S.snap.weather; if(!W) return;
+  const n = W.now, old = W.old || (W.updated && Date.now() - W.updated > 26 * 3600000), sl = W.solar;
+  const hrs = (W.next || []).map(h => `<div class="tile" style="text-align:center;padding:8px 4px"><div class="k">${esc(h.h)}:00</div><div style="display:flex;justify-content:center;margin:4px 0">${wxIcon(h.code, h.day, 24)}</div><div class="v" style="font-size:15px">${Math.round(h.temp)}°</div><div class="k">${h.pop ? Math.round(h.pop) + '%' : ''}&nbsp;</div></div>`).join('');
+  let sol = '';
+  if(sl){
+    const col = SOLC[sl.level] || SOLC.none, names = ['Normal', 'Cloudy', 'Rain expected', 'Heavy rain', 'Thunderstorms'];
+    sol = `<div class="card" style="border-left:6px solid ${col}"><div style="display:flex;gap:10px;align-items:flex-start"><div>${solIcon(col, 38)}</div><div style="min-width:0"><b>Solar / battery</b><div style="margin:3px 0 6px">${esc(sl.msg || '')}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${(sl.days || []).map(d => `<span class="pill" style="border-bottom:3px solid ${['#2e9e5b', '#8aa0b4', '#f0b429', '#f57c00', '#e53935'][d[1]] || '#2e9e5b'}"><b>${esc(d[0])}</b> ${names[d[1]] || ''}</span>`).join('')}</div></div></div></div>`;
+  }
+  openSheet(`<h2>🌤️ Weather${W.label ? ' · ' + esc(W.label) : ''}</h2><div style="display:flex;align-items:center;gap:14px;margin:6px 0 10px">${wxIcon(n.code, n.day, 56)}<div><div class="big" style="margin:0">${Math.round(n.temp)}°C</div><div class="muted small">Feels ${Math.round(n.feels)}° · High ${Math.round(n.hi)}° · Low ${Math.round(n.lo)}°${n.pop ? ' · Rain chance ' + Math.round(n.pop) + '%' : ''}</div></div></div>${sol}<h3 style="color:var(--amber);font-size:14px;margin:8px 0 4px">Next 12 hours</h3><div class="grid" style="grid-template-columns:repeat(4,1fr)">${hrs}</div><div class="muted small" style="margin-top:8px">Forecast from the shop till, ${W.updated ? esc(whenTxt(W.updated)) : ''}${old ? ' - <b>this forecast is old</b>' : ''}. ${sl ? '' : 'The Solar warning is switched off on the till.'}</div><button class="btn" data-act="closesheet">Close</button>`);
+}
 /* ---------- alerts + inbox (local, only while the app is open) ---------- */
 function alertsOn(){ return lsGet('mob_alerts', '1') !== '0'; }
 function notifyOn(){ return lsGet('mob_notify', '0') === '1' && typeof Notification !== 'undefined' && Notification.permission === 'granted'; }
 function bigLimit(){ const v = parseFloat(lsGet('mob_big', '0')); return v > 0 ? v : 0; }
-function unseen(){ return S.alerts.filter(a => !a.seen).length; }
+function unseen(){ return S.alerts.filter(a => !a.seen && String(a.id).indexOf('tm-') !== 0).length + tmUnread(); }
 function bell(){
   const n = unseen(), b = $('bellbadge'); if(b){ b.style.display = n ? 'block' : 'none'; b.textContent = n > 99 ? '99+' : String(n); }
   try{ document.title = (n ? '(' + n + ') ' : '') + '🧽 Spongie RS-POS'; }catch(e){}
@@ -1199,6 +1316,7 @@ function snapAlerts(prev, next){
   }
   const b0 = prev.status.backups[0], b1 = next.status.backups[0];
   if(b1 && !b1.ok && !(b0 && b0.name === b1.name && b0.at === b1.at)) addAlert('bk-' + b1.name + b1.at, '💾', 'A backup failed: ' + b1.name);
+  if(prev.tillMsgs && (prev._has && prev._has.tillMsgs)){ const pt = new Set(prev.tillMsgs.map(m => m.id)); next.tillMsgs.forEach(m => { if(!pt.has(m.id) && Date.now() - m.t < 12 * 3600000) addAlert('tm-' + m.id, '🆘', tmLine(m, 140)); }); }
   const pi = new Set(prev.inbox.map(m => m.id));
   next.inbox.forEach(m => { if(!pi.has(m.id)) addAlert('ib-' + m.id, m.k === 'req-ok' ? '✅' : m.k === 'req-no' ? '⛔' : '📣', m.x); });
 }
@@ -1211,10 +1329,11 @@ function timeAlerts(){
   bell();
 }
 function inboxSheet(){
-  const al = S.alerts, sn = S.snap ? S.snap.inbox.filter(m => m.k === 'announce') : [];
-  al.forEach(a => { a.seen = true; }); KV.set('alerts', al); bell();
+  const al = S.alerts.filter(a => String(a.id).indexOf('tm-') !== 0), sn = S.snap ? S.snap.inbox.filter(m => m.k === 'announce') : [];
+  const tms = S.snap && S.snap.tillMsgs ? S.snap.tillMsgs.slice().sort((a, b) => b.t - a.t) : [], tmNew = tmReadT();
+  S.alerts.forEach(a => { a.seen = true; }); KV.set('alerts', S.alerts); tmMarkRead(); bell();
   const rq = S.reqs.map(r => { const st = reqStatus(r), m = S.snap && S.snap.inbox.find(x => x.rid === r.id); return `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(r.desc)}</div><div class="s">${esc(whenTxt(r.t))}${m ? ' · ' + esc(m.x) : ''}</div></div><div class="r"><span class="pill ${st[0]}">${st[1]}</span></div></div>`; }).join('');
-  openSheet(`<h2>🔔 Inbox</h2>${sn.length ? `<div class="card"><h3>📣 From the shop</h3>${sn.map(m => `<div style="margin:4px 0">${esc(m.x)}</div>`).join('')}</div>` : ''}
+  openSheet(`<h2>🔔 Inbox</h2>${S.snap && has('tillMsgs') ? `<div class="card"><h3>🆘 Messages from the tills <span class="muted small">(last 30 days)</span></h3>${tms.map(m => tmRow(m, m.t > tmNew)).join('') || '<div class="muted">No messages from the tills.</div>'}</div>` : (S.snap ? '<div class="card"><h3>🆘 Messages from the tills</h3><div class="muted">Till messages need the POS update (6.12.395 or newer) on the Main till.</div></div>' : '')}${sn.length ? `<div class="card"><h3>📣 From the shop</h3>${sn.map(m => `<div style="margin:4px 0">${esc(m.x)}</div>`).join('')}</div>` : ''}
     <div class="card"><h3>⚠️ Alerts <span class="muted small">(while the app is open)</span></h3>${al.map(a => `<div class="row" style="cursor:default;min-height:0;padding:9px 2px"><div class="l"><div class="t">${a.icon} ${esc(a.x)}</div><div class="s">${esc(whenTxt(a.t))}</div></div></div>`).join('') || '<div class="muted">No alerts.</div>'}</div>
     <div class="card"><h3>📲 My requests</h3>${rq || '<div class="muted">None yet.</div>'}</div>
     ${reqOn() ? '<button class="btn p" data-act="rqmsg">✉️ Message the shop</button>' : ''}${al.length ? '<button class="btn" data-act="alclear">Clear alerts</button>' : ''}<button class="btn" data-act="settings">⚙️ Alert settings</button><button class="btn" data-act="closesheet">Close</button>`);
@@ -1342,7 +1461,7 @@ document.addEventListener('click', async e => {
   else if(a === 'day') daySheet(t.dataset.d);
   else if(a === 'sale') saleSheet(t.dataset.id);
   else if(a === 'inbox') inboxSheet();
-  else if(a === 'alclear'){ S.alerts = []; await KV.set('alerts', S.alerts); bell(); inboxSheet(); }
+  else if(a === 'alclear'){ S.alerts = S.alerts.filter(z => String(z.id).indexOf('tm-') === 0); await KV.set('alerts', S.alerts); bell(); inboxSheet(); }
   else if(a === 'rqprice') priceSheet(t.dataset.b);
   else if(a === 'rqphoto') photoSheet(t.dataset.b);
   else if(a === 'rqord') orderedAsk(t.dataset.b);
@@ -1350,6 +1469,12 @@ document.addEventListener('click', async e => {
   else if(a === 'rqcount'){ const x = findInv(t.dataset.b); S.cntSel = x || null; cntSheet(x ? x.b : ''); }
   else if(a === 'sptoggle'){ const sp = S.snap.specials.find(z => String(z.id) === t.dataset.id); if(sp) await deliverReq('special', { sid: sp.id, active: !sp.active }, 'Special "' + sp.name + '": ' + (sp.active ? 'pause' : 'activate')); }
   else if(a === 'cntopen'){ S.cntSel = null; cntSheet(''); }
+  else if(a === 'lk') lkSheet('');
+  else if(a === 'lkscan') lkScan();
+  else if(a === 'lkstop') lkStop();
+  else if(a === 'lkpick') lkPick(t.dataset.b);
+  else if(a === 'lkback') lkSheet('');
+  else if(a === 'wx') wxSheet();
   else if(a === 'cntpick') cntPick(t.dataset.b);
   else if(a === 'cntadd') cntAdd();
   else if(a === 'cntscan') cntScan();
@@ -1399,6 +1524,7 @@ $('fresh').addEventListener('click', () => { S.freshSec = !S.freshSec; updateFre
 document.addEventListener('input', e => {
   if(e.target.id === 'invq'){ S.invQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { S.invShown = 60; const pos = e.target.selectionStart; render(true); const i = $('invq'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(x){} }, 180); }
   else if(e.target.id === 'saleq'){ S.saleQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('saleq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
+  else if(e.target.id === 'lkq'){ lkInput(e.target.value); }
   else if(e.target.id === 'cntq'){ $('cntres').innerHTML = cntResHtml(e.target.value); const ex = cntFind(e.target.value); if(ex.length === 1 && ex[0].b === e.target.value.trim()) cntPick(ex[0].b); }
   else if(e.target.id === 'quoq'){ S.quoQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('quoq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
 });
