@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://api.onedrive.com https://onedrive.live.com https://*.microsoftpersonalcontent.com https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.20">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.20">
-<link rel="manifest" href="manifest.webmanifest?v=6.12.20">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.21">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.21">
+<link rel="manifest" href="manifest.webmanifest?v=6.12.21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -37,6 +37,15 @@ header{padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 8px calc(14px + va
 #fresh{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
 #fresh .fh{display:block;font-size:11px;opacity:.85;margin-top:1px}
 #fresh.warn{color:var(--orange)}#fresh.bad{color:var(--red)}
+#syncbtn{display:none!important}
+.rfb{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--brand);background:var(--brand);color:#06130d;font-size:16px;font-weight:800;cursor:pointer}
+.rfb:active{transform:scale(.96)}.rfb.busy .rfi{display:inline-block;animation:sp 1s linear infinite}
+#fresh.ok{color:var(--ok)}
+#ferr{font-size:12px;line-height:1.4;margin-top:4px;color:var(--orange);overflow-wrap:anywhere}#ferr:empty{display:none}#ferr.bad{color:var(--red)}
+details.adv{margin:10px 0}details.adv>summary{cursor:pointer;font-weight:800;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);min-height:46px;list-style:none}
+details.adv>summary::-webkit-details-marker{display:none}details.adv[open]>summary{margin-bottom:10px}
+.lnk{width:100%;margin-top:6px;letter-spacing:0}
+#scode::placeholder,#wcode::placeholder,#codein::placeholder{letter-spacing:0;text-transform:none}
 #ptr{height:0;overflow:hidden;text-align:center;color:var(--muted);font-size:13px;display:flex;align-items:flex-end;justify-content:center;flex:none;background:var(--bg)}
 #ptr div{padding:8px}
 #scroll{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:12px calc(14px + var(--sar)) 24px calc(14px + var(--sal))}
@@ -103,8 +112,9 @@ nav button{min-width:0;overflow:hidden}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.19</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
-    <div class="frow"><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
+    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.21</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="frow"><button class="rfb" id="rfbtn" data-act="refresh" aria-label="Refresh"><span class="rfi">🔄</span><span id="rfbl">Refresh</span></button><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
+    <div id="ferr"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
   <div id="scroll"><div id="view"></div></div>
@@ -117,8 +127,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.20';
+const MOB_APP_VERSION = '6.12.21';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.21', date:'2026-12-26', emoji:'🔄', desc:'ONE-TAP REFRESH (SpongeBob: pull-down did nothing, the file had to be found again every time, the code and the OneDrive link were forgotten). 1) SHOP LINK: paste ONE OneDrive "Anyone with the link can view" link to the shop mobile folder once (⚙️ Settings, or the 2-step Connect screen on first run). The phone remembers it, and every refresh fetches mobile-summary.json by itself: no file picker, no sign-in. 2) CODE REMEMBERED: the 12-character code is now kept on this phone (switch Remember the code on this phone, default ON; Forget code button); it is stored only on this phone, never sent anywhere. The old note that the code was never saved is gone. 3) REFRESH: a big green 🔄 Refresh button is always visible under the title; a real pull-down-to-refresh gesture (pull about 70 px at the top of any page, release); and the app refreshes by itself when you come back to it if the last refresh is older than 2 minutes. The status line shows a spinner while working, green when the shop data is under 10 minutes old, amber 10 to 30 minutes, red over 30 minutes. 4) PLAIN ERRORS: Link not accepted, Wrong code, File not found in that folder, Cannot reach OneDrive - showing the last saved data from HH:MM (the last data always stays on screen, also offline). 5) SIMPLER SETTINGS: only Link code, Shop link, PIN lock and the version; the file picker, Microsoft sign-in, auto refresh, alerts and the rest are under a closed ⚙️ Advanced section. Hosts added to the security policy: api.onedrive.com, onedrive.live.com and *.microsoftpersonalcontent.com (the OneDrive download servers *.1drv.com and *.files.1drv.com were already there). The data format is unchanged. Not yet tested against real Microsoft.' },
   { version:'6.12.20', date:'2026-12-25', emoji:'🚫', desc:'No more accidental zoom when you tap the arrows quickly. 1) Every button, arrow, chip and tab now tells iPhone Safari not to treat quick taps as a double-tap zoom (touch-action: manipulation), and the page no longer allows pinch or double-tap zoom of the app screen. 2) A safety net counts a second quick tap on a button as a normal press, so every tap on a ‹ › arrow still moves the date or month by one. 3) Text boxes and date pickers stay at 16 px or bigger so Safari does not zoom in when you tap them. Nothing else changed.' },
   { version:'6.12.19', date:'2026-12-25', emoji:'🔎', desc:'Three new read-only features (they need the Main till on POS 6.12.395 or newer; until then the app says so plainly and everything else works as before). 1) PRODUCT LOOK-UP: a 🔎 button next to the Health button at the top of the app and a Product look-up button on the Stock tab. Type a name or barcode (same smart search as the Stock list: every word must match, case, spacing and accents ignored) or, where your phone supports it, scan with the camera (not available on iPhone Safari - the app says so and you type instead). The result card shows name, barcode, category, price, stock (out of stock / low flagged), sold in the last 7 days, sold in the last 30 days and when it last sold (date and how many days ago, or Not sold in the shop data). 2) TILL MESSAGES: the 🆘 messages from your cashiers appear at the top of the 🔔 Inbox as Till 1 - Cashier: text with the time, newest first (last 30 days, text only, pictures show as 📎 attachment); unread count on the bell; a local alert (and a notification if you switched them on) while the app is open. 3) WEATHER + SOLAR: a small chip at the top shows the temperature with a drawn weather icon (and the solar-panel icon in the POS colours when rain or storms are coming); tap it for the next 12 hours and the battery-charging reminder; once a day while the app is open you get an alert when it is orange or red. Nothing new is loaded from the internet: it all comes from the encrypted summary the shop already publishes.' },
   { version:'6.12.18', date:'2026-12-25', emoji:'🧹', desc:'Simpler Home: the Voids & refunds today and Last cash-up buttons are removed from the Home screen (the row is gone, no gap). Health pill, Compare button and Cashiers card stay. Your alerts for too many voids / refunds and for a cash-up that is over or short still work as before (limits in Settings > Alerts) and still appear in the Inbox; the voids and cash-up pages are still inside the Health pill. 5) CASHIERS DATES: a big Choose dates button at the top of the Cashiers card opens a full-screen Choose dates sheet (From and To date pickers with day steppers, chips Today, Yesterday, 7 days, 30 days, This month, Last month, This year, All time, Show cashiers); the heading shows the range and every number in the card (sales, total, average, shares, grand total) follows it. From after To is swapped with a message, future dates are set to today, and a range before the data starts says how far back it goes. The last range is remembered on this phone only. The small picker at the bottom of the card is replaced by this sheet.' },
@@ -222,7 +233,7 @@ function mode(){ return lsGet('mob_mode', 'file'); }
 let toastT;
 function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 3200); }
 function openSheet(html){ $('sheet').classList.remove('full'); $('sheet').innerHTML = html; $('sheetbg').classList.add('show'); $('sheet').scrollTop = 0; }
-function closeSheet(){ S.wopen = false; try{ lkStop(); }catch(e){}  $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
+function closeSheet(){ S.wopen = false; S.advOpen = false; try{ lkStop(); }catch(e){}  $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
 
 /* ---------- crypto ---------- */
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -254,9 +265,9 @@ function normInner(j){
 function askCode(msg){
   return new Promise(res => {
     openSheet(`<h2>🔑 Phone link code</h2>
-      <div class="muted small">Type the 12-character code shown on the POS (Settings → Access → Phone app). It is asked once and never saved as text.</div>
+      <div class="muted small">Type the 12-character code shown on the POS (Settings → Access → Phone app). If you tick Remember, it is stored only on this phone and never sent anywhere.</div>
       <input id="codein" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="ABCD-EFGH-JKLM" style="margin-top:10px;text-transform:uppercase;letter-spacing:2px">
-      <label class="lab" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="codere" checked style="width:22px;height:22px"> Remember on this phone (keeps a locked key, not the code)</label>
+      <label class="lab" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="codere" ${codeRemOn() ? 'checked' : ''} style="width:22px;height:22px"> Remember the code on this phone</label>
       <div class="err" id="codeerr">${esc(msg || '')}</div>
       <button class="btn p" id="codeok">Unlock data</button><button class="btn" id="codeno">Cancel</button>`);
     const done = v => { closeSheet(); res(v); };
@@ -265,16 +276,32 @@ function askCode(msg){
     setTimeout(() => { try{ $('codein').focus(); }catch(e){} }, 50);
   });
 }
-async function ingestText(text){
+/* 6.12.21: the code is remembered on this phone only (IndexedDB, mirrored in localStorage), switch 'Remember the code on this phone' */
+const normCode = c => String(c == null ? '' : c).toUpperCase().replace(/[^A-Z0-9]/g, '');
+function codeRemOn(){ return lsGet('mob_coderem', '1') !== '0'; }
+async function codeGet(){ if(S.codeMem) return S.codeMem; let c = await KV.get('code'); if(!c) c = lsGet('mob_code', ''); c = normCode(c); return c.length === 12 ? c : ''; }
+async function codeSave(c, remember){
+  c = normCode(c); S.codeMem = c;
+  if(remember){ lsSet('mob_coderem', '1'); await KV.set('code', c); lsSet('mob_code', c); }
+  else { lsSet('mob_coderem', '0'); await KV.del('code'); try{ localStorage.removeItem('mob_code'); }catch(e){} }
+}
+async function codeForget(){ S.codeMem = ''; S.sessKey = null; await KV.del('code'); await KV.del('key'); try{ localStorage.removeItem('mob_code'); }catch(e){} }
+async function ingestText(text, opts){
   let env;
   try{ env = JSON.parse(text); checkEnv(env); }catch(e){ throw new Error('notsummary'); }
   let inner = null, msg = '';
-  // 1) key kept in memory this session, 2) remembered locked key (same salt), 3) ask for the code
+  // 1) key kept in memory this session, 2) remembered locked key (same salt), 3) the remembered code, 4) ask for the code
   const keys = [];
   if(S.sessKey && S.sessKey.salt === env.salt && S.sessKey.iter === env.iter) keys.push(S.sessKey);
   const rem = await KV.get('key');
   if(rem && rem.salt === env.salt && rem.iter === env.iter) keys.push(rem);
   for(const k of keys){ try{ inner = normInner(await decryptWith(env, k.key)); S.sessKey = k; break; }catch(e){} }
+  let triedCode = false;
+  if(!inner){
+    const sc = await codeGet();
+    if(sc){ triedCode = true; try{ const key = await deriveKey(env, sc); inner = normInner(await decryptWith(env, key)); S.sessKey = { key, salt: env.salt, iter: env.iter, kid: env.kid }; if(codeRemOn()) await KV.set('key', S.sessKey); }catch(e){ msg = 'Wrong code. Type it again.'; } }
+  }
+  if(!inner && opts && opts.quiet) throw new Error(triedCode ? 'wrongcode' : 'needcode');
   while(!inner){
     const a = await askCode(msg);
     if(!a) throw new Error('cancelled');
@@ -282,8 +309,9 @@ async function ingestText(text){
       const key = await deriveKey(env, a.code);
       inner = normInner(await decryptWith(env, key));
       S.sessKey = { key, salt: env.salt, iter: env.iter, kid: env.kid };
+      await codeSave(a.code, a.remember);
       if(a.remember) await KV.set('key', S.sessKey); else await KV.del('key');
-    }catch(e){ msg = 'That code did not open the file. Check it and try again.'; }
+    }catch(e){ msg = 'Wrong code. Check it and try again.'; }
   }
   await saveSnap(inner, env);
   return inner;
@@ -368,15 +396,19 @@ $('file').addEventListener('change', onFilePicked);
 document.addEventListener('click', e => { const t = e.target; if(FSA && !FSA_OFF && t && t.tagName === 'INPUT' && t.type === 'file' && (t.id === 'file' || t.id === 'file2' || t.id === 'file3' || (t.classList && t.classList.contains('pickf')))){ e.preventDefault(); fsaPick(); } }, true);
 document.addEventListener('change', e => { const t = e.target; if(t && t.classList && t.classList.contains('pickf')){ try{ closeSheet(); }catch(err){} onFilePicked(e); } });
 function wireFile2(){ ['file2','file3'].forEach(id => { const f2 = document.getElementById(id); if(f2 && !f2.__w){ f2.__w = 1; f2.addEventListener('change', onFilePicked); } }); const fm = !(mode() === 'onedrive' && isSecure); const sb = document.getElementById('syncbtn'); if(sb){ sb.style.display = fm ? 'none' : ''; } }
-function failMsg(err){
+function errText(err){
   const m = err && err.message;
-  if(m === 'cancelled') return;
-  if(m === 'notsummary') toast('That is not the Spongie phone file. Pick mobile-summary.json.');
-  else if(m === 'signin') toast('Please sign in to Microsoft again (⚙️ Settings).');
-  else if(m === 'nofile') toast('File not found in OneDrive — check the folder in ⚙️ Settings.');
-  else toast('Could not read that file.');
+  if(err instanceof TypeError || m === 'offline' || /^http5/.test(m || '')) return S.snap ? 'Cannot reach OneDrive - showing the last saved data from ' + hhmm(S.fetchedAt || Date.now()) : 'Cannot reach OneDrive - no saved data on this phone yet';
+  if(m === 'badlink') return 'Link not accepted - make sure it is an Anyone-with-the-link view link';
+  if(m === 'wrongcode') return 'Wrong code - open ⚙️ Settings and type it again';
+  if(m === 'needcode') return 'Code needed - open ⚙️ Settings and type the 12-character code';
+  if(m === 'nofile') return 'File not found in that folder';
+  if(m === 'notsummary') return 'That is not the Spongie phone file (mobile-summary.json)';
+  if(m === 'signin') return 'Please sign in to Microsoft again (⚙️ Settings → Advanced)';
+  return 'Could not read the data';
 }
-function setBusy(b){ S.busy = b; $('syncbtn').classList.toggle('spin', b); }
+function failMsg(err){ if(err && err.message === 'cancelled') return; toast(errText(err)); }
+function setBusy(b){ S.busy = b; $('syncbtn').classList.toggle('spin', b); try{ updateFresh(); }catch(e){} }
 function afterData(){ S.ready = true; render(); updateFresh(); }
 
 // Microsoft Graph (optional live mode)
@@ -432,22 +464,84 @@ async function graphFetchText(name){
 }
 
 async function readHint(){ try{ const h = JSON.parse(await graphFetchText('mobile-hint.json')); return h && typeof h.updatedAt === 'string' ? h : null; }catch(e){ if(e instanceof TypeError) throw e; return null; } }
-async function syncNow(auto){
-  if(S.busy) return;
-  if(mode() === 'onedrive' && isSecure){
-    setBusy(true);
-    try{
-      const hint = await readHint();
-      if(auto && hint && S.snap && hint.updatedAt === S.snap.updatedAt && (hint.kid || '') === (S.kid || '')){ S.fetchedAt = Date.now(); S.checkedAt = S.fetchedAt; S.offline = false; updateFresh(); setBusy(false); return; }
-      await ingestText(await graphFetchText()); if(!auto) toast('✅ Updated'); afterData(); }
-    catch(err){
-      if(err instanceof TypeError || (err && err.message && /^http5/.test(err.message))){ S.offline = true; updateFresh(); if(!auto) toast('Offline — showing last copy'); }
-      else if(!auto || (err && err.message === 'signin')) failMsg(err);
+/* ---------- 6.12.21: Shop link (personal OneDrive 'Anyone with the link can view', no sign-in) ---------- */
+function linkGet(){ return S.link || lsGet('mob_link', ''); }
+async function linkSet(u){ S.link = u; lsSet('mob_link', u); await KV.set('link', u); }
+async function linkForget(){ S.link = ''; try{ localStorage.removeItem('mob_link'); }catch(e){} await KV.del('link'); }
+function shareLinkOk(u){
+  u = String(u || '').trim();
+  if(!u || u.length > 2000 || /[\s<>"']/.test(u)) return '';
+  let x; try{ x = new URL(u); }catch(e){ return ''; }
+  if(x.protocol !== 'https:' || x.username || x.password) return '';
+  const h = x.hostname.toLowerCase();
+  return (h === '1drv.ms' || h === 'onedrive.live.com' || h === 'onedrive.com' || h.endsWith('.onedrive.com')) ? x.href : '';
+}
+function shareToken(u){ return 'u!' + b64e(new TextEncoder().encode(u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+const OD_API = 'https://api.onedrive.com/v1.0/shares/';
+async function odJson(url){
+  const r = await fetch(url, { cache: 'no-store' });          // TypeError (offline / blocked) propagates
+  if(r.status === 404) return { nf: true };
+  if(r.status >= 500) throw new TypeError('http' + r.status);
+  if(!r.ok) throw new Error('badlink');
+  let j; try{ j = await r.json(); }catch(e){ throw new Error('badlink'); }
+  return { j };
+}
+async function odGrab(url){
+  const r = await fetch(url, { cache: 'no-store' });
+  if(r.status === 404) throw new Error('nofile');
+  if(r.status >= 500) throw new TypeError('http' + r.status);
+  if(!r.ok) throw new Error('dlfail');
+  const t = await r.text();
+  if(t.length > 40 * 1024 * 1024) throw new Error('notsummary');
+  return t;
+}
+async function linkFetchText(){
+  const u = shareLinkOk(linkGet()); if(!u) throw new Error('badlink');
+  const T = OD_API + shareToken(u), sel = '?select=id,name,file,folder,@content.downloadUrl', NM = 'mobile-summary.json', enc = encodeURIComponent(NM);
+  let dl = '', ct = '';
+  const first = await odJson(T + '/driveItem' + sel);                // a file link answers with the file, a folder link with the folder
+  if(first.nf) throw new Error('badlink');
+  const it = first.j || {};
+  if(it.folder){
+    let got = null;
+    for(const t of [T + '/root:/' + enc + ':' + sel, T + '/driveItem:/' + enc + ':' + sel]){
+      try{ const x = await odJson(t); if(x.j && (x.j['@content.downloadUrl'] || x.j.file)){ got = x.j; ct = t.split('?')[0] + '/content'; break; } }catch(e){ if(e instanceof TypeError) throw e; }
     }
-    setBusy(false);
-  }else if(!auto){
-    pickFile();
+    if(!got){
+      try{ const x = await odJson(T + '/driveItem/children?select=name,file,@content.downloadUrl'); const f = x.j && Array.isArray(x.j.value) ? x.j.value.find(a => a && a.name === NM) : null; if(f) got = f; }catch(e){ if(e instanceof TypeError) throw e; }
+    }
+    if(!got) throw new Error('nofile');
+    dl = got['@content.downloadUrl'] || '';
+  }else{
+    dl = it['@content.downloadUrl'] || ''; ct = T + '/driveItem/content';
   }
+  if(dl){ try{ return await odGrab(dl); }catch(e){ if(!ct || !(e instanceof TypeError || (e && e.message === 'dlfail'))) throw e; } }
+  if(ct) return await odGrab(ct);
+  throw new Error('nofile');
+}
+async function syncNow(auto, quiet){
+  if(S.busy) return;
+  const useLink = !!linkGet(), graph = !useLink && mode() === 'onedrive' && isSecure;
+  if(!useLink && !graph){ if(!auto){ if(S.snap) pickFile(); else settingsSheet(); } return; }
+  setBusy(true); S.err = '';
+  try{
+    if(useLink){
+      await ingestText(await linkFetchText(), { quiet: !!(auto || quiet) });
+    }else{
+      const hint = await readHint();
+      if(auto && hint && S.snap && hint.updatedAt === S.snap.updatedAt && (hint.kid || '') === (S.kid || '')){ S.fetchedAt = Date.now(); S.checkedAt = S.fetchedAt; S.offline = false; setBusy(false); return; }
+      await ingestText(await graphFetchText(), { quiet: !!auto });
+    }
+    S.offline = false; S.lastPoll = Date.now(); if(!auto) toast('✅ Updated'); afterData();
+  }catch(err){
+    if(err && err.message === 'cancelled'){ /* closed the code box */ }
+    else{
+      if(err instanceof TypeError || (err && err.message && /^http5|^offline/.test(err.message))) S.offline = true;
+      S.err = errText(err); S.errHint = (S.offline && navigator.onLine !== false && useLink);
+      if(!auto) toast(S.err);
+    }
+  }
+  setBusy(false); updateFresh();
 }
 
 /* ---------- periods ---------- */
@@ -641,16 +735,18 @@ function vStatus(){
   return h;
 }
 function vOnboard(){
-  return `<div class="card"><h3>👋 Welcome</h3><div class="muted" style="margin-bottom:8px">See your shop on your phone in 3 steps. It shows your shop — and can only change something if you switch on <b>Allow changes from the phone</b> on the POS.</div>
-  <ol class="steps"><li><b>On the POS</b> (Main till): Settings → Access → <b>Phone app</b>. Switch it on and note the 12-character code.</li>
-  <li><b>Here</b>: tap <b>Open data file</b> and pick <b>mobile-summary.json</b> from the <b>SPONGIE POS Live Sync → mobile</b> folder in your OneDrive app.</li>
-  <li><b>Type the code</b> once. Your numbers appear and stay on this phone so they open instantly, even without internet.</li></ol>
-  ${fileHelpHtml()}
-  <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer">📂 Open data file<input type="file" id="file2" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
-  ${isSecure ? `<button class="btn" data-act="settings">☁️ Live from OneDrive (optional)…</button>` : ''}
-  <button class="btn" data-act="install">📲 How to install on my phone</button></div>
-  <div class="muted small" style="text-align:center">Your data stays on your phone. Nothing is sent anywhere except, if you turn it on, to read your own file from your own OneDrive.</div>`;
+  return `<div class="card"><h3>👋 Connect to your shop</h3><div class="muted" style="margin-bottom:8px">Two short steps, once. After that, 🔄 Refresh (or pulling down) loads fresh numbers. This app only shows your shop; it can only change something if you switch on <b>Allow changes from the phone</b> on the POS.</div>
+  <label class="lab"><b>Step 1.</b> The 12-character code (POS: Settings → Access → Phone app)</label>
+  <input id="wcode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="ABCD-EFGH-JKLM" style="text-transform:uppercase;letter-spacing:2px">
+  <label class="lab" style="margin-top:10px"><b>Step 2.</b> The OneDrive shop link</label>
+  <input id="wlink" class="lnk" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://1drv.ms/…">
+  ${linkHelpHtml()}
+  <div class="err" id="werr"></div>
+  <button class="btn p" data-act="connect">Connect</button></div>
+  <div class="muted small" style="text-align:center">Your data stays on your phone. The code and link are kept only on this phone. The only thing this app contacts is OneDrive, to read your own shop file.</div>
+  <button class="btn" data-act="install">📲 How to install on my phone</button>`;
 }
+function linkHelpHtml(){ return `<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">Where do I get the link? (once, on the shop PC)</summary><ol class="steps" style="margin-top:6px"><li>On the shop PC open <b>OneDrive</b> and find <b>SPONGIE POS Live Sync</b>.</li><li>Right-click the <b>mobile</b> folder, then <b>Share</b>.</li><li>Choose <b>Anyone with the link can view</b> (not edit), then <b>Copy link</b>.</li><li>Send the link to your phone (WhatsApp / e-mail to yourself) and paste it here.</li></ol><div class="muted small">The file is encrypted, so the link alone shows nothing without your code.</div></details>`; }
 /* ---------- 6.12.14: ranges, watch views (voids/refunds, cash-up variance, shop health), today vs last week ---------- */
 const NOT_YET = '<div class="muted" style="padding:6px 0">Not in this data yet. It appears after the shop PC (POS 6.12.387 or newer) publishes again.</div>';
 function agoTxt(ms, now){
@@ -1035,28 +1131,31 @@ function render(keepScroll){
   $('tabs').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
   $('ttl').innerHTML = esc('🧽 Spongie RS-POS');
   $('vpill').textContent = 'v' + MOB_APP_VERSION;
-  $('syncbtn').title = mode() === 'onedrive' && isSecure ? 'Refresh from OneDrive' : '';
+  $('syncbtn').title = 'Refresh';
   let h;
   if(S.locked) h = '';
   else if(!S.snap) h = vOnboard();
-  else h = ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
+  else h = (S.tab === 'dash' && !linkGet() ? vNudge() : '') + ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
   $('view').innerHTML = h; try{ wireFile2(); }catch(e){}
   $('scroll').scrollTop = keepScroll ? sc : 0;
   if(S.snap && !S.locked) updateFresh();
   try{ healthBtn(); wxBtn(); if(S.wopen && $('sheetbg').classList.contains('show')) watchSheet(true); }catch(e){}
   try{ bell(); }catch(e){}
 }
+function vNudge(){ return `<div class="card"><h3>👉 One-tap refresh</h3><div class="muted small">Paste your OneDrive shop link once and the 🔄 Refresh button (and pulling down) will load fresh data by itself. No more finding the file.</div><button class="btn p" data-act="settings">Set up the shop link</button></div>`; }
 function updateFresh(){
-  const el = $('fresh');
-  if(!S.snap){ el.textContent = mode() === 'onedrive' && isSecure ? 'Tap ⟳ to load from OneDrive' : 'No data yet'; el.className = ''; return; }
+  const el = $('fresh'), fe = $('ferr'), rb = $('rfbtn');
+  if(rb){ rb.classList.toggle('busy', !!S.busy); $('rfbl').textContent = S.busy ? 'Refreshing…' : 'Refresh'; }
+  if(fe){ fe.textContent = S.err || ''; fe.className = S.err && !S.offline ? 'bad' : ''; if(S.err && S.errHint) fe.textContent += ' (if this keeps happening with the internet on, use ⚙️ Settings → Advanced → Open data file)'; }
+  if(!S.snap){ el.textContent = S.busy ? 'Loading…' : (linkGet() ? 'Tap 🔄 Refresh to load' : 'No data yet'); el.className = ''; return; }
   const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua, ck = S.checkedAt || S.fetchedAt || Date.now();
-  const gap = Math.max(0, (S.fetchedAt || Date.now()) - ua), old = ua && gap > 600000;
-  const oldTxt = gap >= 7200000 ? Math.round(gap / 3600000) + ' h old' : Math.round(gap / 60000) + ' min old';
+  const old = ua && age > 600000;
+  const oldTxt = age >= 7200000 ? Math.round(age / 3600000) + ' h old' : Math.round(age / 60000) + ' min old';
   let t = `Refreshed ${S.freshSec ? hhmmss(ck) : hhmm(ck)}` + (ymd(new Date(ck)) === ymd(new Date()) ? '' : ' (' + dnice(new Date(ck)) + ')') + ` · Shop data ${ua ? whenTxt(ua) : '—'}` + (old ? ` (${oldTxt})` : '');
   if(S.offline) t += ' · offline, last copy';
-  if(mode() === 'onedrive' && isSecure) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
+  if(!linkGet() && mode() === 'onedrive' && isSecure) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
   el.textContent = t;
-  el.className = age > 7200000 ? 'bad' : (age > 900000 || old) ? 'warn' : '';
+  el.className = !ua ? '' : age > 1800000 ? 'bad' : age > 600000 ? 'warn' : (S.offline ? 'warn' : 'ok');
 }
 
 /* ---------- requests to the shop (6.12.8): signed request files, never a OneDrive write ---------- */
@@ -1404,21 +1503,37 @@ function histSheet(fromSettings){
   openSheet(`<h2>📜 Version History</h2><div class="muted small" style="margin-bottom:8px">🧽 Spongie RS-POS — currently v${MOB_APP_VERSION}</div>` + MOB_VERSION_HISTORY.map(h => `<div class="card"><b style="color:var(--amber)">${esc(h.version)}</b> <span class="muted small">${esc(h.date || '')}</span><div style="margin-top:4px">${h.emoji} ${esc(h.desc)}</div></div>`).join('') + (fromSettings ? `<button class="btn" data-act="settings">Back</button>` : '') + `<button class="btn" data-act="closesheet">Close</button>`);
 }
 async function settingsSheet(){
-  const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), rem = !!(await KV.get('key')), tok = !!(await KV.get('tok')), m = mode();
+  const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), code = await codeGet(), link = linkGet(), tok = !!(await KV.get('tok')), m = mode(), rem = codeRemOn();
+  let ld = ''; try{ const x = new URL(link); ld = x.hostname + (x.pathname.length > 1 ? x.pathname.slice(0, 12) + '…' : ''); }catch(e){}
   openSheet(`<h2>⚙️ Settings</h2>
-   <div class="card"><h3>🔑 Link code</h3><div class="muted small">${rem ? 'A locked key is remembered on this phone.' : 'Not remembered — asked when you open the file.'} The code itself is never saved.</div>
-     <button class="btn" data-act="forgetkey">Change link code / forget key</button></div>
-   <div class="card"><h3>📡 Data mode</h3>
+   <div class="card"><h3>🔑 1. Link code</h3>
+     <div class="muted small">${code ? '✅ Remembered. Stored only on this phone, never sent anywhere.' : 'Type the 12-character code shown on the shop PC (POS: Settings → Access → Phone app).'}</div>
+     <input id="scode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="${code ? 'Type a new code to change it' : 'ABCD-EFGH-JKLM'}" style="margin-top:8px;text-transform:uppercase;letter-spacing:2px">
+     <button class="btn p" data-act="codesave">Save code</button>
+     <div class="muted small" style="margin-top:4px">Remember the code on this phone</div>
+     <div class="seg"><button class="chip ${rem ? 'on' : ''}" data-act="setcoderem" data-v="1">On</button><button class="chip ${rem ? '' : 'on'}" data-act="setcoderem" data-v="0">Off</button></div>
+     ${code ? '<button class="btn" data-act="forgetcode">Forget code</button>' : ''}</div>
+   <div class="card"><h3>🔗 2. Shop link</h3>
+     <div class="muted small">${link ? '✅ Saved on this phone (' + esc(ld) + '). Every refresh reads the shop file from it, no login and no file picking.' : 'Paste the OneDrive link to the shop mobile folder once. It is stored only on this phone.'}</div>
+     <input id="slink" class="lnk" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${link ? 'Paste a new link to change it' : 'https://1drv.ms/…'}" style="margin-top:8px">
+     <button class="btn p" data-act="linksave">${link ? 'Change link' : 'Save link'}</button>
+     ${link ? '<button class="btn" data-act="refresh">🔄 Test it now</button><button class="btn" data-act="linkforget">Forget link</button>' : ''}
+     ${linkHelpHtml()}</div>
+   <div class="card"><h3>🔒 3. App lock (optional)</h3><div class="muted small">A PIN asked when the app opens. It is stored only as a salted hash and keeps casual eyes out; it does not encrypt the copy of your data on this phone. The remembered code stays behind this PIN.</div>
+     ${hasPin ? '<button class="btn" data-act="pinclear">Remove PIN</button>' : '<input id="pinnew" type="password" inputmode="numeric" maxlength="8" placeholder="Choose a 4–8 digit PIN"><button class="btn p" data-act="pinset">Set PIN</button>'}</div>
+   <div class="muted small" style="text-align:center;margin:6px 0">🧽 Spongie RS-POS v${MOB_APP_VERSION}</div>
+   <details class="adv" id="adv" ${S.advOpen ? 'open' : ''}><summary>⚙️ Advanced (other ways to load data)</summary>
+   <div class="card"><h3>📂 Open a data file</h3><div class="muted small" style="margin-bottom:6px">Only needed if the Shop link does not work. Used when no Shop link is saved.</div>
      ${fileHelpHtml()}
-     <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-bottom:10px">📂 Pick data file now<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
-     <div class="seg"><button class="chip ${m === 'file' ? 'on' : ''}" data-act="setmode" data-m="file">📂 Open data file</button><button class="chip ${m === 'onedrive' ? 'on' : ''}" data-act="setmode" data-m="onedrive" ${isSecure ? '' : 'disabled style="opacity:.4"'}>☁️ OneDrive live</button></div>
-     <div class="muted small">${isSecure ? 'OneDrive live asks Microsoft to sign in and only READS your mobile-summary.json (permission Files.Read). It needs your own Microsoft app (client) ID, registered once in Azure (Single-page application, redirect address = this page\'s address). Not yet tested against real Microsoft.' : 'OneDrive live only works when this app is opened from a secure https address. From a plain file, use Open data file.'}</div>
+     <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-bottom:10px">📂 Pick data file now<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label></div>
+   <div class="card"><h3>☁️ Microsoft sign-in (Graph)</h3>
+     <div class="seg"><button class="chip ${m === 'file' ? 'on' : ''}" data-act="setmode" data-m="file">Off</button><button class="chip ${m === 'onedrive' ? 'on' : ''}" data-act="setmode" data-m="onedrive" ${isSecure ? '' : 'disabled style="opacity:.4"'}>On</button></div>
+     <div class="muted small">${isSecure ? 'Signs in to Microsoft and only READS your mobile-summary.json (permission Files.Read). Needs your own Microsoft app (client) ID, registered once in Azure (Single-page application, redirect address = this page\'s address). Ignored while a Shop link is saved. Not yet tested against real Microsoft.' : 'Only works when this app is opened from a secure https address.'}</div>
      ${isSecure ? `<label class="lab">Microsoft app (client) ID</label><input id="cid" type="text" autocomplete="off" value="${esc(lsGet('mob_cid', ''))}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
      <label class="lab">Folder in OneDrive that holds mobile-summary.json</label><input id="mpath" type="text" autocomplete="off" value="${esc(lsGet('mob_path', 'SPONGIE POS Live Sync/mobile'))}">
      <div class="muted small" style="margin-top:6px">Redirect address to register: <b style="overflow-wrap:anywhere">${esc(redirectUri())}</b></div>
      <button class="btn p" data-act="msignin">${tok ? 'Sign in again' : 'Sign in with Microsoft'}</button>${tok ? '<button class="btn" data-act="msignout">Sign out</button>' : ''}` : ''}</div>
-   <div class="card"><h3>⏱️ Auto refresh</h3><div class="seg">${[['10', '10 s'], ['30', '30 s'], ['60', '60 s'], ['0', 'Off']].map(o => `<button class="chip ${String(autoSec()) === o[0] ? 'on' : ''}" data-act="setauto" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
-     <div class="muted small">OneDrive live only: checks the small hint file while the app is open and downloads the summary only when the shop has published something new. Open data file mode is always manual (⟳ = pick the file again).</div></div>
+   <div class="card"><h3>⏱️ Auto refresh (Microsoft sign-in only)</h3><div class="seg">${[['10', '10 s'], ['30', '30 s'], ['60', '60 s'], ['0', 'Off']].map(o => `<button class="chip ${String(autoSec()) === o[0] ? 'on' : ''}" data-act="setauto" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>
    <div class="card"><h3>🔔 Alerts</h3><div class="seg"><button class="chip ${alertsOn() ? 'on' : ''}" data-act="setalert" data-v="1">On</button><button class="chip ${alertsOn() ? '' : 'on'}" data-act="setalert" data-v="0">Off</button></div>
      <div class="muted small">Too many voids / refunds in a day, a big cash-up over / short, red shop health, low stock, voided / refunded sales, failed backups, a till not seen for 10 minutes, old data, shop messages. Checked on every refresh and every minute, only while the app is open.</div>
      <div class="seg"><button class="chip ${notifyOn() ? 'on' : ''}" data-act="setnotify" data-v="1">📳 Phone notifications on</button><button class="chip ${notifyOn() ? '' : 'on'}" data-act="setnotify" data-v="0">Off</button></div>
@@ -1426,11 +1541,9 @@ async function settingsSheet(){
      <label class="lab">Alert when today's voids + refunds go above (0 = off)</label><input id="mobvr" type="text" inputmode="numeric" value="${esc(lsGet('mob_vrlimit', '3'))}">
      <label class="lab">Alert when a cash-up is over or short by more than (R)</label><input id="mobcu" type="text" inputmode="decimal" value="${esc(lsGet('mob_culimit', '50'))}">
      <label class="lab">Your name on requests sent to the shop</label><input id="mobname" type="text" maxlength="24" value="${esc(lsGet('mob_name', ''))}" placeholder="e.g. SpongeBob"><button class="btn" data-act="savename">Save</button></div>
-   <div class="card"><h3>🔒 App lock</h3><div class="muted small">A PIN asked when the app opens. It is stored only as a salted hash and keeps casual eyes out; it does not encrypt the copy of your data on this phone.</div>
-     ${hasPin ? '<button class="btn" data-act="pinclear">Remove PIN</button>' : '<input id="pinnew" type="password" inputmode="numeric" maxlength="8" placeholder="Choose a 4–8 digit PIN"><button class="btn p" data-act="pinset">Set PIN</button>'}</div>
    <button class="btn" data-act="install">📲 How to install on your phone</button>
    <button class="btn" data-act="hists">📜 Version history (v${MOB_APP_VERSION})</button>
-   <button class="btn d" data-act="wipe">🗑️ Clear all local data</button>
+   <button class="btn d" data-act="wipe">🗑️ Clear all local data</button></details>
    <button class="btn" data-act="closesheet">Close</button>`);
 }
 async function pinHash(pin, salt){
@@ -1454,8 +1567,20 @@ async function showLock(){
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
   const a = t.dataset.act;
-  if(a === 'sync') { closeSheet(); syncNow(false); }
-  else if(a === 'settings') settingsSheet();
+  if(a === 'sync' || a === 'refresh') { closeSheet(); syncNow(false); }
+  else if(a === 'settings'){ S.advOpen = false; settingsSheet(); }
+  else if(a === 'connect'){
+    const c = normCode(($('wcode') || {}).value), l = shareLinkOk(($('wlink') || {}).value);
+    if(c.length !== 12){ $('werr').textContent = 'Step 1: the code has 12 letters and numbers.'; return; }
+    if(!l){ $('werr').textContent = 'Link not accepted - make sure it is an Anyone-with-the-link view link (1drv.ms or onedrive.live.com).'; return; }
+    await codeSave(c, codeRemOn()); await linkSet(l); S.sessKey = null; $('werr').textContent = '';
+    await syncNow(false, true); if(!S.snap && $('werr')) $('werr').textContent = S.err || '';
+  }
+  else if(a === 'codesave'){ const c = normCode($('scode').value); if(c.length !== 12){ toast('The code has 12 letters and numbers.'); return; } await codeSave(c, codeRemOn()); S.sessKey = null; await KV.del('key'); toast('Code saved on this phone'); if(linkGet()){ closeSheet(); syncNow(false, true); } else settingsSheet(); }
+  else if(a === 'forgetcode'){ await codeForget(); toast('Code forgotten - you will be asked next time'); settingsSheet(); }
+  else if(a === 'setcoderem'){ const on = t.dataset.v === '1', c = await codeGet(); await codeSave(c || '', on && !!c); lsSet('mob_coderem', on ? '1' : '0'); if(!on){ await KV.del('key'); } settingsSheet(); }
+  else if(a === 'linksave'){ const l = shareLinkOk(($('slink') || {}).value); if(!l){ toast('Link not accepted - make sure it is an Anyone-with-the-link view link'); return; } await linkSet(l); toast('Shop link saved on this phone'); closeSheet(); render(); syncNow(false, true); }
+  else if(a === 'linkforget'){ await linkForget(); S.err = ''; toast('Shop link forgotten'); render(true); settingsSheet(); }
   else if(a === 'tab'){ S.tab = t.dataset.t; S.salesShown = 45; S.invShown = 60; render(); }
   else if(a === 'goW'){ S.watch = t.dataset.k; watchSheet(); }
   else if(a === 'wsub'){ S.watch = t.dataset.k; watchSheet(); }
@@ -1505,7 +1630,6 @@ document.addEventListener('click', async e => {
   else if(a === 'install') installSheet();
   else if(a === 'hist') histSheet(false);
   else if(a === 'hists') histSheet(true);
-  else if(a === 'forgetkey'){ await KV.del('key'); S.sessKey = null; toast('Link code forgotten — you will be asked next time'); settingsSheet(); }
   else if(a === 'setauto'){ lsSet('mob_auto', t.dataset.v); S.lastPoll = Date.now(); updateFresh(); settingsSheet(); }
   else if(a === 'reloadlast'){ reloadLast(); }
   else if(a === 'odsave'){ const v = odLinkOk(($('odlink') || {}).value); if(!v){ toast('That is not a OneDrive link. It must start with https:// and come from OneDrive (onedrive.live.com, 1drv.ms or sharepoint.com).'); return; } lsSet('mob_odlink', v); toast('OneDrive folder link saved on this phone'); if($('sheetbg').classList.contains('show')) settingsSheet(); else render(true); }
@@ -1518,11 +1642,12 @@ document.addEventListener('click', async e => {
   else if(a === 'pinset'){ const v = $('pinnew').value; if(!/^\d{4,8}$/.test(v)){ toast('PIN: 4 to 8 digits'); return; } const salt = crypto.getRandomValues(new Uint8Array(16)); await KV.set('pin', { salt: b64e(salt), hash: await pinHash(v, salt) }); toast('PIN set'); settingsSheet(); }
   else if(a === 'pinclear'){ await KV.del('pin'); toast('PIN removed'); settingsSheet(); }
   else if(a === 'wipe'){
-    if(!confirm('Delete the saved shop data, link key, PIN and sign-in from this phone?')) return;
+    if(!confirm('Delete the saved shop data, code, shop link, PIN and sign-in from this phone?')) return;
     await KV.clear(); try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
-    S.snap = null; S.sessKey = null; S.inv = null; S.alerts = []; S.reqs = []; S.cnt = []; closeSheet(); render(); toast('All local data cleared');
+    S.snap = null; S.sessKey = null; S.codeMem = ''; S.link = ''; S.err = ''; S.inv = null; S.alerts = []; S.reqs = []; S.cnt = []; closeSheet(); render(); toast('All local data cleared');
   }
 });
+document.addEventListener('toggle', e => { if(e.target && e.target.id === 'adv') S.advOpen = e.target.open; }, true);
 $('sheetbg').addEventListener('click', e => { if(e.target === $('sheetbg') && !$('codein')) closeSheet(); });
 let qt;
 document.addEventListener('change', e => { const t = e.target; if(!t || !t.classList || !t.classList.contains('rdate')) return; const st = t.dataset.rw === 'cr' ? S.cr : S.sr, ins = t.closest('.grid').querySelectorAll('.rdate'); st.chip = 'custom'; st.from = ins[0].value; st.to = ins[1].value; S.salesShown = 45; render(true); });
@@ -1535,21 +1660,22 @@ document.addEventListener('input', e => {
   else if(e.target.id === 'quoq'){ S.quoQ = e.target.value; clearTimeout(qt); qt = setTimeout(() => { render(true); const i = $('quoq'); i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(x){} }, 180); }
 });
 
-// pull down to refresh
+// pull down to refresh (6.12.21: iOS Home Screen apps have none, so this one is ours). Pull about 70 px at the top, release.
 (function(){
-  const sc = $('scroll'), ptr = $('ptr'), pt = $('ptrt'); let y0 = null, d = 0;
-  sc.addEventListener('touchstart', e => { y0 = (sc.scrollTop <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null; d = 0; }, { passive: true });
+  const sc = $('scroll'), ptr = $('ptr'), pt = $('ptrt'), NEED = 70; let y0 = null, x0 = 0, d = 0, act = false;
+  const shut = () => { ptr.style.transition = 'height .2s'; ptr.style.height = '0px'; };
+  sc.addEventListener('touchstart', e => { y0 = (e.touches.length === 1 && !S.locked && !$('sheetbg').classList.contains('show') && sc.scrollTop <= 0) ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; d = 0; act = false; }, { passive: true });
   sc.addEventListener('touchmove', e => {
     if(y0 == null) return;
-    d = Math.max(0, (e.touches[0].clientY - y0) * 0.5);
-    if(d > 0 && sc.scrollTop <= 0){ ptr.style.transition = 'none'; ptr.style.height = Math.min(d, 80) + 'px'; pt.textContent = d >= 60 ? '⟳ Release to refresh' + (mode() === 'onedrive' && isSecure ? '' : ' (pick the file again)') : '⬇ Pull down to refresh'; }
-  }, { passive: true });
-  const end = () => {
-    if(y0 == null) return;
-    const go = d >= 60; y0 = null; ptr.style.transition = 'height .2s'; ptr.style.height = '0px';
-    if(go) syncNow(false);
-  };
-  sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', () => { y0 = null; ptr.style.height = '0px'; });
+    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if(!act){ if(dy < -6 || sc.scrollTop > 0){ y0 = null; return; } if(dy <= 8 || dx > dy) return; act = true; }
+    if(sc.scrollTop > 0){ y0 = null; act = false; shut(); return; }
+    d = dy; if(e.cancelable) e.preventDefault();
+    ptr.style.transition = 'none'; ptr.style.height = Math.min(dy * 0.5, 64) + 'px';
+    pt.textContent = dy >= NEED ? '⟳ Release to refresh' : '⬇ Pull down to refresh';
+  }, { passive: false });
+  const end = () => { if(y0 == null && !act) return; const go = act && d >= NEED; y0 = null; act = false; shut(); if(go) syncNow(false); };
+  sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', () => { y0 = null; act = false; shut(); });
 })();
 
 setInterval(() => { try{ if(S.snap && !S.locked) timeAlerts(); }catch(e){} }, 60000);
@@ -1560,7 +1686,10 @@ setInterval(() => { const a = autoSec(); if(!a || document.hidden || S.locked ||
 document.addEventListener('visibilitychange', async () => {
   if(document.hidden){ S.hiddenAt = Date.now(); return; }
   if(S.hiddenAt && Date.now() - S.hiddenAt > 60000 && await KV.get('pin') && !S.locked) showLock();
-  if(S.snap && mode() === 'onedrive' && isSecure){ S.lastPoll = Date.now(); syncNow(true); }
+  if(S.locked || S.busy) return;
+  // coming back to the app: refresh by itself when the last fetch is older than 2 minutes (6.12.21)
+  if(linkGet() && (S.snap || await codeGet())){ if(Date.now() - (S.fetchedAt || 0) > 120000) syncNow(true); }
+  else if(S.snap && mode() === 'onedrive' && isSecure){ S.lastPoll = Date.now(); syncNow(true); }
 });
 
 /* ---------- PWA (https / localhost only) ---------- */
@@ -1577,13 +1706,16 @@ function setupPwa(){
   try{ await handleRedirect(); }catch(e){}
   const sn = await KV.get('snap');
   if(sn && sn.inner){ try{ S.snap = normInner(sn.inner); S.fetchedAt = sn.fetchedAt || 0; S.checkedAt = S.fetchedAt; S.kid = sn.kid || ''; }catch(e){} }
+  try{ if(!lsGet('mob_link', '')){ const l = await KV.get('link'); if(l) lsSet('mob_link', l); } S.link = lsGet('mob_link', ''); }catch(e){}
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   try{ S.lastFile = (await KV.get('lastfile')) || null; S.fh = (await KV.get('filehandle')) || null; }catch(e){}
   try{ const al = await KV.get('alerts'); if(Array.isArray(al)) S.alerts = al; const rq = await KV.get('reqs'); if(Array.isArray(rq)) S.reqs = rq; await cntLoad(); }catch(e){}
   render();
   try{ timeAlerts(); }catch(e){}
   if(await KV.get('pin')) await showLock();
   setupPwa();
-  if(S.snap && mode() === 'onedrive' && isSecure) syncNow(true);
+  if(!S.locked && linkGet() && (S.snap || await codeGet())) syncNow(true);
+  else if(S.snap && mode() === 'onedrive' && isSecure) syncNow(true);
   window.__mobReady = true;
 })();
 </script>
