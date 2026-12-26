@@ -148,8 +148,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.25';
+const MOB_APP_VERSION = '6.12.26';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.26', date:'2026-12-26', emoji:'📋', desc:'OPEN FILE COPIES THE FILE NAME FOR YOU. When you tap 📂 Open file / Pick data file, the phone now copies the text mobile-summary.json to the clipboard first. In the file chooser, tap the search box, tap Paste, and the file is found - one tap to pick it. Nothing is sent anywhere; the copy happens only on the phone and only when you tap the button (if the phone refuses the copy, the chooser opens as before).' },
   { version:'6.12.25', date:'2026-12-26', emoji:'🔎', desc:'The look-up button (magnifier) in the header is now a full round button with a bigger magnifier exactly in the middle (it was a small icon sitting off-centre and squeezed at the edge).' },
   { version:'6.12.24', date:'2026-12-26', emoji:'🧽', desc:'NEW NAME + TIDIER TWO-ROW HEADER. 1) The app is now called 🧽 Spongie POS (was Spongie RS-POS): header, page title, home-screen name, lock screen, Version History and Settings. 2) The header is exactly two rows: row 1 = small app name with the amber version under it (tap = Version history), then two short right-aligned status lines (green Refreshed 14:29 / Shop data 14:28; orange or red when stale or failed; Tap Open data file hint replaces the second line), then 🔔 and ⚙️, with the 🟢 Health dot button between the name and the status; row 2 = 🔄 Refresh, 📂 Open file, weather and 🔍 all the same height on one line. Nothing else changed; no new network use.' },
   { version:'6.12.23', date:'2026-12-26', emoji:'📂', desc:'OPEN DATA FILE IS NOW THE MAIN WAY (OneDrive does not let some accounts read a Shop link from a web page, so Refresh could only say blocked). 1) A big 📂 Open data file button sits next to 🔄 Refresh on the home screen: one tap opens the phone file chooser (on iPhone it lists OneDrive, pick mobile-summary.json). 2) New switch Try the Shop link on Refresh (Settings > Advanced > Shop link, default OFF). While OFF, Refresh, pull-down and the automatic refresh when you come back to the app make NO OneDrive request: they just show the data already kept on the phone, and if it is older than 10 minutes a small hint says Tap 📂 Open data file to load the newest data (no red errors). The saved link and its details stay untouched; switch it ON to get the old behaviour. 3) After a file is opened: Loaded shop data from HH:MM. 4) The one-tap refresh set-up card is gone from the home screen. 5) Settings now shows only Pick data file, Version history and Close; Link code, Shop link, PIN, Microsoft sign-in, alerts, install and clear-data are all inside the closed Advanced section. Microsoft sign-in (Mode B) works as before.' },
@@ -349,6 +350,8 @@ async function saveSnap(inner, env){
 }
 
 /* ---------- getting the file ---------- */
+function copyFileName(){ try{ const t = 'mobile-summary.json'; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(() => { try{ toast('Copied "' + t + '" - paste it in the file search'); }catch(e){} }, () => {}); } }catch(e){} }
+document.addEventListener('click', e => { const t = e.target; if(t && t.tagName === 'INPUT' && t.type === 'file' && (t.id === 'file' || t.id === 'file2' || t.id === 'file3' || (t.classList && t.classList.contains('pickf')))) copyFileName(); }, true);
 function pickFile(){ const f = $('file'); f.value = ''; f.click(); }
 async function loadFileObj(f, handle){
   setBusy(true);
