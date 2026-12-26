@@ -149,8 +149,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.27';
+const MOB_APP_VERSION = '6.12.28';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.28', date:'2026-12-26', emoji:'🔄', desc:'GREEN REFRESH OPENS THE FILE CHOOSER WHEN THE DATA IS OLD. A web page on the phone cannot re-read a file by itself, so Refresh could not fetch newer data. Now, when the data on the phone is more than 5 minutes old, tapping 🔄 Refresh opens the file chooser (the file name is copied first, so tap the search box, Paste, and pick the file). When the data is fresh, Refresh just re-shows it as before. Pull-down refresh and automatic refresh never open the chooser.' },
   { version:'6.12.27', date:'2026-12-26', emoji:'🟢', desc:'HEALTH BUTTON MOVED UNDER THE NAME. The small 🟢 Health button now sits under 🧽 Spongie POS, to the right of the version number, so the green Refreshed / Shop data times on the right have more room and show in full.' },
   { version:'6.12.26', date:'2026-12-26', emoji:'📋', desc:'OPEN FILE COPIES THE FILE NAME FOR YOU. When you tap 📂 Open file / Pick data file, the phone now copies the text mobile-summary.json to the clipboard first. In the file chooser, tap the search box, tap Paste, and the file is found - one tap to pick it. Nothing is sent anywhere; the copy happens only on the phone and only when you tap the button (if the phone refuses the copy, the chooser opens as before).' },
   { version:'6.12.25', date:'2026-12-26', emoji:'🔎', desc:'The look-up button (magnifier) in the header is now a full round button with a bigger magnifier exactly in the middle (it was a small icon sitting off-centre and squeezed at the edge).' },
@@ -614,11 +615,12 @@ async function linkFetchText(){
   if(navigator.onLine === false || (last && (last.net === 'timeout' || last.status >= 500))) throw new TypeError('offline');
   throw new Error('dlfail');
 }
-async function syncNow(auto, quiet){
+async function syncNow(auto, quiet, fromBtn){
   if(S.busy) return;
   const useLink = !!linkGet() && linkUse(), graph = !useLink && mode() === 'onedrive' && isSecure;
   if(!useLink && !graph){
     // 6.12.23: no network at all - re-show the data kept on the phone; the person opens a file for newer data
+    if(S.snap && fromBtn && !auto && Date.now() - (Date.parse(S.snap.updatedAt) || 0) > 300000){ pickFile(); return; }
     if(S.snap){ S.checkedAt = Date.now(); S.err = ''; S.diag = null; render(true); updateFresh(); if(!auto) toast(Date.now() - (Date.parse(S.snap.updatedAt) || 0) > 600000 ? 'Tap 📂 Open data file to load the newest data' : '✅ Showing the data kept on this phone'); }
     else if(!auto) pickFile();
     return;
@@ -1672,7 +1674,7 @@ async function showLock(){
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
   const a = t.dataset.act;
-  if(a === 'sync' || a === 'refresh') { closeSheet(); syncNow(false); }
+  if(a === 'sync' || a === 'refresh') { closeSheet(); syncNow(false, false, a === 'refresh'); }
   else if(a === 'setlinkuse'){ lsSet('mob_linkuse', t.dataset.v === '1' ? '1' : '0'); settingsSheet(); }
   else if(a === 'settings'){ S.advOpen = false; settingsSheet(); }
   else if(a === 'connect'){
