@@ -39,6 +39,7 @@ header{padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 8px calc(14px + va
 #fresh.warn{color:var(--orange)}#fresh.bad{color:var(--red)}
 #syncbtn{display:none!important}
 .rfb{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--brand);background:var(--brand);color:#06130d;font-size:16px;font-weight:800;cursor:pointer}
+.rfo{position:relative;overflow:hidden;background:var(--panel2);color:var(--text);border-color:var(--line)}
 .rfb:active{transform:scale(.96)}.rfb.busy .rfi{display:inline-block;animation:sp 1s linear infinite}
 #fresh.ok{color:var(--ok)}
 #ferr{font-size:12px;line-height:1.4;margin-top:4px;color:var(--orange);overflow-wrap:anywhere}#ferr:empty{display:none}#ferr.bad{color:var(--red)}
@@ -114,7 +115,7 @@ nav button{min-width:0;overflow:hidden}
 <div id="app">
   <header>
     <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.21</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
-    <div class="frow"><button class="rfb" id="rfbtn" data-act="refresh" aria-label="Refresh"><span class="rfi">🔄</span><span id="rfbl">Refresh</span></button><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
+    <div class="frow"><button class="rfb" id="rfbtn" data-act="refresh" aria-label="Refresh"><span class="rfi">🔄</span><span id="rfbl">Refresh</span></button><label class="rfb rfo" id="opbtn" aria-label="Open data file"><span class="rfi">📂</span><span>Open data file</span><input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
     <div id="ferr"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -128,8 +129,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.22';
+const MOB_APP_VERSION = '6.12.23';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.23', date:'2026-12-26', emoji:'📂', desc:'OPEN DATA FILE IS NOW THE MAIN WAY (OneDrive does not let some accounts read a Shop link from a web page, so Refresh could only say blocked). 1) A big 📂 Open data file button sits next to 🔄 Refresh on the home screen: one tap opens the phone file chooser (on iPhone it lists OneDrive, pick mobile-summary.json). 2) New switch Try the Shop link on Refresh (Settings > Advanced > Shop link, default OFF). While OFF, Refresh, pull-down and the automatic refresh when you come back to the app make NO OneDrive request: they just show the data already kept on the phone, and if it is older than 10 minutes a small hint says Tap 📂 Open data file to load the newest data (no red errors). The saved link and its details stay untouched; switch it ON to get the old behaviour. 3) After a file is opened: Loaded shop data from HH:MM. 4) The one-tap refresh set-up card is gone from the home screen. 5) Settings now shows only Pick data file, Version history and Close; Link code, Shop link, PIN, Microsoft sign-in, alerts, install and clear-data are all inside the closed Advanced section. Microsoft sign-in (Mode B) works as before.' },
   { version:'6.12.22', date:'2026-12-26', emoji:'🩺', desc:'SHOP LINK: FAILURES CAN NOW BE DIAGNOSED + MORE LINK FORMS ACCEPTED (SpongeBob saw "Link not accepted" and nobody could tell why). 1) Under any link error there is a small Show details button with one technical line per attempt (step, HTTP status or "blocked by browser/CORS" or "timeout", and Microsoft\'s own error code/message) and a Copy details button that copies exactly that text. The link and the code are NEVER shown or copied: the link is masked to its host and shape only (for example 1drv.ms/f/c/…). 2) Two different messages: "Link not accepted" only when every attempt got a 400/401/403/404 answer; when the browser itself blocked the request (CORS) the app now says OneDrive blocked the phone from reading the link and points to Settings → Advanced → Open data file. 3) All link forms are accepted: 1drv.ms/f/s!…, the new 1drv.ms/f/c/<id>/<id>?…, the new FILE form 1drv.ms/u/c/<id>/<id>?e=… (tried as a file first: item + download address, then /content; the help text says file links work but a folder link is more reliable), 1drv.ms/u/…, onedrive.live.com/?id=…&cid=…, onedrive.live.com/redir?resid=…; extra text, quotes or spaces around the pasted link are removed and the query part is kept; a work/school SharePoint link is recognised and explained (the phone needs the personal OneDrive link). 4) Each attempt tries the link as pasted, without its query part and (onedrive.live.com) rewritten, asking api.onedrive.com for the item, then mobile-summary.json inside a folder, then the folder children; no login, no Authorization header, no cookies, simple requests only. 5) The Content-Security-Policy no longer lists *.sharepoint.com (not needed). The data format is unchanged. Not yet tested against real Microsoft.' },
   { version:'6.12.21', date:'2026-12-26', emoji:'🔄', desc:'ONE-TAP REFRESH (SpongeBob: pull-down did nothing, the file had to be found again every time, the code and the OneDrive link were forgotten). 1) SHOP LINK: paste ONE OneDrive "Anyone with the link can view" link to the shop mobile folder once (⚙️ Settings, or the 2-step Connect screen on first run). The phone remembers it, and every refresh fetches mobile-summary.json by itself: no file picker, no sign-in. 2) CODE REMEMBERED: the 12-character code is now kept on this phone (switch Remember the code on this phone, default ON; Forget code button); it is stored only on this phone, never sent anywhere. The old note that the code was never saved is gone. 3) REFRESH: a big green 🔄 Refresh button is always visible under the title; a real pull-down-to-refresh gesture (pull about 70 px at the top of any page, release); and the app refreshes by itself when you come back to it if the last refresh is older than 2 minutes. The status line shows a spinner while working, green when the shop data is under 10 minutes old, amber 10 to 30 minutes, red over 30 minutes. 4) PLAIN ERRORS: Link not accepted, Wrong code, File not found in that folder, Cannot reach OneDrive - showing the last saved data from HH:MM (the last data always stays on screen, also offline). 5) SIMPLER SETTINGS: only Link code, Shop link, PIN lock and the version; the file picker, Microsoft sign-in, auto refresh, alerts and the rest are under a closed ⚙️ Advanced section. Hosts added to the security policy: api.onedrive.com, onedrive.live.com and *.microsoftpersonalcontent.com (the OneDrive download servers *.1drv.com and *.files.1drv.com were already there). The data format is unchanged. Not yet tested against real Microsoft.' },
   { version:'6.12.20', date:'2026-12-25', emoji:'🚫', desc:'No more accidental zoom when you tap the arrows quickly. 1) Every button, arrow, chip and tab now tells iPhone Safari not to treat quick taps as a double-tap zoom (touch-action: manipulation), and the page no longer allows pinch or double-tap zoom of the app screen. 2) A safety net counts a second quick tap on a button as a normal press, so every tap on a ‹ › arrow still moves the date or month by one. 3) Text boxes and date pickers stay at 16 px or bigger so Safari does not zoom in when you tap them. Nothing else changed.' },
@@ -334,7 +336,7 @@ async function loadFileObj(f, handle){
     await ingestText(await f.text());
     S.lastFile = { name: f.name || 'mobile-summary.json', at: Date.now() }; try{ await KV.set('lastfile', S.lastFile); }catch(er){}
     if(handle){ S.fh = handle; try{ await KV.set('filehandle', handle); }catch(er){} }
-    toast('✅ Data updated'); afterData();
+    toast('✅ Loaded shop data from ' + hhmm(Date.now())); afterData();
   }catch(err){ failMsg(err); }
   setBusy(false);
 }
@@ -469,6 +471,7 @@ async function graphFetchText(name){
 
 async function readHint(){ try{ const h = JSON.parse(await graphFetchText('mobile-hint.json')); return h && typeof h.updatedAt === 'string' ? h : null; }catch(e){ if(e instanceof TypeError) throw e; return null; } }
 /* ---------- 6.12.21: Shop link (personal OneDrive 'Anyone with the link can view', no sign-in) ---------- */
+function linkUse(){ return lsGet('mob_linkuse', '0') === '1'; }
 function linkGet(){ return S.link || lsGet('mob_link', ''); }
 async function linkSet(u){ S.link = u; lsSet('mob_link', u); await KV.set('link', u); }
 async function linkForget(){ S.link = ''; try{ localStorage.removeItem('mob_link'); }catch(e){} await KV.del('link'); }
@@ -587,8 +590,13 @@ async function linkFetchText(){
 }
 async function syncNow(auto, quiet){
   if(S.busy) return;
-  const useLink = !!linkGet(), graph = !useLink && mode() === 'onedrive' && isSecure;
-  if(!useLink && !graph){ if(!auto){ if(S.snap) pickFile(); else settingsSheet(); } return; }
+  const useLink = !!linkGet() && linkUse(), graph = !useLink && mode() === 'onedrive' && isSecure;
+  if(!useLink && !graph){
+    // 6.12.23: no network at all - re-show the data kept on the phone; the person opens a file for newer data
+    if(S.snap){ S.checkedAt = Date.now(); S.err = ''; S.diag = null; render(true); updateFresh(); if(!auto) toast(Date.now() - (Date.parse(S.snap.updatedAt) || 0) > 600000 ? 'Tap 📂 Open data file to load the newest data' : '✅ Showing the data kept on this phone'); }
+    else if(!auto) pickFile();
+    return;
+  }
   setBusy(true); S.err = ''; S.diag = null; S.dgOpen = false;
   try{
     if(useLink){
@@ -801,15 +809,11 @@ function vStatus(){
   return h;
 }
 function vOnboard(){
-  return `<div class="card"><h3>👋 Connect to your shop</h3><div class="muted" style="margin-bottom:8px">Two short steps, once. After that, 🔄 Refresh (or pulling down) loads fresh numbers. This app only shows your shop; it can only change something if you switch on <b>Allow changes from the phone</b> on the POS.</div>
-  <label class="lab"><b>Step 1.</b> The 12-character code (POS: Settings → Access → Phone app)</label>
-  <input id="wcode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="ABCD-EFGH-JKLM" style="text-transform:uppercase;letter-spacing:2px">
-  <label class="lab" style="margin-top:10px"><b>Step 2.</b> The OneDrive shop link</label>
-  <input id="wlink" class="lnk" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://1drv.ms/…">
-  ${linkHelpHtml()}
-  <div class="err" id="werr"></div>
-  <button class="btn p" data-act="connect">Connect</button></div>
-  <div class="muted small" style="text-align:center">Your data stays on your phone. The code and link are kept only on this phone. The only thing this app contacts is OneDrive, to read your own shop file.</div>
+  /* 6.12.23: the Shop link steps are hidden (code kept in the Advanced settings); the file picker is the way in */
+  return `<div class="card"><h3>👋 Open your shop data</h3><div class="muted" style="margin-bottom:8px">Tap the button and choose <b>mobile-summary.json</b> from your OneDrive (on iPhone the chooser lists OneDrive). You will be asked for the 12-character code once (POS: Settings → Access → Phone app). This app only shows your shop; it can only change something if you switch on <b>Allow changes from the phone</b> on the POS.</div>
+  <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer">📂 Open data file<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
+  <div class="err" id="werr"></div></div>
+  <div class="muted small" style="text-align:center">Your data stays on your phone. The code is kept only on this phone.</div>
   <button class="btn" data-act="install">📲 How to install on my phone</button>`;
 }
 function linkHelpHtml(){ return `<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">Where do I get the link? (once, on the shop PC)</summary><ol class="steps" style="margin-top:6px"><li>On the shop PC open <b>OneDrive</b> and find <b>SPONGIE POS Live Sync</b>.</li><li>Right-click the <b>mobile</b> folder, then <b>Share</b>.</li><li>Choose <b>Anyone with the link can view</b> (not edit), then <b>Copy link</b>.</li><li>Send the link to your phone (WhatsApp / e-mail to yourself) and paste it here.</li></ol><div class="muted small">A link to the <b>mobile</b> folder (…/f/…) is the most reliable. A link to the single file <b>mobile-summary.json</b> (…/u/…) works too, but only while OneDrive keeps the same file item. The file is encrypted, so the link alone shows nothing without your code.</div></details>`; }
@@ -1201,7 +1205,7 @@ function render(keepScroll){
   let h;
   if(S.locked) h = '';
   else if(!S.snap) h = vOnboard();
-  else h = (S.tab === 'dash' && !linkGet() ? vNudge() : '') + ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
+  else h = '' + ({ dash: vDash, sales: vSales, stock: vStock, quotes: vQuotes, status: vStatus })[S.tab]();
   $('view').innerHTML = h; try{ wireFile2(); }catch(e){}
   $('scroll').scrollTop = keepScroll ? sc : 0;
   if(S.snap && !S.locked) updateFresh();
@@ -1213,15 +1217,16 @@ function updateFresh(){
   const el = $('fresh'), fe = $('ferr'), rb = $('rfbtn');
   if(rb){ rb.classList.toggle('busy', !!S.busy); $('rfbl').textContent = S.busy ? 'Refreshing…' : 'Refresh'; }
   if(fe){ fe.className = S.err && !S.offline ? 'bad' : ''; setErr(fe, (S.err || '') + (S.err && S.errHint ? ' (if this keeps happening with the internet on, use ⚙️ Settings → Advanced → Open data file)' : '')); }
-  if(!S.snap){ el.textContent = S.busy ? 'Loading…' : (linkGet() ? 'Tap 🔄 Refresh to load' : 'No data yet'); el.className = ''; return; }
+  if(!S.snap){ el.textContent = S.busy ? 'Loading…' : (linkGet() && linkUse() ? 'Tap 🔄 Refresh to load' : 'Tap 📂 Open data file'); el.className = ''; return; }
   const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua, ck = S.checkedAt || S.fetchedAt || Date.now();
   const old = ua && age > 600000;
   const oldTxt = age >= 7200000 ? Math.round(age / 3600000) + ' h old' : Math.round(age / 60000) + ' min old';
   let t = `Refreshed ${S.freshSec ? hhmmss(ck) : hhmm(ck)}` + (ymd(new Date(ck)) === ymd(new Date()) ? '' : ' (' + dnice(new Date(ck)) + ')') + ` · Shop data ${ua ? whenTxt(ua) : '—'}` + (old ? ` (${oldTxt})` : '');
   if(S.offline) t += ' · offline, last copy';
-  if(!linkGet() && mode() === 'onedrive' && isSecure) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
+  if(!(linkGet() && linkUse()) && mode() === 'onedrive' && isSecure) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
+  if(!(linkGet() && linkUse()) && !(mode() === 'onedrive' && isSecure) && old) t += ' · Tap 📂 Open data file to load the newest data';
   el.textContent = t;
-  el.className = !ua ? '' : age > 1800000 ? 'bad' : age > 600000 ? 'warn' : (S.offline ? 'warn' : 'ok');
+  el.className = !ua ? '' : (age > 1800000 && (linkGet() && linkUse())) ? 'bad' : age > 600000 ? 'warn' : (S.offline ? 'warn' : 'ok');
 }
 
 /* ---------- requests to the shop (6.12.8): signed request files, never a OneDrive write ---------- */
@@ -1572,6 +1577,10 @@ async function settingsSheet(){
   const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), code = await codeGet(), link = linkGet(), tok = !!(await KV.get('tok')), m = mode(), rem = codeRemOn();
   let ld = ''; try{ const x = new URL(link); ld = maskLink(link); }catch(e){}
   openSheet(`<h2>⚙️ Settings</h2>
+   <div class="card"><h3>📂 Pick data file now</h3><div class="muted small" style="margin-bottom:8px">Choose mobile-summary.json from your OneDrive (or Files). It opens the newest shop data.</div>
+     <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer">📂 Pick data file now<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label></div>
+   <button class="btn" data-act="hists">📜 Version history (v${MOB_APP_VERSION})</button>
+   <details class="adv" id="adv" ${S.advOpen ? 'open' : ''}><summary>⚙️ Advanced</summary>
    <div class="card"><h3>🔑 1. Link code</h3>
      <div class="muted small">${code ? '✅ Remembered. Stored only on this phone, never sent anywhere.' : 'Type the 12-character code shown on the shop PC (POS: Settings → Access → Phone app).'}</div>
      <input id="scode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="${code ? 'Type a new code to change it' : 'ABCD-EFGH-JKLM'}" style="margin-top:8px;text-transform:uppercase;letter-spacing:2px">
@@ -1580,7 +1589,10 @@ async function settingsSheet(){
      <div class="seg"><button class="chip ${rem ? 'on' : ''}" data-act="setcoderem" data-v="1">On</button><button class="chip ${rem ? '' : 'on'}" data-act="setcoderem" data-v="0">Off</button></div>
      ${code ? '<button class="btn" data-act="forgetcode">Forget code</button>' : ''}</div>
    <div class="card"><h3>🔗 2. Shop link</h3>
-     <div class="muted small">${link ? '✅ Saved on this phone (' + esc(ld) + '). Every refresh reads the shop file from it, no login and no file picking.' : 'Paste the OneDrive link to the shop mobile folder once. It is stored only on this phone.'}</div>
+     <div class="muted small" style="margin-bottom:6px">OneDrive does not let some accounts read this link from a phone - if Refresh says blocked, use 📂 Open data file.</div>
+     <div class="muted small">Try the Shop link on Refresh</div>
+     <div class="seg" style="margin-bottom:8px"><button class="chip ${linkUse() ? 'on' : ''}" data-act="setlinkuse" data-v="1">On</button><button class="chip ${linkUse() ? '' : 'on'}" data-act="setlinkuse" data-v="0">Off</button></div>
+     <div class="muted small">${link ? '✅ Saved on this phone (' + esc(ld) + '). When the switch below is On, every refresh reads the shop file from it.' : 'Paste the OneDrive link to the shop mobile folder once. It is stored only on this phone.'}</div>
      <input id="slink" class="lnk" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${link ? 'Paste a new link to change it' : 'https://1drv.ms/…'}" style="margin-top:8px">
      <div class="err" id="serr"></div>
      <button class="btn p" data-act="linksave">${link ? 'Change link' : 'Save link'}</button>
@@ -1589,7 +1601,6 @@ async function settingsSheet(){
    <div class="card"><h3>🔒 3. App lock (optional)</h3><div class="muted small">A PIN asked when the app opens. It is stored only as a salted hash and keeps casual eyes out; it does not encrypt the copy of your data on this phone. The remembered code stays behind this PIN.</div>
      ${hasPin ? '<button class="btn" data-act="pinclear">Remove PIN</button>' : '<input id="pinnew" type="password" inputmode="numeric" maxlength="8" placeholder="Choose a 4–8 digit PIN"><button class="btn p" data-act="pinset">Set PIN</button>'}</div>
    <div class="muted small" style="text-align:center;margin:6px 0">🧽 Spongie RS-POS v${MOB_APP_VERSION}</div>
-   <details class="adv" id="adv" ${S.advOpen ? 'open' : ''}><summary>⚙️ Advanced (other ways to load data)</summary>
    <div class="card"><h3>📂 Open a data file</h3><div class="muted small" style="margin-bottom:6px">Only needed if the Shop link does not work. Used when no Shop link is saved.</div>
      ${fileHelpHtml()}
      <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-bottom:10px">📂 Pick data file now<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label></div>
@@ -1609,7 +1620,6 @@ async function settingsSheet(){
      <label class="lab">Alert when a cash-up is over or short by more than (R)</label><input id="mobcu" type="text" inputmode="decimal" value="${esc(lsGet('mob_culimit', '50'))}">
      <label class="lab">Your name on requests sent to the shop</label><input id="mobname" type="text" maxlength="24" value="${esc(lsGet('mob_name', ''))}" placeholder="e.g. SpongeBob"><button class="btn" data-act="savename">Save</button></div>
    <button class="btn" data-act="install">📲 How to install on your phone</button>
-   <button class="btn" data-act="hists">📜 Version history (v${MOB_APP_VERSION})</button>
    <button class="btn d" data-act="wipe">🗑️ Clear all local data</button></details>
    <button class="btn" data-act="closesheet">Close</button>`);
 }
@@ -1635,6 +1645,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if(!t) return;
   const a = t.dataset.act;
   if(a === 'sync' || a === 'refresh') { closeSheet(); syncNow(false); }
+  else if(a === 'setlinkuse'){ lsSet('mob_linkuse', t.dataset.v === '1' ? '1' : '0'); settingsSheet(); }
   else if(a === 'settings'){ S.advOpen = false; settingsSheet(); }
   else if(a === 'connect'){
     const c = normCode(($('wcode') || {}).value), l = shareLinkOk(($('wlink') || {}).value);
@@ -1757,7 +1768,7 @@ document.addEventListener('visibilitychange', async () => {
   if(S.hiddenAt && Date.now() - S.hiddenAt > 60000 && await KV.get('pin') && !S.locked) showLock();
   if(S.locked || S.busy) return;
   // coming back to the app: refresh by itself when the last fetch is older than 2 minutes (6.12.21)
-  if(linkGet() && (S.snap || await codeGet())){ if(Date.now() - (S.fetchedAt || 0) > 120000) syncNow(true); }
+  if(linkGet() && linkUse() && (S.snap || await codeGet())){ if(Date.now() - (S.fetchedAt || 0) > 120000) syncNow(true); }
   else if(S.snap && mode() === 'onedrive' && isSecure){ S.lastPoll = Date.now(); syncNow(true); }
 });
 
@@ -1783,7 +1794,7 @@ function setupPwa(){
   try{ timeAlerts(); }catch(e){}
   if(await KV.get('pin')) await showLock();
   setupPwa();
-  if(!S.locked && linkGet() && (S.snap || await codeGet())) syncNow(true);
+  if(!S.locked && linkGet() && linkUse() && (S.snap || await codeGet())) syncNow(true);
   else if(S.snap && mode() === 'onedrive' && isSecure) syncNow(true);
   window.__mobReady = true;
 })();
