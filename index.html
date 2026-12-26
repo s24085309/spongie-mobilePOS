@@ -53,8 +53,9 @@ header .frow #rfbtn{flex:1 1 0;min-width:96px}
 header .frow #opbtn{flex:1 1 0;min-width:90px;overflow:hidden}
 header .frow #opbtn span:last-of-type{overflow:hidden;text-overflow:ellipsis}
 header .hrow .hbtn{margin-left:0;padding:0 10px;flex:none;justify-content:center;border-radius:16px;height:32px;min-height:32px}
+header .brand .sub{gap:6px}header .brand #hbtn{margin:0;min-height:22px;height:22px;padding:0 8px;gap:5px;font-size:11px;border-radius:11px}header .brand #hbtn .hw{display:inline}header .brand #hbtn i{width:8px;height:8px}
 header .frow #lkbtn{width:44px;min-width:44px;height:40px;flex:none;padding:0;font-size:24px;line-height:1;justify-content:center;align-items:center;border-radius:50%;margin-left:0}
-@media(max-width:420px){header .hrow .hw{display:none}header .hrow .hbtn{padding:0 9px}header .frow #wbtn{padding:0 8px}}
+@media(max-width:420px){header .hrow .hbtn{padding:0 9px}header .frow #wbtn{padding:0 8px}}
 @media(max-width:380px){header #fresh{font-size:11px;max-width:none}.hrow{gap:4px}header .ib{min-width:36px;width:36px}header .frow .rfb{padding:0 8px;font-size:13px}.hrow h1{font-size:14px}}
 #syncbtn{display:none!important}
 .rfb{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--brand);background:var(--brand);color:#06130d;font-size:16px;font-weight:800;cursor:pointer}
@@ -133,7 +134,7 @@ nav button{min-width:0;overflow:hidden}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><div class="brand"><h1 id="ttl">🧽 Spongie POS</h1><div class="sub"><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.24</button></div></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i><span class="hw">Health</span></button><div id="fresh"></div><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="hrow"><div class="brand"><h1 id="ttl">🧽 Spongie POS</h1><div class="sub"><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.24</button><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i><span class="hw">Health</span></button></div></div><div id="fresh"></div><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
     <div class="frow"><button class="rfb" id="rfbtn" data-act="refresh" aria-label="Refresh"><span class="rfi">🔄</span><span id="rfbl">Refresh</span></button><label class="rfb rfo" id="opbtn" aria-label="Open data file"><span class="rfi">📂</span><span>Open file</span><input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
     <div id="ferr"></div>
   </header>
@@ -148,8 +149,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.26';
+const MOB_APP_VERSION = '6.12.27';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.27', date:'2026-12-26', emoji:'🟢', desc:'HEALTH BUTTON MOVED UNDER THE NAME. The small 🟢 Health button now sits under 🧽 Spongie POS, to the right of the version number, so the green Refreshed / Shop data times on the right have more room and show in full.' },
   { version:'6.12.26', date:'2026-12-26', emoji:'📋', desc:'OPEN FILE COPIES THE FILE NAME FOR YOU. When you tap 📂 Open file / Pick data file, the phone now copies the text mobile-summary.json to the clipboard first. In the file chooser, tap the search box, tap Paste, and the file is found - one tap to pick it. Nothing is sent anywhere; the copy happens only on the phone and only when you tap the button (if the phone refuses the copy, the chooser opens as before).' },
   { version:'6.12.25', date:'2026-12-26', emoji:'🔎', desc:'The look-up button (magnifier) in the header is now a full round button with a bigger magnifier exactly in the middle (it was a small icon sitting off-centre and squeezed at the edge).' },
   { version:'6.12.24', date:'2026-12-26', emoji:'🧽', desc:'NEW NAME + TIDIER TWO-ROW HEADER. 1) The app is now called 🧽 Spongie POS (was Spongie RS-POS): header, page title, home-screen name, lock screen, Version History and Settings. 2) The header is exactly two rows: row 1 = small app name with the amber version under it (tap = Version history), then two short right-aligned status lines (green Refreshed 14:29 / Shop data 14:28; orange or red when stale or failed; Tap Open data file hint replaces the second line), then 🔔 and ⚙️, with the 🟢 Health dot button between the name and the status; row 2 = 🔄 Refresh, 📂 Open file, weather and 🔍 all the same height on one line. Nothing else changed; no new network use.' },
