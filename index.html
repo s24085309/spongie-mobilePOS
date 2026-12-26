@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Spongie RS-POS">
-<title>🧽 Spongie RS-POS</title>
+<meta name="apple-mobile-web-app-title" content="Spongie POS">
+<title>🧽 Spongie POS</title>
 <style>
 :root{--ok:#3ddc97;--bg:#0F1115;--panel:#181C23;--panel2:#20252E;--line:#2A3038;--text:#EDEFF2;--muted:#9AA2B0;--brand:#2BAF7E;--red:#E5484D;--amber:#E9C93B;--blue:#4DA3FF;--orange:#FF9F43;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -37,6 +37,25 @@ header{padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 8px calc(14px + va
 #fresh{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
 #fresh .fh{display:block;font-size:11px;opacity:.85;margin-top:1px}
 #fresh.warn{color:var(--orange)}#fresh.bad{color:var(--red)}
+/* 6.12.24 two-row header */
+.hrow{gap:6px}.hrow .brand{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.hrow h1{flex:none;font-size:15px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{display:flex;align-items:center;min-width:0}
+.brand .vpill{min-height:24px;padding:0;border:0;background:none;font-size:11px;flex:none}
+header #fresh{flex:0 1 auto;min-width:0;margin:0;font-size:12px;line-height:1.25;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #fresh span{display:block;overflow:hidden;text-overflow:ellipsis}
+header .ib{min-width:40px;width:40px;height:40px;font-size:18px;flex:none}
+header .frow{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:6px}
+header .frow>*{min-width:0;height:40px;min-height:40px}
+header .hrow .brand{flex:0 0 auto}header .hrow .brand h1{white-space:nowrap}header .hrow #fresh{margin-left:auto}
+header .frow .rfb{padding:0 10px;font-size:14px;gap:5px;border-radius:20px;justify-content:center;white-space:nowrap}
+header .frow #rfbtn{flex:1 1 0;min-width:96px}
+header .frow #opbtn{flex:1 1 0;min-width:90px;overflow:hidden}
+header .frow #opbtn span:last-of-type{overflow:hidden;text-overflow:ellipsis}
+header .hrow .hbtn{margin-left:0;padding:0 10px;flex:none;justify-content:center;border-radius:16px;height:32px;min-height:32px}
+header .frow #lkbtn{width:40px;padding:0}
+@media(max-width:420px){header .hrow .hw{display:none}header .hrow .hbtn{padding:0 9px}header .frow #wbtn{padding:0 8px}}
+@media(max-width:380px){header #fresh{font-size:11px;max-width:none}.hrow{gap:4px}header .ib{min-width:36px;width:36px}header .frow .rfb{padding:0 8px;font-size:13px}.hrow h1{font-size:14px}}
 #syncbtn{display:none!important}
 .rfb{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--brand);background:var(--brand);color:#06130d;font-size:16px;font-weight:800;cursor:pointer}
 .rfo{position:relative;overflow:hidden;background:var(--panel2);color:var(--text);border-color:var(--line)}
@@ -114,8 +133,8 @@ nav button{min-width:0;overflow:hidden}
 <body>
 <div id="app">
   <header>
-    <div class="hrow"><h1 id="ttl">🧽 Spongie RS-POS</h1><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.21</button><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
-    <div class="frow"><button class="rfb" id="rfbtn" data-act="refresh" aria-label="Refresh"><span class="rfi">🔄</span><span id="rfbl">Refresh</span></button><label class="rfb rfo" id="opbtn" aria-label="Open data file"><span class="rfi">📂</span><span>Open data file</span><input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><div id="fresh"></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i>Health</button><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
+    <div class="hrow"><div class="brand"><h1 id="ttl">🧽 Spongie POS</h1><div class="sub"><button class="vpill" id="vpill" data-act="hist" aria-label="Version history" title="Version history">v6.12.24</button></div></div><button class="hbtn" id="hbtn" data-act="goW" data-k="hl" aria-label="Shop health"><i id="hdot"></i><span class="hw">Health</span></button><div id="fresh"></div><button class="ib" id="syncbtn" data-act="sync" aria-label="Sync" title=""><span>⟳</span></button><button class="ib" data-act="inbox" id="bellbtn" aria-label="Inbox and alerts" style="position:relative">🔔<span id="bellbadge" style="display:none;position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0 4px"></span></button><button class="ib" data-act="settings" aria-label="Settings">⚙️</button></div>
+    <div class="frow"><button class="rfb" id="rfbtn" data-act="refresh" aria-label="Refresh"><span class="rfi">🔄</span><span id="rfbl">Refresh</span></button><label class="rfb rfo" id="opbtn" aria-label="Open data file"><span class="rfi">📂</span><span>Open file</span><input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label><button class="hbtn" id="wbtn" data-act="wx" aria-label="Weather"></button><button class="hbtn" id="lkbtn" data-act="lk" aria-label="Product look-up" title="Product look-up">🔎</button></div>
     <div id="ferr"></div>
   </header>
   <div id="ptr"><div id="ptrt"></div></div>
@@ -129,8 +148,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.23';
+const MOB_APP_VERSION = '6.12.24';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.24', date:'2026-12-26', emoji:'🧽', desc:'NEW NAME + TIDIER TWO-ROW HEADER. 1) The app is now called 🧽 Spongie POS (was Spongie RS-POS): header, page title, home-screen name, lock screen, Version History and Settings. 2) The header is exactly two rows: row 1 = small app name with the amber version under it (tap = Version history), then two short right-aligned status lines (green Refreshed 14:29 / Shop data 14:28; orange or red when stale or failed; Tap Open data file hint replaces the second line), then 🔔 and ⚙️, with the 🟢 Health dot button between the name and the status; row 2 = 🔄 Refresh, 📂 Open file, weather and 🔍 all the same height on one line. Nothing else changed; no new network use.' },
   { version:'6.12.23', date:'2026-12-26', emoji:'📂', desc:'OPEN DATA FILE IS NOW THE MAIN WAY (OneDrive does not let some accounts read a Shop link from a web page, so Refresh could only say blocked). 1) A big 📂 Open data file button sits next to 🔄 Refresh on the home screen: one tap opens the phone file chooser (on iPhone it lists OneDrive, pick mobile-summary.json). 2) New switch Try the Shop link on Refresh (Settings > Advanced > Shop link, default OFF). While OFF, Refresh, pull-down and the automatic refresh when you come back to the app make NO OneDrive request: they just show the data already kept on the phone, and if it is older than 10 minutes a small hint says Tap 📂 Open data file to load the newest data (no red errors). The saved link and its details stay untouched; switch it ON to get the old behaviour. 3) After a file is opened: Loaded shop data from HH:MM. 4) The one-tap refresh set-up card is gone from the home screen. 5) Settings now shows only Pick data file, Version history and Close; Link code, Shop link, PIN, Microsoft sign-in, alerts, install and clear-data are all inside the closed Advanced section. Microsoft sign-in (Mode B) works as before.' },
   { version:'6.12.22', date:'2026-12-26', emoji:'🩺', desc:'SHOP LINK: FAILURES CAN NOW BE DIAGNOSED + MORE LINK FORMS ACCEPTED (SpongeBob saw "Link not accepted" and nobody could tell why). 1) Under any link error there is a small Show details button with one technical line per attempt (step, HTTP status or "blocked by browser/CORS" or "timeout", and Microsoft\'s own error code/message) and a Copy details button that copies exactly that text. The link and the code are NEVER shown or copied: the link is masked to its host and shape only (for example 1drv.ms/f/c/…). 2) Two different messages: "Link not accepted" only when every attempt got a 400/401/403/404 answer; when the browser itself blocked the request (CORS) the app now says OneDrive blocked the phone from reading the link and points to Settings → Advanced → Open data file. 3) All link forms are accepted: 1drv.ms/f/s!…, the new 1drv.ms/f/c/<id>/<id>?…, the new FILE form 1drv.ms/u/c/<id>/<id>?e=… (tried as a file first: item + download address, then /content; the help text says file links work but a folder link is more reliable), 1drv.ms/u/…, onedrive.live.com/?id=…&cid=…, onedrive.live.com/redir?resid=…; extra text, quotes or spaces around the pasted link are removed and the query part is kept; a work/school SharePoint link is recognised and explained (the phone needs the personal OneDrive link). 4) Each attempt tries the link as pasted, without its query part and (onedrive.live.com) rewritten, asking api.onedrive.com for the item, then mobile-summary.json inside a folder, then the folder children; no login, no Authorization header, no cookies, simple requests only. 5) The Content-Security-Policy no longer lists *.sharepoint.com (not needed). The data format is unchanged. Not yet tested against real Microsoft.' },
   { version:'6.12.21', date:'2026-12-26', emoji:'🔄', desc:'ONE-TAP REFRESH (SpongeBob: pull-down did nothing, the file had to be found again every time, the code and the OneDrive link were forgotten). 1) SHOP LINK: paste ONE OneDrive "Anyone with the link can view" link to the shop mobile folder once (⚙️ Settings, or the 2-step Connect screen on first run). The phone remembers it, and every refresh fetches mobile-summary.json by itself: no file picker, no sign-in. 2) CODE REMEMBERED: the 12-character code is now kept on this phone (switch Remember the code on this phone, default ON; Forget code button); it is stored only on this phone, never sent anywhere. The old note that the code was never saved is gone. 3) REFRESH: a big green 🔄 Refresh button is always visible under the title; a real pull-down-to-refresh gesture (pull about 70 px at the top of any page, release); and the app refreshes by itself when you come back to it if the last refresh is older than 2 minutes. The status line shows a spinner while working, green when the shop data is under 10 minutes old, amber 10 to 30 minutes, red over 30 minutes. 4) PLAIN ERRORS: Link not accepted, Wrong code, File not found in that folder, Cannot reach OneDrive - showing the last saved data from HH:MM (the last data always stays on screen, also offline). 5) SIMPLER SETTINGS: only Link code, Shop link, PIN lock and the version; the file picker, Microsoft sign-in, auto refresh, alerts and the rest are under a closed ⚙️ Advanced section. Hosts added to the security policy: api.onedrive.com, onedrive.live.com and *.microsoftpersonalcontent.com (the OneDrive download servers *.1drv.com and *.files.1drv.com were already there). The data format is unchanged. Not yet tested against real Microsoft.' },
@@ -805,7 +825,7 @@ function vStatus(){
   h += `<div class="card"><h3>👥 Staff shifts <span class="muted small">(last 14 days)</span></h3>` + (S.snap.shifts.slice(0, 40).map(x => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(x.n)}</div><div class="s">${esc(dnice(new Date(x.i)))} · ${hhmm(x.i)} – ${x.o ? hhmm(x.o) : 'still in'}</div></div><div class="r">${x.o ? ((x.o - x.i) / 3600000).toFixed(1) + ' h' : '<span class="pill g">working</span>'}</div></div>`).join('') || '<div class="muted">No clock-in records.</div>') + `</div>`;
   h += `<div class="card"><h3>🧮 Cash-ups</h3>` + (S.snap.cashups.slice(0, 10).map(c => `<div class="row" style="cursor:default"><div class="l"><div class="t">${esc(whenTxt(Date.parse(c.at)))} · ${esc(c.by)}</div><div class="s">Counted ${money(c.counted)} · expected ${money(c.expected)}</div></div><div class="r"><span class="pill ${Math.abs(c.variance) < 0.005 ? 'g' : 'o'}">${c.variance >= 0 ? '+' : ''}${money(c.variance)}</span></div></div>`).join('') || '<div class="muted">No cash-ups reported.</div>') + `</div>`;
   const ua = Date.parse(S.snap.updatedAt) || 0;
-  h += `<div class="card"><h3>🕒 Data</h3><div class="kv"><span>Shop data from</span><b>${ua ? whenTxt(ua) : '—'}</b></div><div class="kv"><span>Opened on this phone</span><b>${S.fetchedAt ? whenTxt(S.fetchedAt) : '—'}</b></div><div class="kv"><span>Shop</span><b>${esc(S.snap.shop.name || '—')}${S.snap.shop.till ? ' (' + esc(S.snap.shop.till) + ')' : ''}</b></div><div class="kv"><span>POS version</span><b>${esc(S.snap.app || '—')}</b></div><div class="kv"><span>Spongie RS-POS</span><b>${MOB_APP_VERSION}</b></div></div>`;
+  h += `<div class="card"><h3>🕒 Data</h3><div class="kv"><span>Shop data from</span><b>${ua ? whenTxt(ua) : '—'}</b></div><div class="kv"><span>Opened on this phone</span><b>${S.fetchedAt ? whenTxt(S.fetchedAt) : '—'}</b></div><div class="kv"><span>Shop</span><b>${esc(S.snap.shop.name || '—')}${S.snap.shop.till ? ' (' + esc(S.snap.shop.till) + ')' : ''}</b></div><div class="kv"><span>POS version</span><b>${esc(S.snap.app || '—')}</b></div><div class="kv"><span>Spongie POS</span><b>${MOB_APP_VERSION}</b></div></div>`;
   return h;
 }
 function vOnboard(){
@@ -1199,7 +1219,7 @@ const TABS = [['dash','📊','Home'],['sales','🧾','Sales'],['stock','📦','S
 function render(keepScroll){
   const sc = $('scroll').scrollTop;
   $('tabs').innerHTML = TABS.map(t => `<button class="${S.tab === t[0] ? 'on' : ''}" data-act="tab" data-t="${t[0]}"><b>${t[1]}</b>${t[2]}</button>`).join('');
-  $('ttl').innerHTML = esc('🧽 Spongie RS-POS');
+  $('ttl').innerHTML = esc('🧽 Spongie POS');
   $('vpill').textContent = 'v' + MOB_APP_VERSION;
   $('syncbtn').title = 'Refresh';
   let h;
@@ -1217,15 +1237,17 @@ function updateFresh(){
   const el = $('fresh'), fe = $('ferr'), rb = $('rfbtn');
   if(rb){ rb.classList.toggle('busy', !!S.busy); $('rfbl').textContent = S.busy ? 'Refreshing…' : 'Refresh'; }
   if(fe){ fe.className = S.err && !S.offline ? 'bad' : ''; setErr(fe, (S.err || '') + (S.err && S.errHint ? ' (if this keeps happening with the internet on, use ⚙️ Settings → Advanced → Open data file)' : '')); }
-  if(!S.snap){ el.textContent = S.busy ? 'Loading…' : (linkGet() && linkUse() ? 'Tap 🔄 Refresh to load' : 'Tap 📂 Open data file'); el.className = ''; return; }
+  const two = (a, b2, tip) => { el.innerHTML = '<span>' + esc(a) + '</span>' + (b2 ? '<span>' + esc(b2) + '</span>' : ''); el.title = tip || ''; };
+  if(!S.snap){ two(S.busy ? 'Loading…' : (linkGet() && linkUse() ? 'Tap 🔄 Refresh to load' : 'Tap 📂 Open data file')); el.className = ''; return; }
   const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua, ck = S.checkedAt || S.fetchedAt || Date.now();
   const old = ua && age > 600000;
   const oldTxt = age >= 7200000 ? Math.round(age / 3600000) + ' h old' : Math.round(age / 60000) + ' min old';
-  let t = `Refreshed ${S.freshSec ? hhmmss(ck) : hhmm(ck)}` + (ymd(new Date(ck)) === ymd(new Date()) ? '' : ' (' + dnice(new Date(ck)) + ')') + ` · Shop data ${ua ? whenTxt(ua) : '—'}` + (old ? ` (${oldTxt})` : '');
-  if(S.offline) t += ' · offline, last copy';
-  if(!(linkGet() && linkUse()) && mode() === 'onedrive' && isSecure) t += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
-  if(!(linkGet() && linkUse()) && !(mode() === 'onedrive' && isSecure) && old) t += ' · Tap 📂 Open data file to load the newest data';
-  el.textContent = t;
+  const l1 = `Refreshed ${S.freshSec ? hhmmss(ck) : hhmm(ck)}` + (ymd(new Date(ck)) === ymd(new Date()) ? '' : ' (' + dnice(new Date(ck)) + ')');
+  let l2 = `Shop data ${ua ? whenTxt(ua) : '—'}`, tip = l1 + ' · ' + l2 + (old ? ` (${oldTxt})` : '');
+  if(S.offline){ tip += ' · offline, last copy'; l2 += ' · offline'; }
+  if(!(linkGet() && linkUse()) && mode() === 'onedrive' && isSecure) tip += autoSec() ? ' · auto ' + autoSec() + ' s' : ' · auto refresh off';
+  if(!(linkGet() && linkUse()) && !(mode() === 'onedrive' && isSecure) && old){ tip += ' · Tap 📂 Open data file to load the newest data'; l2 = 'Tap 📂 Open file'; }
+  two(l1, l2, tip);
   el.className = !ua ? '' : (age > 1800000 && (linkGet() && linkUse())) ? 'bad' : age > 600000 ? 'warn' : (S.offline ? 'warn' : 'ok');
 }
 
@@ -1244,7 +1266,7 @@ async function deliverReq(type, fields, desc){
   if(!reqOn()){ toast('Changes from the phone are switched off at the POS.'); return false; }
   const f = await signReq(type, fields), name = 'req-' + f.id + '.json';
   let how = '';
-  try{ const file = new File([JSON.stringify(f)], name, { type: 'application/json' }); if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: 'Spongie RS-POS request' }); how = 'shared'; } }
+  try{ const file = new File([JSON.stringify(f)], name, { type: 'application/json' }); if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: 'Spongie POS request' }); how = 'shared'; } }
   catch(e){ if(e && e.name === 'AbortError') return false; }
   if(!how){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); how = 'downloaded'; }
   S.reqs.unshift({ id: f.id, t: f.t, type, desc, how }); S.reqs = S.reqs.slice(0, 40); await KV.set('reqs', S.reqs);
@@ -1469,7 +1491,7 @@ function bigLimit(){ const v = parseFloat(lsGet('mob_big', '0')); return v > 0 ?
 function unseen(){ return S.alerts.filter(a => !a.seen && String(a.id).indexOf('tm-') !== 0).length + tmUnread(); }
 function bell(){
   const n = unseen(), b = $('bellbadge'); if(b){ b.style.display = n ? 'block' : 'none'; b.textContent = n > 99 ? '99+' : String(n); }
-  try{ document.title = (n ? '(' + n + ') ' : '') + '🧽 Spongie RS-POS'; }catch(e){}
+  try{ document.title = (n ? '(' + n + ') ' : '') + '🧽 Spongie POS'; }catch(e){}
 }
 function addAlert(id, icon, text){
   if(!alertsOn() || S.alerts.some(a => a.id === id)) return;
@@ -1571,7 +1593,7 @@ function installSheet(){
    <button class="btn" data-act="closesheet">Close</button>`);
 }
 function histSheet(fromSettings){
-  openSheet(`<h2>📜 Version History</h2><div class="muted small" style="margin-bottom:8px">🧽 Spongie RS-POS — currently v${MOB_APP_VERSION}</div>` + MOB_VERSION_HISTORY.map(h => `<div class="card"><b style="color:var(--amber)">${esc(h.version)}</b> <span class="muted small">${esc(h.date || '')}</span><div style="margin-top:4px">${h.emoji} ${esc(h.desc)}</div></div>`).join('') + (fromSettings ? `<button class="btn" data-act="settings">Back</button>` : '') + `<button class="btn" data-act="closesheet">Close</button>`);
+  openSheet(`<h2>📜 Version History</h2><div class="muted small" style="margin-bottom:8px">🧽 Spongie POS — currently v${MOB_APP_VERSION}</div>` + MOB_VERSION_HISTORY.map(h => `<div class="card"><b style="color:var(--amber)">${esc(h.version)}</b> <span class="muted small">${esc(h.date || '')}</span><div style="margin-top:4px">${h.emoji} ${esc(h.desc)}</div></div>`).join('') + (fromSettings ? `<button class="btn" data-act="settings">Back</button>` : '') + `<button class="btn" data-act="closesheet">Close</button>`);
 }
 async function settingsSheet(){
   const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), code = await codeGet(), link = linkGet(), tok = !!(await KV.get('tok')), m = mode(), rem = codeRemOn();
@@ -1600,7 +1622,7 @@ async function settingsSheet(){
      ${linkHelpHtml()}</div>
    <div class="card"><h3>🔒 3. App lock (optional)</h3><div class="muted small">A PIN asked when the app opens. It is stored only as a salted hash and keeps casual eyes out; it does not encrypt the copy of your data on this phone. The remembered code stays behind this PIN.</div>
      ${hasPin ? '<button class="btn" data-act="pinclear">Remove PIN</button>' : '<input id="pinnew" type="password" inputmode="numeric" maxlength="8" placeholder="Choose a 4–8 digit PIN"><button class="btn p" data-act="pinset">Set PIN</button>'}</div>
-   <div class="muted small" style="text-align:center;margin:6px 0">🧽 Spongie RS-POS v${MOB_APP_VERSION}</div>
+   <div class="muted small" style="text-align:center;margin:6px 0">🧽 Spongie POS v${MOB_APP_VERSION}</div>
    <div class="card"><h3>📂 Open a data file</h3><div class="muted small" style="margin-bottom:6px">Only needed if the Shop link does not work. Used when no Shop link is saved.</div>
      ${fileHelpHtml()}
      <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-bottom:10px">📂 Pick data file now<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label></div>
@@ -1630,7 +1652,7 @@ async function pinHash(pin, salt){
 async function showLock(){
   const rec = await KV.get('pin'); if(!rec) return;
   S.locked = true; render();
-  $('lock').innerHTML = `<div style="font-size:42px">🔒</div><div style="font-weight:700;font-size:18px">🧽 Spongie RS-POS</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="max-width:240px;text-align:center"><div class="err" id="pinerr"></div><button class="btn p" id="pinok" style="max-width:240px">Unlock</button>`;
+  $('lock').innerHTML = `<div style="font-size:42px">🔒</div><div style="font-weight:700;font-size:18px">🧽 Spongie POS</div><input id="pinin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="max-width:240px;text-align:center"><div class="err" id="pinerr"></div><button class="btn p" id="pinok" style="max-width:240px">Unlock</button>`;
   $('lock').classList.add('show');
   $('pinok').onclick = async () => {
     const v = $('pinin').value, h = await pinHash(v, b64(rec.salt));
