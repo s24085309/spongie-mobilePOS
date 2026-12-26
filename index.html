@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://api.onedrive.com https://onedrive.live.com https://*.microsoftpersonalcontent.com https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; manifest-src 'self' blob:; worker-src 'self'; connect-src 'self' https://api.onedrive.com https://onedrive.live.com https://*.microsoftpersonalcontent.com https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.files.1drv.com https://*.livefilestore.com; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0F1115">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6.12.21">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=6.12.21">
@@ -105,6 +105,7 @@ input[type=date]{width:100%;min-width:0;padding:12px 8px;border-radius:12px;bord
 nav button{min-width:0;overflow:hidden}
 .lab{font-size:13px;color:var(--muted);margin:10px 0 4px;display:block}
 .err{color:#ff8a8e;font-size:14px;min-height:18px;margin:6px 0}
+.dg{margin-top:6px}.dgb{font:inherit;font-size:12px;padding:4px 10px;border-radius:10px;border:1px solid var(--line,#444);background:transparent;color:inherit;min-height:30px}.dgp{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.4;margin:6px 0 0;padding:8px;border-radius:8px;background:rgba(127,127,127,.15);color:inherit;user-select:text;-webkit-user-select:text}
 .steps li{margin:8px 0;line-height:1.45}
 .ver{font-size:12px;color:var(--muted);text-align:center;margin:10px 0}
 </style>
@@ -127,8 +128,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.21';
+const MOB_APP_VERSION = '6.12.22';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.22', date:'2026-12-26', emoji:'🩺', desc:'SHOP LINK: FAILURES CAN NOW BE DIAGNOSED + MORE LINK FORMS ACCEPTED (SpongeBob saw "Link not accepted" and nobody could tell why). 1) Under any link error there is a small Show details button with one technical line per attempt (step, HTTP status or "blocked by browser/CORS" or "timeout", and Microsoft\'s own error code/message) and a Copy details button that copies exactly that text. The link and the code are NEVER shown or copied: the link is masked to its host and shape only (for example 1drv.ms/f/c/…). 2) Two different messages: "Link not accepted" only when every attempt got a 400/401/403/404 answer; when the browser itself blocked the request (CORS) the app now says OneDrive blocked the phone from reading the link and points to Settings → Advanced → Open data file. 3) All link forms are accepted: 1drv.ms/f/s!…, the new 1drv.ms/f/c/<id>/<id>?…, the new FILE form 1drv.ms/u/c/<id>/<id>?e=… (tried as a file first: item + download address, then /content; the help text says file links work but a folder link is more reliable), 1drv.ms/u/…, onedrive.live.com/?id=…&cid=…, onedrive.live.com/redir?resid=…; extra text, quotes or spaces around the pasted link are removed and the query part is kept; a work/school SharePoint link is recognised and explained (the phone needs the personal OneDrive link). 4) Each attempt tries the link as pasted, without its query part and (onedrive.live.com) rewritten, asking api.onedrive.com for the item, then mobile-summary.json inside a folder, then the folder children; no login, no Authorization header, no cookies, simple requests only. 5) The Content-Security-Policy no longer lists *.sharepoint.com (not needed). The data format is unchanged. Not yet tested against real Microsoft.' },
   { version:'6.12.21', date:'2026-12-26', emoji:'🔄', desc:'ONE-TAP REFRESH (SpongeBob: pull-down did nothing, the file had to be found again every time, the code and the OneDrive link were forgotten). 1) SHOP LINK: paste ONE OneDrive "Anyone with the link can view" link to the shop mobile folder once (⚙️ Settings, or the 2-step Connect screen on first run). The phone remembers it, and every refresh fetches mobile-summary.json by itself: no file picker, no sign-in. 2) CODE REMEMBERED: the 12-character code is now kept on this phone (switch Remember the code on this phone, default ON; Forget code button); it is stored only on this phone, never sent anywhere. The old note that the code was never saved is gone. 3) REFRESH: a big green 🔄 Refresh button is always visible under the title; a real pull-down-to-refresh gesture (pull about 70 px at the top of any page, release); and the app refreshes by itself when you come back to it if the last refresh is older than 2 minutes. The status line shows a spinner while working, green when the shop data is under 10 minutes old, amber 10 to 30 minutes, red over 30 minutes. 4) PLAIN ERRORS: Link not accepted, Wrong code, File not found in that folder, Cannot reach OneDrive - showing the last saved data from HH:MM (the last data always stays on screen, also offline). 5) SIMPLER SETTINGS: only Link code, Shop link, PIN lock and the version; the file picker, Microsoft sign-in, auto refresh, alerts and the rest are under a closed ⚙️ Advanced section. Hosts added to the security policy: api.onedrive.com, onedrive.live.com and *.microsoftpersonalcontent.com (the OneDrive download servers *.1drv.com and *.files.1drv.com were already there). The data format is unchanged. Not yet tested against real Microsoft.' },
   { version:'6.12.20', date:'2026-12-25', emoji:'🚫', desc:'No more accidental zoom when you tap the arrows quickly. 1) Every button, arrow, chip and tab now tells iPhone Safari not to treat quick taps as a double-tap zoom (touch-action: manipulation), and the page no longer allows pinch or double-tap zoom of the app screen. 2) A safety net counts a second quick tap on a button as a normal press, so every tap on a ‹ › arrow still moves the date or month by one. 3) Text boxes and date pickers stay at 16 px or bigger so Safari does not zoom in when you tap them. Nothing else changed.' },
   { version:'6.12.19', date:'2026-12-25', emoji:'🔎', desc:'Three new read-only features (they need the Main till on POS 6.12.395 or newer; until then the app says so plainly and everything else works as before). 1) PRODUCT LOOK-UP: a 🔎 button next to the Health button at the top of the app and a Product look-up button on the Stock tab. Type a name or barcode (same smart search as the Stock list: every word must match, case, spacing and accents ignored) or, where your phone supports it, scan with the camera (not available on iPhone Safari - the app says so and you type instead). The result card shows name, barcode, category, price, stock (out of stock / low flagged), sold in the last 7 days, sold in the last 30 days and when it last sold (date and how many days ago, or Not sold in the shop data). 2) TILL MESSAGES: the 🆘 messages from your cashiers appear at the top of the 🔔 Inbox as Till 1 - Cashier: text with the time, newest first (last 30 days, text only, pictures show as 📎 attachment); unread count on the bell; a local alert (and a notification if you switched them on) while the app is open. 3) WEATHER + SOLAR: a small chip at the top shows the temperature with a drawn weather icon (and the solar-panel icon in the POS colours when rain or storms are coming); tap it for the next 12 hours and the battery-charging reminder; once a day while the app is open you get an alert when it is orange or red. Nothing new is loaded from the internet: it all comes from the encrypted summary the shop already publishes.' },
@@ -399,6 +401,8 @@ function wireFile2(){ ['file2','file3'].forEach(id => { const f2 = document.getE
 function errText(err){
   const m = err && err.message;
   if(err instanceof TypeError || m === 'offline' || /^http5/.test(m || '')) return S.snap ? 'Cannot reach OneDrive - showing the last saved data from ' + hhmm(S.fetchedAt || Date.now()) : 'Cannot reach OneDrive - no saved data on this phone yet';
+  if(m === 'blocked') return 'OneDrive blocked the phone from reading the link (browser security). Use Settings → Advanced → Open data file';
+  if(m === 'business') return 'This is a work/school (SharePoint) link. The phone needs the personal OneDrive link (Anyone with the link can view)';
   if(m === 'badlink') return 'Link not accepted - make sure it is an Anyone-with-the-link view link';
   if(m === 'wrongcode') return 'Wrong code - open ⚙️ Settings and type it again';
   if(m === 'needcode') return 'Code needed - open ⚙️ Settings and type the 12-character code';
@@ -468,62 +472,124 @@ async function readHint(){ try{ const h = JSON.parse(await graphFetchText('mobil
 function linkGet(){ return S.link || lsGet('mob_link', ''); }
 async function linkSet(u){ S.link = u; lsSet('mob_link', u); await KV.set('link', u); }
 async function linkForget(){ S.link = ''; try{ localStorage.removeItem('mob_link'); }catch(e){} await KV.del('link'); }
-function shareLinkOk(u){
-  u = String(u || '').trim();
-  if(!u || u.length > 2000 || /[\s<>"']/.test(u)) return '';
-  let x; try{ x = new URL(u); }catch(e){ return ''; }
-  if(x.protocol !== 'https:' || x.username || x.password) return '';
+function linkParse(raw){
+  const t = String(raw == null ? '' : raw).replace(/[\u201C\u201D\u201E\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'");
+  const m = t.match(/https?:\/\/[^\s<>"'`]+/i);
+  if(!m) return { k: 'bad', why: 'no https link found in the pasted text' };
+  let u = m[0].replace(/[)\]}.,;:!?]+$/, '');
+  let x; try{ x = new URL(u); }catch(e){ return { k: 'bad', why: 'not a valid web address' }; }
+  if(x.username || x.password) return { k: 'bad', why: 'address contains a login' };
+  x.protocol = 'https:'; u = x.href;
+  if(u.length > 2000) return { k: 'bad', why: 'link too long' };
   const h = x.hostname.toLowerCase();
-  return (h === '1drv.ms' || h === 'onedrive.live.com' || h === 'onedrive.com' || h.endsWith('.onedrive.com')) ? x.href : '';
+  if(h === '1drv.ms' || h === 'onedrive.live.com' || h === 'onedrive.com' || h.endsWith('.onedrive.com')) return { k: 'ok', u };
+  if(h.endsWith('.sharepoint.com')) return { k: 'business', u, why: 'work/school SharePoint link' };
+  return { k: 'bad', u, why: 'not a OneDrive address' };
 }
+function shareLinkOk(u){ const p = linkParse(u); return p.k === 'ok' ? p.u : ''; }
+function linkWhy(raw){ const p = linkParse(raw); dgNew(p.u || '', 'check pasted text -> not used: ' + (p.why || 'unknown')); return p.k === 'business' ? errText(new Error('business')) : 'Link not accepted - make sure it is an Anyone-with-the-link view link (1drv.ms or onedrive.live.com)'; }
+/* masked description of a link: host + shape only (never the link itself) */
+function maskLink(u){
+  try{
+    const x = new URL(u), segs = x.pathname.split('/').filter(Boolean).map(g => g.length <= 2 ? g : '…');
+    const ok = { id: 1, cid: 1, resid: 1, authkey: 1, e: 1, redeem: 1 }, ks = []; x.searchParams.forEach((v, k) => { ks.push((ok[k.toLowerCase()] ? k.toLowerCase() : 'x') + '=…'); });
+    return x.hostname.toLowerCase() + (segs.length ? '/' + segs.join('/') : '/') + (ks.length ? '?' + ks.join('&') : '');
+  }catch(e){ return '(unreadable link)'; }
+}
+function dgClean(t){ return String(t == null ? '' : t).replace(/https?:\/\/([^\s\/"']+)[^\s"']*/gi, '$1/…').replace(/[A-Za-z0-9_!%\-=+]{20,}/g, '…').replace(/\s+/g, ' ').slice(0, 160); }
+function dgNew(link, first){ S.diag = ['Spongie Mobile ' + MOB_APP_VERSION + ' - shop link check', 'Link: ' + (link ? maskLink(link) : '(none)'), 'Phone online: ' + (navigator.onLine === false ? 'no' : 'yes')]; S.att = []; if(first) S.diag.push(first); }
+function dgLog(A){
+  const st = A.net === 'cors' ? 'blocked by browser/CORS (no answer)' : A.net === 'timeout' ? 'timeout' : 'HTTP ' + A.status + (A.bad ? ' (not JSON)' : '');
+  const em = [A.code ? '[' + dgClean(A.code) + ']' : '', A.msg ? dgClean(A.msg) : ''].filter(Boolean).join(' ');
+  S.diag.push((S.diag.length - 2) + '. ' + A.step + ' -> ' + st + (em ? ' ' + em : ''));
+}
+function dgText(){ return (S.diag || []).join('\n'); }
+function dgHtml(){
+  if(!S.diag || S.diag.length < 4) return '';
+  return '<div class="dg"><button class="dgb" data-act="dgtoggle">' + (S.dgOpen ? 'Hide details' : 'Show details') + '</button> <button class="dgb" data-act="dgcopy">Copy details</button>' + (S.dgOpen ? '<pre class="dgp">' + esc(dgText()) + '</pre>' : '') + '</div>';
+}
+function setErr(el, msg){ if(!el) return; const k = msg + '|' + (S.dgOpen ? 1 : 0) + '|' + (S.diag ? S.diag.length : 0); if(el.__k === k && el.innerHTML) return; el.__k = k; el.innerHTML = esc(msg) + (msg ? dgHtml() : ''); }
+async function copyText(tx){ let ok = false; try{ await navigator.clipboard.writeText(tx); ok = true; }catch(er){ try{ const ta = document.createElement('textarea'); ta.value = tx; ta.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(e2){} } return ok; }
 function shareToken(u){ return 'u!' + b64e(new TextEncoder().encode(u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 const OD_API = 'https://api.onedrive.com/v1.0/shares/';
-async function odJson(url){
-  const r = await fetch(url, { cache: 'no-store' });          // TypeError (offline / blocked) propagates
-  if(r.status === 404) return { nf: true };
-  if(r.status >= 500) throw new TypeError('http' + r.status);
-  if(!r.ok) throw new Error('badlink');
-  let j; try{ j = await r.json(); }catch(e){ throw new Error('badlink'); }
-  return { j };
+/* one request, never throws; logs a line for the details; simple GET (no custom headers, no cookies, no login) */
+async function odCall(step, url, mode, api){
+  const A = { step, status: 0, net: '', api: !!api }, ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 20000) : 0;
+  try{
+    const r = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: ac ? ac.signal : undefined });
+    A.status = r.status;
+    if(r.ok){
+      if(mode === 'text'){ A.t = await r.text(); } else { try{ A.j = await r.json(); }catch(e){ A.bad = 1; } }
+    }else{
+      try{ const j = await r.json(), er = j && j.error; if(er){ A.code = typeof er === 'string' ? er : er.code; A.msg = typeof er === 'string' ? j.error_description : er.message; } }catch(e){}
+    }
+  }catch(e){ A.net = e && e.name === 'AbortError' ? 'timeout' : 'cors'; }
+  clearTimeout(tm);
+  S.att.push(A); dgLog(A); return A;
 }
-async function odGrab(url){
-  const r = await fetch(url, { cache: 'no-store' });
-  if(r.status === 404) throw new Error('nofile');
-  if(r.status >= 500) throw new TypeError('http' + r.status);
-  if(!r.ok) throw new Error('dlfail');
-  const t = await r.text();
-  if(t.length > 40 * 1024 * 1024) throw new Error('notsummary');
-  return t;
+const isHard = a => !a.net && (a.status === 400 || a.status === 401 || a.status === 403 || a.status === 404);
+function linkVariants(u){
+  const v = [{ n: 'pasted link', u }];
+  try{
+    const x = new URL(u), path = x.pathname.replace(/\/+$/, '');
+    if(x.search && path && !/^\/redir/i.test(path)) v.push({ n: 'link without query', u: x.origin + x.pathname });
+    if(x.hostname.toLowerCase() === 'onedrive.live.com'){
+      const id = x.searchParams.get('id'), cid = x.searchParams.get('cid'), rs = x.searchParams.get('resid'), ak = x.searchParams.get('authkey');
+      if(id && !rs) v.push({ n: 'rewritten link (redir)', u: 'https://onedrive.live.com/redir?resid=' + encodeURIComponent(id) + (ak ? '&authkey=' + encodeURIComponent(ak) : '') + (cid ? '&cid=' + encodeURIComponent(cid) : '') });
+      else if(rs && cid && !id) v.push({ n: 'rewritten link (id)', u: 'https://onedrive.live.com/?id=' + encodeURIComponent(rs) + '&cid=' + encodeURIComponent(cid) + (ak ? '&authkey=' + encodeURIComponent(ak) : '') });
+    }
+  }catch(e){}
+  return v;
+}
+function linkFail(list, dflt){
+  const a = list.length ? list : S.att.filter(x => x.api);
+  if(a.length && a.every(isHard)) return new Error(dflt || 'badlink');
+  if(navigator.onLine === false) return new TypeError('offline');
+  if(a.length && a.some(x => x.net === 'cors') && !a.some(x => x.status >= 500 || x.net === 'timeout')) return new Error('blocked');
+  return new TypeError('http5xx');
 }
 async function linkFetchText(){
-  const u = shareLinkOk(linkGet()); if(!u) throw new Error('badlink');
-  const T = OD_API + shareToken(u), sel = '?select=id,name,file,folder,@content.downloadUrl', NM = 'mobile-summary.json', enc = encodeURIComponent(NM);
+  const raw = linkGet(), p = linkParse(raw); dgNew(p.u || '');
+  if(p.k !== 'ok'){ S.diag.push('1. check saved link -> not used: ' + (p.why || 'unknown')); throw new Error(p.k === 'business' ? 'business' : 'badlink'); }
+  const NM = 'mobile-summary.json', enc = encodeURIComponent(NM), sel = '?$select=id,name,folder,file,@content.downloadUrl';
+  let item = null, T = '';
+  for(const v of linkVariants(p.u)){
+    const t = OD_API + shareToken(v.u), a = await odCall('[' + v.n + '] driveItem', t + '/driveItem' + sel, 'json', true);
+    if(a.j && !a.bad){ item = a.j; T = t; break; }
+  }
+  if(!item) throw linkFail(S.att.filter(x => x.api));
+  const dlOf = o => (o && (o['@content.downloadUrl'] || o['@microsoft.graph.downloadUrl'])) || '';
   let dl = '', ct = '';
-  const first = await odJson(T + '/driveItem' + sel);                // a file link answers with the file, a folder link with the folder
-  if(first.nf) throw new Error('badlink');
-  const it = first.j || {};
-  if(it.folder){
-    let got = null;
-    for(const t of [T + '/root:/' + enc + ':' + sel, T + '/driveItem:/' + enc + ':' + sel]){
-      try{ const x = await odJson(t); if(x.j && (x.j['@content.downloadUrl'] || x.j.file)){ got = x.j; ct = t.split('?')[0] + '/content'; break; } }catch(e){ if(e instanceof TypeError) throw e; }
+  if(item.folder){
+    let got = null; const tries = [];
+    for(const t of [T + '/root:/' + enc + ':?$select=id,name,file,@content.downloadUrl', T + '/driveItem:/' + enc + ':?$select=id,name,file,@content.downloadUrl']){
+      const a = await odCall('folder link: ' + (t.indexOf('/root:') > 0 ? 'root:/' : 'driveItem:/') + NM, t, 'json', true); tries.push(a);
+      if(a.j && (dlOf(a.j) || a.j.file)){ got = a.j; ct = t.split('?')[0] + '/content'; break; }
     }
     if(!got){
-      try{ const x = await odJson(T + '/driveItem/children?select=name,file,@content.downloadUrl'); const f = x.j && Array.isArray(x.j.value) ? x.j.value.find(a => a && a.name === NM) : null; if(f) got = f; }catch(e){ if(e instanceof TypeError) throw e; }
+      const a = await odCall('driveItem children', T + '/driveItem/children?$select=name,file,@content.downloadUrl', 'json', true); tries.push(a);
+      const f = a.j && Array.isArray(a.j.value) ? a.j.value.find(q => q && q.name === NM) : null; if(f) got = f;
+      if(!got){ if(tries.every(x => x.net)) throw linkFail(tries); if(tries.some(x => x.net) && navigator.onLine !== false && !tries.some(x => x.j)) throw linkFail(tries); throw new Error('nofile'); }
     }
-    if(!got) throw new Error('nofile');
-    dl = got['@content.downloadUrl'] || '';
+    dl = dlOf(got);
   }else{
-    dl = it['@content.downloadUrl'] || ''; ct = T + '/driveItem/content';
+    dl = dlOf(item); ct = T + '/driveItem/content';
   }
-  if(dl){ try{ return await odGrab(dl); }catch(e){ if(!ct || !(e instanceof TypeError || (e && e.message === 'dlfail'))) throw e; } }
-  if(ct) return await odGrab(ct);
-  throw new Error('nofile');
+  const grab = async (step, url) => { const a = await odCall(step, url, 'text', false); if(a.t != null){ if(a.t.length > 40 * 1024 * 1024) throw new Error('notsummary'); return a.t; } return a; };
+  let last = null;
+  if(dl){ const r = await grab('download (file link)', dl); if(typeof r === 'string') return r; last = r; }
+  if(ct){ const r = await grab('content endpoint', ct); if(typeof r === 'string') return r; last = r; }
+  if(last && last.status === 404) throw new Error('nofile');
+  const dls = S.att.filter(x => !x.api);
+  if(dls.length && dls.every(x => x.net) && navigator.onLine !== false) throw new Error('blocked');
+  if(navigator.onLine === false || (last && (last.net === 'timeout' || last.status >= 500))) throw new TypeError('offline');
+  throw new Error('dlfail');
 }
 async function syncNow(auto, quiet){
   if(S.busy) return;
   const useLink = !!linkGet(), graph = !useLink && mode() === 'onedrive' && isSecure;
   if(!useLink && !graph){ if(!auto){ if(S.snap) pickFile(); else settingsSheet(); } return; }
-  setBusy(true); S.err = '';
+  setBusy(true); S.err = ''; S.diag = null; S.dgOpen = false;
   try{
     if(useLink){
       await ingestText(await linkFetchText(), { quiet: !!(auto || quiet) });
@@ -746,7 +812,7 @@ function vOnboard(){
   <div class="muted small" style="text-align:center">Your data stays on your phone. The code and link are kept only on this phone. The only thing this app contacts is OneDrive, to read your own shop file.</div>
   <button class="btn" data-act="install">📲 How to install on my phone</button>`;
 }
-function linkHelpHtml(){ return `<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">Where do I get the link? (once, on the shop PC)</summary><ol class="steps" style="margin-top:6px"><li>On the shop PC open <b>OneDrive</b> and find <b>SPONGIE POS Live Sync</b>.</li><li>Right-click the <b>mobile</b> folder, then <b>Share</b>.</li><li>Choose <b>Anyone with the link can view</b> (not edit), then <b>Copy link</b>.</li><li>Send the link to your phone (WhatsApp / e-mail to yourself) and paste it here.</li></ol><div class="muted small">The file is encrypted, so the link alone shows nothing without your code.</div></details>`; }
+function linkHelpHtml(){ return `<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">Where do I get the link? (once, on the shop PC)</summary><ol class="steps" style="margin-top:6px"><li>On the shop PC open <b>OneDrive</b> and find <b>SPONGIE POS Live Sync</b>.</li><li>Right-click the <b>mobile</b> folder, then <b>Share</b>.</li><li>Choose <b>Anyone with the link can view</b> (not edit), then <b>Copy link</b>.</li><li>Send the link to your phone (WhatsApp / e-mail to yourself) and paste it here.</li></ol><div class="muted small">A link to the <b>mobile</b> folder (…/f/…) is the most reliable. A link to the single file <b>mobile-summary.json</b> (…/u/…) works too, but only while OneDrive keeps the same file item. The file is encrypted, so the link alone shows nothing without your code.</div></details>`; }
 /* ---------- 6.12.14: ranges, watch views (voids/refunds, cash-up variance, shop health), today vs last week ---------- */
 const NOT_YET = '<div class="muted" style="padding:6px 0">Not in this data yet. It appears after the shop PC (POS 6.12.387 or newer) publishes again.</div>';
 function agoTxt(ms, now){
@@ -1146,7 +1212,7 @@ function vNudge(){ return `<div class="card"><h3>👉 One-tap refresh</h3><div c
 function updateFresh(){
   const el = $('fresh'), fe = $('ferr'), rb = $('rfbtn');
   if(rb){ rb.classList.toggle('busy', !!S.busy); $('rfbl').textContent = S.busy ? 'Refreshing…' : 'Refresh'; }
-  if(fe){ fe.textContent = S.err || ''; fe.className = S.err && !S.offline ? 'bad' : ''; if(S.err && S.errHint) fe.textContent += ' (if this keeps happening with the internet on, use ⚙️ Settings → Advanced → Open data file)'; }
+  if(fe){ fe.className = S.err && !S.offline ? 'bad' : ''; setErr(fe, (S.err || '') + (S.err && S.errHint ? ' (if this keeps happening with the internet on, use ⚙️ Settings → Advanced → Open data file)' : '')); }
   if(!S.snap){ el.textContent = S.busy ? 'Loading…' : (linkGet() ? 'Tap 🔄 Refresh to load' : 'No data yet'); el.className = ''; return; }
   const ua = Date.parse(S.snap.updatedAt) || 0, age = Date.now() - ua, ck = S.checkedAt || S.fetchedAt || Date.now();
   const old = ua && age > 600000;
@@ -1504,7 +1570,7 @@ function histSheet(fromSettings){
 }
 async function settingsSheet(){
   const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), code = await codeGet(), link = linkGet(), tok = !!(await KV.get('tok')), m = mode(), rem = codeRemOn();
-  let ld = ''; try{ const x = new URL(link); ld = x.hostname + (x.pathname.length > 1 ? x.pathname.slice(0, 12) + '…' : ''); }catch(e){}
+  let ld = ''; try{ const x = new URL(link); ld = maskLink(link); }catch(e){}
   openSheet(`<h2>⚙️ Settings</h2>
    <div class="card"><h3>🔑 1. Link code</h3>
      <div class="muted small">${code ? '✅ Remembered. Stored only on this phone, never sent anywhere.' : 'Type the 12-character code shown on the shop PC (POS: Settings → Access → Phone app).'}</div>
@@ -1516,6 +1582,7 @@ async function settingsSheet(){
    <div class="card"><h3>🔗 2. Shop link</h3>
      <div class="muted small">${link ? '✅ Saved on this phone (' + esc(ld) + '). Every refresh reads the shop file from it, no login and no file picking.' : 'Paste the OneDrive link to the shop mobile folder once. It is stored only on this phone.'}</div>
      <input id="slink" class="lnk" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${link ? 'Paste a new link to change it' : 'https://1drv.ms/…'}" style="margin-top:8px">
+     <div class="err" id="serr"></div>
      <button class="btn p" data-act="linksave">${link ? 'Change link' : 'Save link'}</button>
      ${link ? '<button class="btn" data-act="refresh">🔄 Test it now</button><button class="btn" data-act="linkforget">Forget link</button>' : ''}
      ${linkHelpHtml()}</div>
@@ -1572,14 +1639,16 @@ document.addEventListener('click', async e => {
   else if(a === 'connect'){
     const c = normCode(($('wcode') || {}).value), l = shareLinkOk(($('wlink') || {}).value);
     if(c.length !== 12){ $('werr').textContent = 'Step 1: the code has 12 letters and numbers.'; return; }
-    if(!l){ $('werr').textContent = 'Link not accepted - make sure it is an Anyone-with-the-link view link (1drv.ms or onedrive.live.com).'; return; }
-    await codeSave(c, codeRemOn()); await linkSet(l); S.sessKey = null; $('werr').textContent = '';
-    await syncNow(false, true); if(!S.snap && $('werr')) $('werr').textContent = S.err || '';
+    if(!l){ S.dgOpen = false; setErr($('werr'), linkWhy(($('wlink') || {}).value)); return; }
+    await codeSave(c, codeRemOn()); await linkSet(l); S.sessKey = null; setErr($('werr'), '');
+    await syncNow(false, true); if(!S.snap && $('werr')) setErr($('werr'), S.err || '');
   }
   else if(a === 'codesave'){ const c = normCode($('scode').value); if(c.length !== 12){ toast('The code has 12 letters and numbers.'); return; } await codeSave(c, codeRemOn()); S.sessKey = null; await KV.del('key'); toast('Code saved on this phone'); if(linkGet()){ closeSheet(); syncNow(false, true); } else settingsSheet(); }
   else if(a === 'forgetcode'){ await codeForget(); toast('Code forgotten - you will be asked next time'); settingsSheet(); }
   else if(a === 'setcoderem'){ const on = t.dataset.v === '1', c = await codeGet(); await codeSave(c || '', on && !!c); lsSet('mob_coderem', on ? '1' : '0'); if(!on){ await KV.del('key'); } settingsSheet(); }
-  else if(a === 'linksave'){ const l = shareLinkOk(($('slink') || {}).value); if(!l){ toast('Link not accepted - make sure it is an Anyone-with-the-link view link'); return; } await linkSet(l); toast('Shop link saved on this phone'); closeSheet(); render(); syncNow(false, true); }
+  else if(a === 'linksave'){ const l = shareLinkOk(($('slink') || {}).value); if(!l){ S.dgOpen = false; setErr($('serr'), linkWhy(($('slink') || {}).value)); return; } await linkSet(l); toast('Shop link saved on this phone'); closeSheet(); render(); syncNow(false, true); }
+  else if(a === 'dgtoggle'){ S.dgOpen = !S.dgOpen; ['werr', 'serr', 'ferr'].forEach(id => { const el = $(id); if(el && el.innerHTML) el.__k = ''; }); updateFresh(); const w = $('werr'), q = $('serr'); if(w && w.innerHTML) setErr(w, w.firstChild ? w.firstChild.textContent : ''); if(q && q.innerHTML) setErr(q, q.firstChild ? q.firstChild.textContent : ''); }
+  else if(a === 'dgcopy'){ toast(await copyText(dgText()) ? 'Details copied' : 'Could not copy - open Show details and select the text'); }
   else if(a === 'linkforget'){ await linkForget(); S.err = ''; toast('Shop link forgotten'); render(true); settingsSheet(); }
   else if(a === 'tab'){ S.tab = t.dataset.t; S.salesShown = 45; S.invShown = 60; render(); }
   else if(a === 'goW'){ S.watch = t.dataset.k; watchSheet(); }
