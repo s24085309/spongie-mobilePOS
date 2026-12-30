@@ -129,6 +129,10 @@ nav button{min-width:0;overflow:hidden}
 .dg{margin-top:6px}.dgb{font:inherit;font-size:12px;padding:4px 10px;border-radius:10px;border:1px solid var(--line,#444);background:transparent;color:inherit;min-height:30px}.dgp{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.4;margin:6px 0 0;padding:8px;border-radius:8px;background:rgba(127,127,127,.15);color:inherit;user-select:text;-webkit-user-select:text}
 .steps li{margin:8px 0;line-height:1.45}
 .ver{font-size:12px;color:var(--muted);text-align:center;margin:10px 0}
+.stalebox{margin:0 0 10px}.stalechip{display:block;position:relative;overflow:hidden;text-align:center;padding:11px 14px;border-radius:12px;background:#4a3a08;border:1px solid #f5b400;color:#ffd666;font-weight:700;min-height:44px;cursor:pointer;line-height:1.3}
+.stalelast{font-size:12px;color:var(--muted);text-align:center;margin:4px 0 0}
+.gpath{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;margin:8px 0}.gpath .gs{display:inline-flex;align-items:center;gap:4px;padding:8px 10px;min-height:44px;border-radius:12px;border:1px solid var(--line,#444);background:rgba(127,127,127,.14);font-weight:700;font-size:13.5px}.gpath .gs b{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#2fbf71;color:#04210f;font-size:12px}.gpath i{font-style:normal;opacity:.6;padding:0 2px}
+.gcloud{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px;border-radius:12px;background:rgba(245,180,0,.12)}.gcloud svg{flex:none}
 </style>
 </head>
 <body>
@@ -149,8 +153,9 @@ nav button{min-width:0;overflow:hidden}
 <script>
 // Version tracking for this companion app only: its own counter (X.Y.Z = last digit of year, month, change count in that month),
 // independent of the main POS. Bump this and add ONE new entry (never edit past ones) every time this file changes.
-const MOB_APP_VERSION = '6.12.28';
+const MOB_APP_VERSION = '6.12.29';
 const MOB_VERSION_HISTORY = [
+  { version:'6.12.29', date:'2026-12-29', emoji:'📂', desc:'SMOOTHER OPEN DATA FILE ON iPHONE (SpongeBob uses an iPhone). An iPhone web app cannot be a share target, cannot remember a file and cannot open the iPhone file chooser straight in OneDrive, so this is about making the few taps short and clear, not about removing them. 1) First-time guide card on the home screen with the exact taps and a small drawing: Open data file, Choose Files, Browse, OneDrive, mobile, mobile-summary.json, and a cloud icon meaning the file is not on the phone yet (tap it once in the Files app first). Buttons: Got it (hides it for now) and Do not show again; Settings, Advanced, How to make this faster, brings it back. 2) New amber chip under the header: Data is N min old, tap Open data file to update (shown when the shop data is 5 minutes old or more; the whole chip is the file chooser, so it opens on the first tap) and a line Last loaded at HH:MM. 3) The file is checked before it is used: a 0 KB file says This file is still in the cloud (0 KB), open the Files app, tap mobile-summary.json once to download it, then try again; a file that is not the phone file is named as such; a file older than the data already on the phone is refused with both times (the newer data is kept); the same file again says there is no newer data yet. 4) The file chooser still copies the file name for the search box (6.12.26) and only accepts .json. 5) Settings, Advanced, How to make this faster: make the mobile folder a Favorite in Files, OneDrive Keep always on this device for the mobile folder, and an honest note that the optional Microsoft sign-in needs your own Azure client ID, internet and an https address and is untested against real Microsoft. Local only: no new network calls, the security policy and the data format are unchanged, nothing is logged.' },
   { version:'6.12.28', date:'2026-12-26', emoji:'🔄', desc:'GREEN REFRESH OPENS THE FILE CHOOSER WHEN THE DATA IS OLD. A web page on the phone cannot re-read a file by itself, so Refresh could not fetch newer data. Now, when the data on the phone is more than 5 minutes old, tapping 🔄 Refresh opens the file chooser (the file name is copied first, so tap the search box, Paste, and pick the file). When the data is fresh, Refresh just re-shows it as before. Pull-down refresh and automatic refresh never open the chooser.' },
   { version:'6.12.27', date:'2026-12-26', emoji:'🟢', desc:'HEALTH BUTTON MOVED UNDER THE NAME. The small 🟢 Health button now sits under 🧽 Spongie POS, to the right of the version number, so the green Refreshed / Shop data times on the right have more room and show in full.' },
   { version:'6.12.26', date:'2026-12-26', emoji:'📋', desc:'OPEN FILE COPIES THE FILE NAME FOR YOU. When you tap 📂 Open file / Pick data file, the phone now copies the text mobile-summary.json to the clipboard first. In the file chooser, tap the search box, tap Paste, and the file is found - one tap to pick it. Nothing is sent anywhere; the copy happens only on the phone and only when you tap the button (if the phone refuses the copy, the chooser opens as before).' },
@@ -260,7 +265,7 @@ function mode(){ return lsGet('mob_mode', 'file'); }
 
 /* ---------- toast / sheet ---------- */
 let toastT;
-function toast(t){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 3200); }
+function toast(t, ms){ const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', ms || 3200); }
 function openSheet(html){ $('sheet').classList.remove('full'); $('sheet').innerHTML = html; $('sheetbg').classList.add('show'); $('sheet').scrollTop = 0; }
 function closeSheet(){ S.wopen = false; S.advOpen = false; try{ lkStop(); }catch(e){}  $('sheetbg').classList.remove('show'); $('sheet').classList.remove('full'); $('sheet').innerHTML = ''; }
 
@@ -342,6 +347,7 @@ async function ingestText(text, opts){
       if(a.remember) await KV.set('key', S.sessKey); else await KV.del('key');
     }catch(e){ msg = 'Wrong code. Check it and try again.'; }
   }
+  if(opts && opts.keepNewer && S.snap){ const a = Date.parse(inner.updatedAt) || 0, b2 = Date.parse(S.snap.updatedAt) || 0; if(a && b2 && a < b2 - 1000){ const er = new Error('older'); er.fileAt = a; er.haveAt = b2; throw er; } }
   await saveSnap(inner, env);
   return inner;
 }
@@ -356,11 +362,35 @@ async function saveSnap(inner, env){
 function copyFileName(){ try{ const t = 'mobile-summary.json'; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(() => { try{ toast('Copied "' + t + '" - paste it in the file search'); }catch(e){} }, () => {}); } }catch(e){} }
 document.addEventListener('click', e => { const t = e.target; if(t && t.tagName === 'INPUT' && t.type === 'file' && (t.id === 'file' || t.id === 'file2' || t.id === 'file3' || (t.classList && t.classList.contains('pickf')))) copyFileName(); }, true);
 function pickFile(){ const f = $('file'); f.value = ''; f.click(); }
+/* ---------- 6.12.29: iPhone-friendly open: first-time guide, stale-data chip, file checks ---------- */
+function guideOn(){ return lsGet('mob_guide_off', '0') !== '1' && !S.guideHide; }
+const CLOUD_SVG = '<svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><path d="M12 27a8 8 0 0 1-1-16 11 11 0 0 1 21-2 9 9 0 0 1 3 18z" fill="none" stroke="#9fb3c8" stroke-width="2.4" stroke-linejoin="round"/><path d="M23 14v10m-4-4 4 4 4-4" fill="none" stroke="#9fb3c8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function guideHtml(){
+  const st = ['Open data file', 'Choose Files', 'Browse', 'OneDrive', 'mobile', 'mobile-summary.json'];
+  return `<div class="card" id="guidecard"><h3>📲 How to open the shop data (iPhone)</h3><div class="muted small">Do these taps every time you want fresh data. Your iPhone does not let a web page open OneDrive by itself.</div>
+  <div class="gpath">${st.map((t, i) => `<span class="gs"><b>${i + 1}</b>${esc(t)}</span>${i < st.length - 1 ? '<i>›</i>' : ''}`).join('')}</div>
+  <div class="gcloud">${CLOUD_SVG}<div class="small">A <b>cloud icon</b> next to the file means it is not on the phone yet. Open the <b>Files</b> app and tap <b>mobile-summary.json</b> once so it downloads, then try again.</div></div>
+  <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer;margin-top:8px">📂 Open data file<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>
+  <div class="seg" style="margin-top:8px"><button class="chip" data-act="guidehide">Got it</button><button class="chip" data-act="guideoff">Don't show again</button></div></div>`;
+}
+function staleInner(){
+  if(!S.snap) return '';
+  const ua = Date.parse(S.snap.updatedAt) || 0, age = ua ? Date.now() - ua : 0, min = Math.floor(age / 60000);
+  const ageTxt = min >= 120 ? Math.round(min / 60) + ' h' : min + ' min';
+  const chip = (ua && min >= 5) ? `<label class="stalechip" aria-label="Open data file">⚠️ Data is ${ageTxt} old - tap Open data file to update<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label>` : '';
+  return chip + (S.fetchedAt ? `<div class="stalelast">Last loaded at ${hhmm(S.fetchedAt)}</div>` : '');
+}
+function staleBoxHtml(){ return `<div class="stalebox" id="stalebox">${staleInner()}</div>`; }
+function updateStale(){ try{ const b = $('stalebox'); if(!b) return; const h = staleInner(); if(b.__h !== h){ b.innerHTML = h; b.__h = h; } }catch(e){} }
 async function loadFileObj(f, handle){
   setBusy(true);
   try{
+    if(!f.size) throw new Error('cloud0');
     if(f.size > 40 * 1024 * 1024) throw new Error('notsummary');
-    await ingestText(await f.text());
+    const txt = await f.text(); if(!String(txt).trim()) throw new Error('cloud0');
+    const before = S.snap ? (Date.parse(S.snap.updatedAt) || 0) : 0;
+    const got = await ingestText(txt, { keepNewer:true });
+    if(before && got && (Date.parse(got.updatedAt) || 0) === before){ toast('No newer data in that file (it is from ' + hhmm(before) + ', the same as already on this phone). In Files tap mobile-summary.json to download the newest copy, then try again.', 8000); S.lastFile = { name: f.name || 'mobile-summary.json', at: Date.now() }; afterData(); setBusy(false); return; }
     S.lastFile = { name: f.name || 'mobile-summary.json', at: Date.now() }; try{ await KV.set('lastfile', S.lastFile); }catch(er){}
     if(handle){ S.fh = handle; try{ await KV.set('filehandle', handle); }catch(er){} }
     toast('✅ Loaded shop data from ' + hhmm(Date.now())); afterData();
@@ -436,11 +466,13 @@ function errText(err){
   if(m === 'wrongcode') return 'Wrong code - open ⚙️ Settings and type it again';
   if(m === 'needcode') return 'Code needed - open ⚙️ Settings and type the 12-character code';
   if(m === 'nofile') return 'File not found in that folder';
-  if(m === 'notsummary') return 'That is not the Spongie phone file (mobile-summary.json)';
+  if(m === 'notsummary') return 'That is not the Spongie phone file (mobile-summary.json). Look for the file called mobile-summary.json in the mobile folder.';
+  if(m === 'cloud0') return 'This file is still in the cloud (0 KB) - open the Files app, tap mobile-summary.json once to download it, then try again';
+  if(m === 'older') return 'That file is older (' + whenTxt(err.fileAt) + ') than the shop data already on this phone (' + whenTxt(err.haveAt) + '). In Files tap mobile-summary.json to download the newest copy, then try again';
   if(m === 'signin') return 'Please sign in to Microsoft again (⚙️ Settings → Advanced)';
   return 'Could not read the data';
 }
-function failMsg(err){ if(err && err.message === 'cancelled') return; toast(errText(err)); }
+function failMsg(err){ if(err && err.message === 'cancelled') return; toast(errText(err), (err && (err.message === 'cloud0' || err.message === 'older' || err.message === 'notsummary')) ? 9000 : 0); }
 function setBusy(b){ S.busy = b; $('syncbtn').classList.toggle('spin', b); try{ updateFresh(); }catch(e){} }
 function afterData(){ S.ready = true; render(); updateFresh(); }
 
@@ -700,7 +732,7 @@ function trendBuckets(kind){
 function vDash(){
   const p = S.period, r = periodRange(p), a = sumRange(r), avg = a.n ? a.total / a.n : 0;
   const first = firstDay(), canL = ymd(addDays(r[0], -1)) >= first, canR = p.off < 0;
-  let h = `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
+  let h = staleBoxHtml() + (guideOn() ? guideHtml() : '') + `<div class="chips">` + CHIPS.map((c, i) => `<button class="chip ${p.kind === c[1] && p.off === c[2] ? 'on' : ''}" data-act="chip" data-i="${i}">${c[0]}</button>`).join('') + `</div>`;
   h += `<div class="step"><button data-act="pstep" data-d="-1" ${canL ? '' : 'disabled'} aria-label="Earlier">⬅️</button><div class="lbl">${esc(rangeLabel(r))}</div><button data-act="pstep" data-d="1" ${canR ? '' : 'disabled'} aria-label="Later">➡️</button></div>`;
   h += `<div class="card" id="total-card"><button class="cmplink" data-act="cmpopen" aria-label="Total sales, tap to compare"><span><span class="muted small">Total sales</span><span class="big" id="d-total" style="display:block">${money(a.total)}</span>
     <span class="muted" style="display:block">${int(a.n)} sale${a.n === 1 ? '' : 's'} · average ${money(avg)}</span></span><span class="go" id="cmp-go">Compare ›</span></button></div>`;
@@ -1242,6 +1274,7 @@ function render(keepScroll){
 }
 function vNudge(){ return `<div class="card"><h3>👉 One-tap refresh</h3><div class="muted small">Paste your OneDrive shop link once and the 🔄 Refresh button (and pulling down) will load fresh data by itself. No more finding the file.</div><button class="btn p" data-act="settings">Set up the shop link</button></div>`; }
 function updateFresh(){
+  updateStale();
   const el = $('fresh'), fe = $('ferr'), rb = $('rfbtn');
   if(rb){ rb.classList.toggle('busy', !!S.busy); $('rfbl').textContent = S.busy ? 'Refreshing…' : 'Refresh'; }
   if(fe){ fe.className = S.err && !S.offline ? 'bad' : ''; setErr(fe, (S.err || '') + (S.err && S.errHint ? ' (if this keeps happening with the internet on, use ⚙️ Settings → Advanced → Open data file)' : '')); }
@@ -1603,6 +1636,13 @@ function installSheet(){
 function histSheet(fromSettings){
   openSheet(`<h2>📜 Version History</h2><div class="muted small" style="margin-bottom:8px">🧽 Spongie POS — currently v${MOB_APP_VERSION}</div>` + MOB_VERSION_HISTORY.map(h => `<div class="card"><b style="color:var(--amber)">${esc(h.version)}</b> <span class="muted small">${esc(h.date || '')}</span><div style="margin-top:4px">${h.emoji} ${esc(h.desc)}</div></div>`).join('') + (fromSettings ? `<button class="btn" data-act="settings">Back</button>` : '') + `<button class="btn" data-act="closesheet">Close</button>`);
 }
+function fasterSheet(){
+  openSheet(`<h2>⚡ How to make this faster</h2><div class="muted small" style="margin-bottom:8px">An iPhone web app cannot be a share target, cannot remember the file and cannot open the file chooser straight inside OneDrive. These tips only shorten the taps.</div>
+   <div class="card"><h3>1. Make the mobile folder a Favorite in Files</h3><ol class="steps"><li>Open the <b>Files</b> app, tap <b>Browse</b>, then <b>OneDrive</b>.</li><li>Go to <b>SPONGIE POS</b>, then <b>SPONGIE POS Live Sync</b>.</li><li>Touch and hold the <b>mobile</b> folder and tap <b>Favorite</b>. It now shows near the top of Browse.</li></ol></div>
+   <div class="card"><h3>2. Keep the file on the phone</h3><ol class="steps"><li>Open the <b>OneDrive</b> app and find the <b>mobile</b> folder.</li><li>Touch and hold it (or tap the three dots) and choose <b>Keep always on this device</b> (the wording can differ between OneDrive versions).</li></ol><div class="muted small">Then the file is a real file, not a 0 KB cloud placeholder. iPhone may still delay updates in the background; opening the OneDrive app makes it catch up.</div></div>
+   <div class="card"><h3>3. Optional Microsoft sign-in</h3><div class="muted small">Settings, Advanced has an optional Microsoft sign-in that can read the file by itself. It needs your own Azure client ID, an internet connection and the app opened from an https address, and it is not tested against real Microsoft. You do not need it.</div></div>
+   <button class="btn" data-act="guideon">📲 Show the first-time guide again</button><button class="btn" data-act="closesheet">Close</button>`);
+}
 async function settingsSheet(){
   const hasPin = !!(await KV.get('pin')) || !!lsGet('mob_pin', ''), code = await codeGet(), link = linkGet(), tok = !!(await KV.get('tok')), m = mode(), rem = codeRemOn();
   let ld = ''; try{ const x = new URL(link); ld = maskLink(link); }catch(e){}
@@ -1611,6 +1651,7 @@ async function settingsSheet(){
      <label class="btn p" style="display:block;position:relative;overflow:hidden;text-align:center;cursor:pointer">📂 Pick data file now<input type="file" class="pickf" accept=".json,application/json" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:100px;cursor:pointer"></label></div>
    <button class="btn" data-act="hists">📜 Version history (v${MOB_APP_VERSION})</button>
    <details class="adv" id="adv" ${S.advOpen ? 'open' : ''}><summary>⚙️ Advanced</summary>
+   <button class="btn p" data-act="faster">⚡ How to make this faster</button>
    <div class="card"><h3>🔑 1. Link code</h3>
      <div class="muted small">${code ? '✅ Remembered. Stored only on this phone, never sent anywhere.' : 'Type the 12-character code shown on the shop PC (POS: Settings → Access → Phone app).'}</div>
      <input id="scode" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="${code ? 'Type a new code to change it' : 'ABCD-EFGH-JKLM'}" style="margin-top:8px;text-transform:uppercase;letter-spacing:2px">
@@ -1740,6 +1781,10 @@ document.addEventListener('click', async e => {
   else if(a === 'install') installSheet();
   else if(a === 'hist') histSheet(false);
   else if(a === 'hists') histSheet(true);
+  else if(a === 'guidehide'){ S.guideHide = true; render(true); }
+  else if(a === 'guideoff'){ lsSet('mob_guide_off', '1'); render(true); toast('You can show the guide again in Settings, Advanced, How to make this faster'); }
+  else if(a === 'guideon'){ lsSet('mob_guide_off', '0'); S.guideHide = false; closeSheet(); S.tab = 'dash'; render(); }
+  else if(a === 'faster') fasterSheet();
   else if(a === 'setauto'){ lsSet('mob_auto', t.dataset.v); S.lastPoll = Date.now(); updateFresh(); settingsSheet(); }
   else if(a === 'reloadlast'){ reloadLast(); }
   else if(a === 'odsave'){ const v = odLinkOk(($('odlink') || {}).value); if(!v){ toast('That is not a OneDrive link. It must start with https:// and come from OneDrive (onedrive.live.com, 1drv.ms or sharepoint.com).'); return; } lsSet('mob_odlink', v); toast('OneDrive folder link saved on this phone'); if($('sheetbg').classList.contains('show')) settingsSheet(); else render(true); }
